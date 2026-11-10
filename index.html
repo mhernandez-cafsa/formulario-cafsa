@@ -827,6 +827,59 @@
 
         /* ══════════════ DASHBOARD RENOVACIONES ══════════════ */
         #section-dashboard-renov { background:#F3F4F6; padding:0 0 40px; }
+        /* ══════════════ SERVICIO AL CLIENTE ══════════════ */
+        #section-servicio-cliente { background:#F3F4F6; padding:0 0 40px; }
+        .sac-btn { display:inline-flex; align-items:center; gap:6px; border:none; background:var(--brand-dark); color:#fff; font-weight:700; font-size:12px; padding:8px 14px; border-radius:12px; cursor:pointer; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+        .sac-btn.sec { background:#fff; color:var(--brand-dark); }
+        .sac-btn svg { width:14px; height:14px; }
+        .sac-param { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+        .sac-pill { display:flex; flex-direction:column; background:#fff; border-radius:12px; padding:8px 14px; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+        .sac-pill span { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--brand-gray); }
+        .sac-pill b { font-family:var(--font-title); font-size:14px; color:var(--brand-dark); margin-top:2px; }
+        .sac-clasif { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+        .sac-clasif-card { background:#fff; border-radius:18px; padding:16px; box-shadow:0 2px 12px rgba(0,0,0,.06); border-top:4px solid var(--c); display:flex; flex-direction:column; }
+        .sac-clasif-card .t { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--brand-gray); min-height:30px; }
+        .sac-clasif-card .n { font-family:var(--font-title); font-size:28px; font-weight:800; color:var(--c); margin:6px 0 2px; display:flex; align-items:baseline; gap:8px; }
+        .sac-clasif-card .n span { font-size:12px; color:var(--brand-gray); font-weight:700; }
+        .sac-clasif-card .bar { height:6px; background:#F1F5F9; border-radius:6px; overflow:hidden; margin:6px 0 10px; }
+        .sac-clasif-card .bar div { height:100%; background:var(--c); border-radius:6px; }
+        .sac-clasif-card .nota { font-size:10.5px; color:var(--brand-gray); line-height:1.4; }
+        .sac-3m { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:12px; }
+        .sac-3m > div { background:#fff; border-radius:18px; padding:16px 18px; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+        .sac-3m .sac-3m-total { background:var(--brand-dark); color:#fff; }
+        .sac-3m .l { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--brand-gray); }
+        .sac-3m .sac-3m-total .l, .sac-3m .sac-3m-total .f { color:#CBD5E1; }
+        .sac-3m .v { font-family:var(--font-title); font-size:30px; font-weight:800; margin:4px 0 6px; color:var(--brand-dark); }
+        .sac-3m .sac-3m-total .v { color:#fff; }
+        .sac-3m .f { font-size:11px; color:var(--brand-gray); }
+        .sac-3m-split { display:flex; height:8px; border-radius:6px; overflow:hidden; background:#F1F5F9; margin-bottom:8px; }
+        .sac-3m-split .si, .sac-3m .dot.si { background:#2323FF; } .sac-3m-split .no, .sac-3m .dot.no { background:#93C5FD; }
+        .sac-3m .dot { display:inline-block; width:8px; height:8px; border-radius:50%; vertical-align:middle; margin-right:3px; }
+        .sac-matriz { width:100%; border-collapse:separate; border-spacing:4px; font-size:12.5px; }
+        .sac-matriz th { font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--brand-gray); padding:6px; text-align:center; }
+        .sac-matriz th.lbl, .sac-matriz td.lbl { text-align:left; }
+        .sac-matriz td { text-align:center; padding:10px 8px; border-radius:10px; font-family:var(--font-title); font-weight:800; min-width:70px; }
+        .sac-matriz td.lbl { font-family:inherit; font-weight:700; color:var(--brand-dark); background:#fff; min-width:260px; }
+        .sac-matriz td.t { background:#F1F5F9; color:var(--brand-dark); }
+        .sac-matriz tr.tot td { background:var(--brand-dark); color:#fff; }
+        .sac-tag { display:inline-block; font-size:9.5px; font-weight:800; text-transform:uppercase; padding:2px 7px; border-radius:20px; margin-right:8px; background:#E0E7FF; color:#2323FF; }
+        .sac-tag.p { background:#CCFBF1; color:#0F766E; }
+        .sac-matriz-nota { display:flex; align-items:center; gap:8px; margin-top:10px; background:#FFFBEB; color:#92400E; border-radius:10px; padding:9px 12px; font-size:12px; font-weight:700; }
+        .sac-matriz-nota svg { width:15px; height:15px; flex-shrink:0; }
+        .sac-matriz-ley { font-size:10.5px; color:var(--brand-gray); margin-top:8px; line-height:1.5; }
+        .sac-matriz-ley .sw { display:inline-block; width:10px; height:10px; border-radius:3px; background:rgba(35,35,255,.6); vertical-align:middle; }
+        .sac-matriz-ley .sw.p { background:rgba(13,148,136,.6); }
+        .sac-grid-meses { grid-template-columns:1.6fr 1fr; }
+        .sac-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+        .sac-tabla { width:100%; border-collapse:collapse; font-size:12px; }
+        .sac-tabla th { position:sticky; top:0; background:#1E293B; color:#fff; padding:8px 12px; text-align:right; white-space:nowrap; }
+        .sac-tabla th:first-child, .sac-tabla td:first-child { text-align:left; }
+        .sac-tabla td { padding:7px 12px; border-bottom:1px solid #F1F5F9; text-align:right; }
+        .sac-tabla tr.tot td { font-weight:800; background:#F8FAFC; border-top:2px solid #1E293B; }
+        .sac-estado { font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:20px; }
+        .sac-estado.v { background:#FEE2E2; color:#B91C1C; } .sac-estado.p { background:#E0E7FF; color:#2323FF; }
+        @media(max-width:1100px){ .sac-clasif { grid-template-columns:repeat(3,1fr); } .sac-3m { grid-template-columns:1fr 1fr; } }
+        @media(max-width:900px){ .sac-clasif, .sac-grid-meses { grid-template-columns:1fr; } }
         .ren-banner { background:var(--brand-dark); color:#fff; padding:12px 20px; border-radius:14px; font-weight:700; font-size:14px; letter-spacing:.5px; margin-bottom:16px; }
         .ren-sf-note { font-size:12px; color:var(--xd-blue); font-style:italic; margin-bottom:16px; }
         .ren-callout { background:#FEE2E2; color:#DC2626; border-radius:14px; padding:14px 18px; font-size:13px; font-weight:600; display:flex; gap:10px; align-items:flex-start; margin-bottom:20px; }
@@ -1057,6 +1110,7 @@
         <a href="#" onclick="showSection('preformalizar'); requestAnimationFrame(pfCargarDatos);" class="menu-link" id="link-preformalizar"><i data-lucide="clipboard-list"></i> Preformalizar (MIRA)</a>
         <a href="#" onclick="showSection('dashboard-ej'); requestAnimationFrame(renderDashboardEj);" class="menu-link" id="link-dashboard-ej"><i data-lucide="gauge"></i> Dashboard Gerencia Comercial</a>
         <a href="#" onclick="showSection('dashboard-renov'); requestAnimationFrame(renderDashboardRenovaciones);" class="menu-link" id="link-dashboard-renov"><i data-lucide="refresh-cw"></i> Dashboard Renovaciones</a>
+        <a href="#" onclick="showSection('servicio-cliente'); requestAnimationFrame(() => initServicioClienteUI());" class="menu-link" id="link-servicio-cliente"><i data-lucide="headset"></i> Servicio al Cliente</a>
         <a href="#" onclick="showSection('para-ejecutivo')" class="menu-link" id="link-para-ejecutivo"><i data-lucide="users"></i> Para el Ejecutivo</a>
     </div>
 
@@ -1670,7 +1724,7 @@
                         </div>
                     </div>
                     <div class="field"><label>Empresa (T)</label><select id="n_empresa" required><option value="">-- Seleccionar --</option><option>ARRENDADORA</option><option>FINANCIERA</option></select></div>
-                    <div class="field"><label>Ejecutivo (U)</label><select id="n_ejecutivo" required><option value="">-- Seleccionar --</option><option>ALEJANDRO MORA HERNANDEZ</option><option>ANDREA VALVERDE CHAVES</option><option>ANDRES GONZALEZ GUTIERREZ</option><option>BRANDO HURTADO SALGADO</option><option>BRANDON CASTRO BENAVIDES</option><option>CHRISTOPHER JIMENEZ CALDERON</option><option>DAVID ALVARADO BONILLA</option><option>DIEGO ESPINOZA DIAZ</option><option>DIEGO MORA ABARCA</option><option>DIXON VALERIN MARCHENA</option><option>DOUGLAS PENA ROSALES</option><option>FABIAN BADILLA</option><option>FABIAN MEZA CALVO</option><option>ISABEL URENA HERRERA</option><option>JACQUELINE GONZALEZ PEREZ</option><option>JAVIER VIALES FERNANDEZ</option><option>JERLYN ESPINOZA CASTILLO</option><option>JOEL MARTINEZ TIJERINO</option><option>JOSE ANGEL MONTERO ACUÑA</option><option>JUAN CARLOS ARROYO CAMPOS</option><option>KARLA MORALES</option><option>KEILYN RODRIGUEZ VARGAS</option><option>LUCIA ESPINOZA ENRIQUEZ</option><option>RAYMOND RODRIGUEZ QUIROS</option><option>RICARDO JOSE PORRAS SANDI</option><option>RUTH ABARCA OLSEN</option></select></div>
+                    <div class="field"><label>Ejecutivo (U)</label><select id="n_ejecutivo" required><option value="">-- Seleccionar --</option><option>ALEJANDRO MORA HERNANDEZ</option><option>ANDREA VALVERDE CHAVES</option><option>ANDRES GONZALEZ GUTIERREZ</option><option>BRANDO HURTADO SALGADO</option><option>BRANDON CASTRO BENAVIDES</option><option>CHRISTOPHER JIMENEZ CALDERON</option><option>DANIELA CARRILLO</option><option>DAVID ALVARADO BONILLA</option><option>DIEGO ESPINOZA DIAZ</option><option>DIEGO MORA ABARCA</option><option>DIXON VALERIN MARCHENA</option><option>DOUGLAS PENA ROSALES</option><option>FABIAN BADILLA</option><option>FABIAN MEZA CALVO</option><option>ISABEL URENA HERRERA</option><option>JACQUELINE GONZALEZ PEREZ</option><option>JAVIER VIALES FERNANDEZ</option><option>JERLYN ESPINOZA CASTILLO</option><option>JOEL MARTINEZ TIJERINO</option><option>JOSE ANGEL MONTERO ACUÑA</option><option>JUAN CARLOS ARROYO CAMPOS</option><option>KARLA MORALES</option><option>KEILYN RODRIGUEZ VARGAS</option><option>LUCIA ESPINOZA ENRIQUEZ</option><option>RAYMOND RODRIGUEZ QUIROS</option><option>RICARDO JOSE PORRAS SANDI</option><option>RUTH ABARCA OLSEN</option></select></div>
                     <div class="field"><label>Sucursal (V)</label><select id="n_sucursal" required><option value="">-- Seleccionar --</option><option>AL ESTE</option><option>AUTOMOTRIZ CURRIDABAT</option><option>AUTOMOTRIZ ESCAZU</option><option>AUTOMOTRIZ LA URUCA</option><option>AUTOMOTRIZ LIBERIA</option><option>AUTOMOTRIZ PEREZ ZELEDON</option><option>AUTOMOTRIZ SAN CARLOS</option><option>EUROMATERIALES GUANACASTE</option><option>EUROMATERIALES TRES RIOS</option><option>HIGER-FAW</option><option>LEXUS</option><option>XPENG</option><option>PURDY AVENIDA ESCAZU</option><option>PURDY CENTER ALAJUELA</option><option>PURDY CENTER CARTAGO</option><option>PURDY CENTER GRECIA</option><option>PURDY CENTER GUAPILES</option><option>PURDY CENTER NICOYA</option><option>PURDY CENTER ESCAZÚ</option><option>PURDY CENTER TIBAS</option><option>PURDY CIUDAD TOYOTA</option><option>PURDY CURRIDABAT</option><option>PURDY LIBERIA</option><option>PURDY PASEO COLON</option><option>PURDY PEREZ ZELEDON</option><option>PURDY SAN CARLOS</option><option>PURDY TERRAMALL</option><option>PURDY TRABAJO</option><option>PURDY ZAPOTE</option><option>MOTOS ABT</option><option>MOTOS KTM</option><option>CENTRIZ</option><option>ANC</option><option>TOYO DE OCCIDENTE</option><option>CARS BELÉN</option><option>GENTE PURDY</option><option>TERCEROS</option></select></div>
                     <div class="field"><label>Cédula (W)</label><input type="text" id="n_cedula" placeholder="0-0000-0000"></div>
                     <div class="field"><label>Cliente (X)</label><input type="text" id="n_cliente" required placeholder="Nombre completo"></div>
@@ -1954,7 +2008,7 @@
             <input type="text" id="s_nombre" placeholder="Nombre cliente..." oninput="filtrarPrincipal()">
             <select id="s_ejecutivo" onchange="filtrarPrincipal()">
                 <option value="">-- Ejecutivo --</option>
-                <option>ALEJANDRO MORA HERNANDEZ</option><option>ANDREA VALVERDE CHAVES</option><option>ANDRES GONZALEZ GUTIERREZ</option><option>BRANDO HURTADO SALGADO</option><option>BRANDON CASTRO BENAVIDES</option><option>CHRISTOPHER JIMENEZ CALDERON</option><option>DAVID ALVARADO BONILLA</option><option>DIEGO ESPINOZA DIAZ</option><option>DIEGO MORA ABARCA</option><option>DIXON VALERIN MARCHENA</option><option>DOUGLAS PENA ROSALES</option><option>FABIAN BADILLA</option><option>FABIAN MEZA CALVO</option><option>ISABEL URENA HERRERA</option><option>JACQUELINE GONZALEZ PEREZ</option><option>JAVIER VIALES FERNANDEZ</option><option>JERLYN ESPINOZA CASTILLO</option><option>JOEL MARTINEZ TIJERINO</option><option>JOSE ANGEL MONTERO ACUÑA</option><option>JUAN CARLOS ARROYO CAMPOS</option><option>KARLA MORALES</option><option>KEILYN RODRIGUEZ VARGAS</option><option>LUCIA ESPINOZA ENRIQUEZ</option><option>RAYMOND RODRIGUEZ QUIROS</option><option>RICARDO JOSE PORRAS SANDI</option><option>RUTH ABARCA OLSEN</option>
+                <option>ALEJANDRO MORA HERNANDEZ</option><option>ANDREA VALVERDE CHAVES</option><option>ANDRES GONZALEZ GUTIERREZ</option><option>BRANDO HURTADO SALGADO</option><option>BRANDON CASTRO BENAVIDES</option><option>CHRISTOPHER JIMENEZ CALDERON</option><option>DANIELA CARRILLO</option><option>DAVID ALVARADO BONILLA</option><option>DIEGO ESPINOZA DIAZ</option><option>DIEGO MORA ABARCA</option><option>DIXON VALERIN MARCHENA</option><option>DOUGLAS PENA ROSALES</option><option>FABIAN BADILLA</option><option>FABIAN MEZA CALVO</option><option>ISABEL URENA HERRERA</option><option>JACQUELINE GONZALEZ PEREZ</option><option>JAVIER VIALES FERNANDEZ</option><option>JERLYN ESPINOZA CASTILLO</option><option>JOEL MARTINEZ TIJERINO</option><option>JOSE ANGEL MONTERO ACUÑA</option><option>JUAN CARLOS ARROYO CAMPOS</option><option>KARLA MORALES</option><option>KEILYN RODRIGUEZ VARGAS</option><option>LUCIA ESPINOZA ENRIQUEZ</option><option>RAYMOND RODRIGUEZ QUIROS</option><option>RICARDO JOSE PORRAS SANDI</option><option>RUTH ABARCA OLSEN</option>
             </select>
             <select id="s_estado" onchange="filtrarPrincipal()">
                 <option value="">-- Estado --</option>
@@ -2030,7 +2084,7 @@
                 <input type="text" id="mira_q_nombre" placeholder="Nombre cliente..." oninput="filtrarMIRA()">
                 <select id="mira_q_ejec" onchange="filtrarMIRA()">
                     <option value="">-- Todos los Ejecutivos --</option>
-                    <option>ALEJANDRO MORA HERNANDEZ</option><option>ANDREA VALVERDE CHAVES</option><option>ANDRES GONZALEZ GUTIERREZ</option><option>BRANDO HURTADO SALGADO</option><option>BRANDON CASTRO BENAVIDES</option><option>CHRISTOPHER JIMENEZ CALDERON</option><option>DAVID ALVARADO BONILLA</option><option>DIEGO ESPINOZA DIAZ</option><option>DIEGO MORA ABARCA</option><option>DIXON VALERIN MARCHENA</option><option>DOUGLAS PENA ROSALES</option><option>FABIAN BADILLA</option><option>FABIAN MEZA CALVO</option><option>ISABEL URENA HERRERA</option><option>JACQUELINE GONZALEZ PEREZ</option><option>JAVIER VIALES FERNANDEZ</option><option>JERLYN ESPINOZA CASTILLO</option><option>JOEL MARTINEZ TIJERINO</option><option>JOSE ANGEL MONTERO ACUÑA</option><option>JUAN CARLOS ARROYO CAMPOS</option><option>KARLA MORALES</option><option>KEILYN RODRIGUEZ VARGAS</option><option>LUCIA ESPINOZA ENRIQUEZ</option><option>RAYMOND RODRIGUEZ QUIROS</option><option>RICARDO JOSE PORRAS SANDI</option><option>RUTH ABARCA OLSEN</option>
+                    <option>ALEJANDRO MORA HERNANDEZ</option><option>ANDREA VALVERDE CHAVES</option><option>ANDRES GONZALEZ GUTIERREZ</option><option>BRANDO HURTADO SALGADO</option><option>BRANDON CASTRO BENAVIDES</option><option>CHRISTOPHER JIMENEZ CALDERON</option><option>DANIELA CARRILLO</option><option>DAVID ALVARADO BONILLA</option><option>DIEGO ESPINOZA DIAZ</option><option>DIEGO MORA ABARCA</option><option>DIXON VALERIN MARCHENA</option><option>DOUGLAS PENA ROSALES</option><option>FABIAN BADILLA</option><option>FABIAN MEZA CALVO</option><option>ISABEL URENA HERRERA</option><option>JACQUELINE GONZALEZ PEREZ</option><option>JAVIER VIALES FERNANDEZ</option><option>JERLYN ESPINOZA CASTILLO</option><option>JOEL MARTINEZ TIJERINO</option><option>JOSE ANGEL MONTERO ACUÑA</option><option>JUAN CARLOS ARROYO CAMPOS</option><option>KARLA MORALES</option><option>KEILYN RODRIGUEZ VARGAS</option><option>LUCIA ESPINOZA ENRIQUEZ</option><option>RAYMOND RODRIGUEZ QUIROS</option><option>RICARDO JOSE PORRAS SANDI</option><option>RUTH ABARCA OLSEN</option>
                 </select>
                 <select id="mira_q_mes" onchange="filtrarMIRA()">
                     <option value="">-- Todos los Meses --</option>
@@ -2099,7 +2153,7 @@
                         </div>
                     </div>
                     <div class="field"><label>Empresa (T)</label><select id="e_empresa"><option value="">-- Seleccionar --</option><option>ARRENDADORA</option><option>FINANCIERA</option></select></div>
-                    <div class="field"><label>Ejecutivo (U)</label><select id="e_ejecutivo"><option value="">-- Seleccionar --</option><option>ALEJANDRO MORA HERNANDEZ</option><option>ANDREA VALVERDE CHAVES</option><option>ANDRES GONZALEZ GUTIERREZ</option><option>BRANDO HURTADO SALGADO</option><option>BRANDON CASTRO BENAVIDES</option><option>CHRISTOPHER JIMENEZ CALDERON</option><option>DAVID ALVARADO BONILLA</option><option>DIEGO ESPINOZA DIAZ</option><option>DIEGO MORA ABARCA</option><option>DIXON VALERIN MARCHENA</option><option>DOUGLAS PENA ROSALES</option><option>FABIAN BADILLA</option><option>FABIAN MEZA CALVO</option><option>ISABEL URENA HERRERA</option><option>JACQUELINE GONZALEZ PEREZ</option><option>JAVIER VIALES FERNANDEZ</option><option>JERLYN ESPINOZA CASTILLO</option><option>JOEL MARTINEZ TIJERINO</option><option>JOSE ANGEL MONTERO ACUÑA</option><option>JUAN CARLOS ARROYO CAMPOS</option><option>KARLA MORALES</option><option>KEILYN RODRIGUEZ VARGAS</option><option>LUCIA ESPINOZA ENRIQUEZ</option><option>RAYMOND RODRIGUEZ QUIROS</option><option>RICARDO JOSE PORRAS SANDI</option><option>RUTH ABARCA OLSEN</option></select></div>
+                    <div class="field"><label>Ejecutivo (U)</label><select id="e_ejecutivo"><option value="">-- Seleccionar --</option><option>ALEJANDRO MORA HERNANDEZ</option><option>ANDREA VALVERDE CHAVES</option><option>ANDRES GONZALEZ GUTIERREZ</option><option>BRANDO HURTADO SALGADO</option><option>BRANDON CASTRO BENAVIDES</option><option>CHRISTOPHER JIMENEZ CALDERON</option><option>DANIELA CARRILLO</option><option>DAVID ALVARADO BONILLA</option><option>DIEGO ESPINOZA DIAZ</option><option>DIEGO MORA ABARCA</option><option>DIXON VALERIN MARCHENA</option><option>DOUGLAS PENA ROSALES</option><option>FABIAN BADILLA</option><option>FABIAN MEZA CALVO</option><option>ISABEL URENA HERRERA</option><option>JACQUELINE GONZALEZ PEREZ</option><option>JAVIER VIALES FERNANDEZ</option><option>JERLYN ESPINOZA CASTILLO</option><option>JOEL MARTINEZ TIJERINO</option><option>JOSE ANGEL MONTERO ACUÑA</option><option>JUAN CARLOS ARROYO CAMPOS</option><option>KARLA MORALES</option><option>KEILYN RODRIGUEZ VARGAS</option><option>LUCIA ESPINOZA ENRIQUEZ</option><option>RAYMOND RODRIGUEZ QUIROS</option><option>RICARDO JOSE PORRAS SANDI</option><option>RUTH ABARCA OLSEN</option></select></div>
                     <div class="field"><label>Sucursal (V)</label><select id="e_sucursal"><option value="">-- Seleccionar --</option><option>AL ESTE</option><option>AUTOMOTRIZ CURRIDABAT</option><option>AUTOMOTRIZ ESCAZU</option><option>AUTOMOTRIZ LA URUCA</option><option>AUTOMOTRIZ LIBERIA</option><option>AUTOMOTRIZ PEREZ ZELEDON</option><option>AUTOMOTRIZ SAN CARLOS</option><option>EUROMATERIALES GUANACASTE</option><option>EUROMATERIALES TRES RIOS</option><option>HIGER-FAW</option><option>LEXUS</option><option>XPENG</option><option>PURDY AVENIDA ESCAZU</option><option>PURDY CENTER ALAJUELA</option><option>PURDY CENTER CARTAGO</option><option>PURDY CENTER GRECIA</option><option>PURDY CENTER GUAPILES</option><option>PURDY CENTER NICOYA</option><option>PURDY CENTER ESCAZÚ</option><option>PURDY CENTER TIBAS</option><option>PURDY CIUDAD TOYOTA</option><option>PURDY CURRIDABAT</option><option>PURDY LIBERIA</option><option>PURDY PASEO COLON</option><option>PURDY PEREZ ZELEDON</option><option>PURDY SAN CARLOS</option><option>PURDY TERRAMALL</option><option>PURDY TRABAJO</option><option>PURDY ZAPOTE</option><option>MOTOS ABT</option><option>MOTOS KTM</option><option>CENTRIZ</option><option>ANC</option><option>TOYO DE OCCIDENTE</option><option>CARS BELÉN</option><option>GENTE PURDY</option><option>TERCEROS</option></select></div>
                     <div class="field"><label>Cédula (W)</label><input type="text" id="e_cedula" placeholder="0-0000-0000"></div>
                     <div class="field"><label>Cliente (X)</label><input type="text" id="e_cliente" placeholder="Nombre completo"></div>
@@ -2892,6 +2946,73 @@
             <div class="xd-card-hdr" style="margin:22px 0 10px;">Resumen Ejecutivo — Indicadores clave</div>
             <div class="xd-card" id="ren-resumen" style="max-width:560px;"></div>
         </div>
+    </div>
+
+    <!-- ══════════════ SERVICIO AL CLIENTE (hoja DASHBOARD de "AREA DE TRABAJO V03.xlsx") ══════════════ -->
+    <div id="section-servicio-cliente" class="page-section">
+      <div style="padding:16px 20px 0;">
+        <div class="xd-topbar">
+            <div class="brand-logos-row" style="margin-right:16px;">
+                <img class="brand-logo-cafsa" alt="CAFSA">
+                <img class="brand-logo-purdy" alt="Grupo Purdy">
+            </div>
+            <div style="margin-right:auto;">
+                <div class="xd-title" style="display:flex;align-items:center;gap:8px;margin:0;"><i data-lucide="headset" style="width:20px;height:20px;stroke-width:2;"></i><span>Servicio al Cliente</span></div>
+                <div style="font-size:12px;color:var(--brand-gray);font-weight:600;margin-top:2px;"><span id="sac-titulo">Dashboard de saldos al descubierto</span> · <span id="sac-base"></span></div>
+            </div>
+            <div class="xd-burbuja-actualizado" id="sac-actualizado"><i data-lucide="clock"></i> —</div>
+            <a id="sac-abrir" href="#" target="_blank" rel="noopener" class="sac-btn sec"><i data-lucide="external-link"></i>Abrir Excel</a>
+            <button type="button" class="sac-btn" onclick="initServicioClienteUI(true)"><i data-lucide="refresh-cw"></i>Actualizar</button>
+        </div>
+
+        <div id="sac-cargando" style="display:none;background:#fff;border-radius:16px;padding:30px;text-align:center;color:var(--brand-gray);box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:16px;">
+            <div class="spinner-lg" style="margin:0 auto 10px;"></div>Leyendo la hoja DASHBOARD de AREA DE TRABAJO V03.xlsx...
+        </div>
+        <div id="sac-vacio" style="display:none;background:#fff;border-radius:16px;padding:40px;text-align:center;color:var(--brand-gray);box-shadow:0 2px 12px rgba(0,0,0,.06);">
+            <i data-lucide="file-x" style="width:34px;height:34px;margin-bottom:10px;"></i>
+            <div style="font-weight:700;color:var(--brand-dark);margin-bottom:4px;">No se pudo cargar el dashboard de Servicio al Cliente</div>
+            <div style="font-size:12.5px;">Revisá que tengas acceso al archivo "AREA DE TRABAJO V03.xlsx" del sitio ComercialCafsa y que exista la hoja DASHBOARD.</div>
+            <div id="sac-vacio-detalle" style="font-size:11.5px;color:var(--brand-red);margin-top:10px;font-family:monospace;word-break:break-word;"></div>
+        </div>
+
+        <div id="sac-contenido" style="display:none;">
+            <div class="sac-param" id="sac-param"></div>
+
+            <div class="xd-com-label">Resumen de la cartera</div>
+            <div class="xd-com-row" id="sac-kpis"></div>
+
+            <div class="xd-card-hdr" style="margin:22px 0 10px;">Clasificación de la cartera según comentario <span style="font-size:11px;font-weight:600;color:var(--brand-gray);">cada operación cuenta una sola vez</span></div>
+            <div class="sac-clasif" id="sac-clasif"></div>
+
+            <div class="xd-card-hdr" style="margin:22px 0 10px;">Vencimientos de los próximos tres meses</div>
+            <div class="sac-3m" id="sac-3meses"></div>
+
+            <div class="xd-card-hdr" style="margin:22px 0 10px;">Intereses</div>
+            <div class="xd-com-row" id="sac-intereses"></div>
+
+            <div class="xd-card" style="margin-top:8px;">
+                <div class="xd-card-hdr">Matriz: operaciones con saldo por vencimiento y cuotas adicionales para cerrarlo</div>
+                <div id="sac-matriz" style="overflow-x:auto;"></div>
+            </div>
+
+            <div class="xd-grid sac-grid-meses" style="margin-top:14px;">
+                <div class="xd-card">
+                    <div class="xd-card-hdr">Vencimientos por mes (operaciones)</div>
+                    <div style="position:relative;height:320px;"><canvas id="sac-chart-meses"></canvas></div>
+                </div>
+                <div class="xd-card">
+                    <div class="xd-card-hdr">Operaciones por comentario en la base</div>
+                    <div style="position:relative;height:180px;margin-bottom:8px;"><canvas id="sac-chart-coment"></canvas></div>
+                    <div id="sac-coment-lista"></div>
+                </div>
+            </div>
+
+            <div class="xd-card" style="margin-top:14px;">
+                <div class="xd-card-hdr">Detalle de vencimientos por mes</div>
+                <div id="sac-tabla-meses" style="max-height:420px;overflow:auto;"></div>
+            </div>
+        </div>
+      </div>
     </div>
 
     <!-- ══════════════ CASOS DE RIESGO ══════════════ -->
@@ -4912,13 +5033,14 @@ const DIAS_VENCIDO_PENDIENTES = 30;
 
 // Nombres "oficiales" de los formalizadores. En el Excel aparecen con variaciones (espacios,
 // minúsculas, etc.) — normalizarFormalizador() los hace calzar con esta lista.
-const FORMALIZADORES_OFICIALES = ['Jaqueline', 'Maria Fernanda', 'Keidy', 'Sebastian', 'Jenny', 'Deivy', 'Dayanna', 'Michael Monge', 'Administración de cartera'];
+const FORMALIZADORES_OFICIALES = ['Jaqueline', 'Maria Fernanda', 'Keidy', 'Sebastian', 'Jenny', 'Deivy', 'Dayanna', 'Michael Monge', 'Mary Luz', 'Administración de cartera'];
 // Abreviaturas/variantes conocidas que no calzan por coincidencia exacta ni por "empieza con"
 // (p. ej. "Ma.Fernanda", como aparece en el Excel de "Campos.xlsx" que compartió el usuario).
 // Clave: el nombre en minúsculas, sin puntos ni espacios.
 const FORMALIZADOR_ALIAS = {
     'mafernanda': 'Maria Fernanda', 'mariafernanda': 'Maria Fernanda',
-    'fernanda': 'Maria Fernanda', 'fer': 'Maria Fernanda'
+    'fernanda': 'Maria Fernanda', 'fer': 'Maria Fernanda',
+    'maryluz': 'Mary Luz', 'maryluzvargas': 'Mary Luz'
 };
 function normalizarFormalizador(nombre) {
     const limpio = (nombre || '').toString().trim().replace(/\s+/g, ' ');
@@ -12070,7 +12192,7 @@ const PE_BUCKETS = [
 ];
 
 // Colores fijos por formalizador oficial, solo para que el dashboard se vea consistente entre meses.
-const PE_FORMALIZADOR_COLORES = { 'Jaqueline': '#6366F1', 'Maria Fernanda': '#EC4899', 'Keidy': '#F59E0B', 'Sebastian': '#10B981', 'Jenny': '#3B82F6', 'Deivy': '#8B5CF6', 'Dayanna': '#14B8A6', 'Administración de cartera': '#0EA5E9', '(Sin asignar)': '#94A3B8' };
+const PE_FORMALIZADOR_COLORES = { 'Jaqueline': '#6366F1', 'Maria Fernanda': '#EC4899', 'Keidy': '#F59E0B', 'Sebastian': '#10B981', 'Jenny': '#3B82F6', 'Deivy': '#8B5CF6', 'Dayanna': '#14B8A6', 'Mary Luz': '#D946EF', 'Administración de cartera': '#0EA5E9', '(Sin asignar)': '#94A3B8' };
 function colorFormalizador(nombre) { return PE_FORMALIZADOR_COLORES[nombre] || '#64748B'; }
 
 // "Listo para Archivo" marcado (checkbox de la columna homónima) — SI/ARCHIVAR cuentan, cualquier
@@ -17004,6 +17126,236 @@ async function cnGuardarCondiciones() {
     } finally {
         ocultarCargando();
     }
+}
+
+// ═══════════════ SERVICIO AL CLIENTE — Dashboard de saldos al descubierto ═══════════════
+// Fuente: hoja "DASHBOARD" (oculta) de "AREA DE TRABAJO V03.xlsx" en el sitio ComercialCafsa.
+// La hoja ya trae todo calculado con fórmulas; aquí solo se lee (usedRange) y se presenta.
+// Cada bloque se ubica por el texto de su título en la columna B (no por número de fila), así
+// que si agregan filas o mueven bloques, sigue funcionando mientras los títulos no cambien.
+const SAC_CONFIG = {
+    shareUrl: 'https://financieracafsasa.sharepoint.com/:x:/s/ComercialCafsa/IQD0HNkUoMDET6HK-dBaUYPBAdf_5JsGVuyGIoDDnVqkULA',
+    nombreArchivo: 'AREA DE TRABAJO V03.xlsx',
+    hoja: 'DASHBOARD',
+    fileId: null, fileDriveId: null, webUrl: null
+};
+let sacDatos = null, sacError = '', sacCargando = false;
+
+async function sacResolverArchivo() {
+    if (SAC_CONFIG.fileId) return true;
+    const it = await resolverArchivoPorLink(SAC_CONFIG.shareUrl);
+    SAC_CONFIG.fileId = it.id; SAC_CONFIG.fileDriveId = it.parentReference.driveId; SAC_CONFIG.webUrl = it.webUrl || null;
+    return true;
+}
+// Fecha serial de Excel → Date (la hoja guarda las fechas como número).
+function sacFecha(v) {
+    const n = parseFloat(v);
+    if (isFinite(n) && n > 20000) return new Date(Math.round((n - 25569) * 86400000) + new Date().getTimezoneOffset() * 60000);
+    const d = new Date(v); return isNaN(d) ? null : d;
+}
+function sacFmtFecha(v) { const d = sacFecha(v); return d ? d.toLocaleDateString('es-CR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; }
+function sacFmtMes(v) { const d = sacFecha(v); return d ? d.toLocaleDateString('es-CR', { month: 'long', year: 'numeric' }) : '—'; }
+const sacN = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const sacInt = v => Math.round(sacN(v)).toLocaleString('es-CR');
+// Texto de la hoja (en MAYÚSCULAS) a tipo oración: primera letra en mayúscula; siglas conocidas se respetan.
+const sacCap = s => { const t = (s || '').toString().toLowerCase().replace(/\bcovid\b/g, 'COVID').replace(/\bop\b/g, 'OP'); return t.charAt(0).toUpperCase() + t.slice(1); };
+
+// Interpreta la hoja: v = valores de usedRange (columna 0 = B).
+function sacParse(v, addr) {
+    const B = 0, E = 3, F = 4, G = 5, H = 6, I = 7, J = 8, K = 9;
+    const txt = (r, c) => (v[r] && v[r][c] !== undefined && v[r][c] !== null) ? v[r][c].toString().trim() : '';
+    const fila = (prefijo, desde = 0) => { for (let r = desde; r < v.length; r++) if (txt(r, B).toUpperCase().startsWith(prefijo)) return r; return -1; };
+    const req = (prefijo, desde) => { const r = fila(prefijo, desde); if (r < 0) throw new Error(`No se encontró el bloque "${prefijo}" en la hoja ${SAC_CONFIG.hoja}.`); return r; };
+    // La primera fila de usedRange puede no ser la fila 1 de la hoja (ej. B2): se usa solo para mostrar referencias.
+    const d = {};
+    d.titulo = txt(fila('DASHBOARD'), B) || 'Dashboard de saldos al descubierto';
+    d.base = txt(fila('BASE:'), B);
+    const rp = req('FECHA DE CORTE');
+    d.param = { corte: v[rp + 1][B], variacion: v[rp + 1][E], extension: v[rp + 1][H], primerCobro: v[rp + 1][K] };
+    const ru = fila('ÚLTIMA CUOTA COBRADA'); d.param.ultimaCuota = ru >= 0 ? v[ru][E] : '';
+    const rt = req('TOTAL DE OPERACIONES');
+    d.total = sacN(v[rt + 1][B]); d.covidSi = sacN(v[rt + 1][F]); d.covidNo = sacN(v[rt + 1][J]);
+    const rm = req('EN COLONES');
+    d.colones = sacN(v[rm + 1][B]); d.dolares = sacN(v[rm + 1][H]);
+    const rc = req('VENCIDOS (VENCIDAS');
+    d.clasif = [
+        { k: 'vencidos', t: txt(rc, B), n: sacN(v[rc + 1][B]), nota: txt(rc + 2, B), color: '#DC2626' },
+        { k: 'ajuste', t: txt(rc, F), n: sacN(v[rc + 1][F]), nota: txt(rc + 2, F), color: '#D97706' },
+        { k: 'extension', t: txt(rc, J), n: sacN(v[rc + 1][J]), nota: txt(rc + 2, J), color: 'var(--xd-blue)' }
+    ];
+    const rr = req('REVISAR POR PRÓRROGA');
+    d.clasif.push({ k: 'prorroga', t: txt(rr, B), n: sacN(v[rr + 1][B]), nota: txt(rr + 2, B), color: '#7C3AED' });
+    d.clasif.push({ k: 'cancela', t: txt(rr, H), n: sacN(v[rr + 1][H]), nota: txt(rr + 2, H), color: '#059669' });
+    const r3 = req('TOTAL QUE VENCEN');
+    d.tresMeses = { total: sacN(v[r3 + 1][B]), meses: [E, H, K].map(c => {
+        const nota = txt(r3 + 2, c), si = (nota.match(/S[ÍI]:\s*([\d.,]+)/i) || [])[1], no = (nota.match(/NO:\s*([\d.,]+)/i) || [])[1];
+        return { t: sacCap(txt(r3, c).replace(/^VENCEN EN\s*/i, '')), n: sacN(v[r3 + 1][c]), si: sacN(si), no: sacN(no) };
+    }) };
+    const ri = req('HAY QUE RECONOCER');
+    d.intereses = { reconocer: sacN(v[ri + 1][B]), usd: sacN(v[ri + 1][F]), crc: sacN(v[ri + 1][J]), tReconocer: txt(ri, B) };
+    const rx = req('VENCIMIENTO', req('MATRIZ'));
+    d.matriz = { cols: [E, F, G, H].map(c => txt(rx, c)), filas: [], nota: '', notaLateral: '' };
+    for (let r = rx + 1; r < v.length && txt(r, B); r++) {
+        if (txt(r, B).toUpperCase().startsWith('COLUMNAS')) { d.matriz.nota = txt(r, B); break; }
+        d.matriz.filas.push({ t: txt(r, B), vals: [E, F, G, H].map(c => sacN(v[r][c])), total: sacN(v[r][I]), total_: txt(r, B).toUpperCase() === 'TOTAL' });
+        if (txt(r, K)) d.matriz.notaLateral = txt(r, K);
+    }
+    const rv = req('MES', req('VENCIMIENTOS POR MES'));
+    d.meses = []; d.mesesTotal = null;
+    for (let r = rv + 1; r < v.length && txt(r, B); r++) {
+        const o = { t: txt(r, B), total: sacN(v[r][E]), si: sacN(v[r][F]), no: sacN(v[r][G]), saldo: sacN(v[r][H]), estado: txt(r, I) };
+        if (o.t.toUpperCase() === 'TOTAL') { d.mesesTotal = o; break; }
+        d.meses.push(o);
+    }
+    const rk = req('COMENTARIO', req('OPERACIONES POR COMENTARIO'));
+    d.comentarios = []; d.comentariosTotal = 0;
+    for (let r = rk + 1; r < v.length && txt(r, B); r++) {
+        if (txt(r, B).toUpperCase() === 'TOTAL') { d.comentariosTotal = sacN(v[r][E]); break; }
+        d.comentarios.push({ t: txt(r, B), n: sacN(v[r][E]) });
+    }
+    return d;
+}
+
+async function sacCargar(forzar) {
+    if (sacDatos && !forzar) return;
+    if (sacCargando) return;
+    sacCargando = true; sacError = '';
+    try {
+        await sacResolverArchivo();
+        const base = `/drives/${SAC_CONFIG.fileDriveId}/items/${SAC_CONFIG.fileId}/workbook/worksheets/${encodeURIComponent(SAC_CONFIG.hoja)}`;
+        const u = await graphCall(`${base}/usedRange(valuesOnly=true)?$select=address,values`);
+        sacDatos = sacParse(u.values || [], u.address);
+        sacDatos.leido = new Date();
+    } catch (e) {
+        sacDatos = null;
+        sacError = e.message || String(e);
+        console.warn('Servicio al Cliente:', sacError);
+    } finally { sacCargando = false; }
+}
+
+async function initServicioClienteUI(forzar) {
+    const vacio = document.getElementById('sac-vacio'), cont = document.getElementById('sac-contenido'), carg = document.getElementById('sac-cargando');
+    if (carg) carg.style.display = 'block';
+    if (vacio) vacio.style.display = 'none';
+    await sacCargar(forzar);
+    if (carg) carg.style.display = 'none';
+    if (!sacDatos) {
+        if (cont) cont.style.display = 'none';
+        if (vacio) { vacio.style.display = 'block'; document.getElementById('sac-vacio-detalle').textContent = sacError; }
+        return;
+    }
+    if (cont) cont.style.display = 'block';
+    renderServicioCliente();
+}
+
+function sacKpi(label, value, foot, color) {
+    return `<div class="xd-com-card" style="border-left-color:${color};"><div class="xd-com-label-top">${label}</div><div class="xd-com-value">${value}</div><div class="xd-com-foot">${foot || ''}</div></div>`;
+}
+function sacPct(n, d) { return d ? (n / d * 100).toLocaleString('es-CR', { maximumFractionDigits: 1 }) + '%' : '—'; }
+
+function renderServicioCliente() {
+    const d = sacDatos; if (!d) return;
+    const g = id => document.getElementById(id);
+    g('sac-titulo').textContent = sacCap(d.titulo);
+    g('sac-base').textContent = d.base ? sacCap(d.base.replace(/^BASE:\s*/i, '')) : '';
+    g('sac-actualizado').innerHTML = `<i data-lucide="clock"></i> Leído ${d.leido.toLocaleString('es-CR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
+    const abrir = g('sac-abrir'); if (abrir) abrir.href = SAC_CONFIG.webUrl || SAC_CONFIG.shareUrl;
+
+    // Parámetros de la hoja
+    const p = d.param;
+    g('sac-param').innerHTML = [
+        ['Fecha de corte (vencidas)', sacFmtFecha(p.corte)],
+        ['Última cuota cobrada', sacFmtFecha(p.ultimaCuota)],
+        ['Variación máx. de cuota (ajuste)', (sacN(p.variacion) * 100).toLocaleString('es-CR') + '%'],
+        ['Extensión hasta', sacInt(p.extension) + ' cuotas'],
+        ['Primer mes de cobro', sacFmtMes(p.primerCobro)]
+    ].map(([l, val]) => `<div class="sac-pill"><span>${l}</span><b>${val}</b></div>`).join('');
+
+    // KPIs generales
+    g('sac-kpis').innerHTML =
+        sacKpi('Total de operaciones', sacInt(d.total), `Colones: <b>${sacInt(d.colones)}</b> · Dólares: <b>${sacInt(d.dolares)}</b>`, 'var(--brand-dark)') +
+        sacKpi('Con beneficio COVID', sacInt(d.covidSi), `${sacPct(d.covidSi, d.total)} de la cartera`, 'var(--xd-blue)') +
+        sacKpi('Sin beneficio COVID', sacInt(d.covidNo), `${sacPct(d.covidNo, d.total)} de la cartera`, 'var(--xd-blue-sky)');
+
+    // Clasificación según comentario
+    const maxC = Math.max(...d.clasif.map(c => c.n), 1);
+    g('sac-clasif').innerHTML = d.clasif.map(c => `
+        <div class="sac-clasif-card" style="--c:${c.color};">
+            <div class="t">${sacCap(c.t)}</div>
+            <div class="n">${sacInt(c.n)}<span>${sacPct(c.n, d.total)}</span></div>
+            <div class="bar"><div style="width:${(c.n / maxC * 100).toFixed(1)}%"></div></div>
+            <div class="nota">${sacCap(c.nota)}</div>
+        </div>`).join('');
+
+    // Próximos 3 meses
+    const tm = d.tresMeses;
+    g('sac-3meses').innerHTML = `
+        <div class="sac-3m-total"><div class="l">Vencen en los próximos 3 meses</div><div class="v">${sacInt(tm.total)}</div><div class="f">Pueden coincidir con las categorías de arriba</div></div>
+        ${tm.meses.map(m => `<div class="sac-3m-mes"><div class="l">${m.t}</div><div class="v">${sacInt(m.n)}</div>
+            <div class="sac-3m-split"><div class="si" style="flex:${m.si || 0.0001}" title="Beneficio sí: ${m.si}"></div><div class="no" style="flex:${m.no || 0.0001}" title="Beneficio no: ${m.no}"></div></div>
+            <div class="f"><span class="dot si"></span>Beneficio sí <b>${sacInt(m.si)}</b> &nbsp; <span class="dot no"></span>No <b>${sacInt(m.no)}</b></div></div>`).join('')}`;
+
+    // Intereses
+    const it = d.intereses;
+    g('sac-intereses').innerHTML =
+        sacKpi('Hay que reconocer intereses', sacInt(it.reconocer), 'Solo si el cliente lo plantea', '#D97706') +
+        sacKpi('Intereses capitalizados (US$)', cotzFmtMoneda(it.usd, 'USD'), 'Operaciones en dólares', 'var(--xd-blue)') +
+        sacKpi('Intereses capitalizados (₡)', cotzFmtMoneda(it.crc, 'CRC'), 'Operaciones en colones', 'var(--xd-blue-sky)');
+
+    // Matriz de calor
+    const mx = d.matriz, filasDatos = mx.filas.filter(f => !f.total_);
+    const maxM = Math.max(...filasDatos.flatMap(f => f.vals), 1);
+    const celda = (n, es2026) => {
+        const a = n ? 0.12 + 0.78 * (n / maxM) : 0;
+        const bg = n ? (es2026 ? `rgba(13,148,136,${a.toFixed(2)})` : `rgba(35,35,255,${a.toFixed(2)})`) : '#F8FAFC';
+        return `<td style="background:${bg};color:${a > 0.5 ? '#fff' : 'var(--brand-dark)'};">${n ? sacInt(n) : '·'}</td>`;
+    };
+    g('sac-matriz').innerHTML = `
+        <table class="sac-matriz"><thead><tr><th class="lbl">Vencimiento \\ Cuotas adicionales</th>${mx.cols.map(c => `<th>${c}</th>`).join('')}<th>Total</th></tr></thead>
+        <tbody>${mx.filas.map(f => {
+            const es2026 = /CORTE|2026/i.test(f.t) && !/2027|2028/.test(f.t);
+            return f.total_ ? `<tr class="tot"><td class="lbl">Total</td>${f.vals.map(n => `<td>${sacInt(n)}</td>`).join('')}<td>${sacInt(f.total)}</td></tr>`
+                : `<tr><td class="lbl"><span class="sac-tag ${es2026 ? 'p' : ''}">${es2026 ? 'Prioridad' : '2027+'}</span>${sacCap(f.t)}</td>${f.vals.map(n => celda(n, es2026)).join('')}<td class="t">${sacInt(f.total)}</td></tr>`;
+        }).join('')}</tbody></table>
+        ${mx.notaLateral ? `<div class="sac-matriz-nota"><i data-lucide="info"></i>${sacCap(mx.notaLateral)}</div>` : ''}
+        <div class="sac-matriz-ley">Columnas: cuántas cuotas adicionales necesitaría cada operación para cerrar el saldo (hoja Operaciones Restantes, desde capital actual menos intereses capitalizados). <span class="sw p"></span> 2026, prioridad de atención · <span class="sw"></span> 2027 en adelante · más oscuro = más operaciones.</div>`;
+
+    // Vencimientos por mes: gráfico + tabla
+    const meses = d.meses;
+    if (window.Chart) mkChart('sac-chart-meses', {
+        type: 'bar',
+        data: { labels: meses.map(m => sacCap(m.t).replace(/ 20(\d\d)$/, " '$1")), datasets: [
+            { label: 'Beneficio sí', data: meses.map(m => m.si), backgroundColor: '#2323FF', stack: 'b', borderRadius: 3 },
+            { label: 'Beneficio no', data: meses.map(m => m.no), backgroundColor: '#93C5FD', stack: 'b', borderRadius: 3 },
+            { label: 'Con saldo', data: meses.map(m => m.saldo), type: 'line', borderColor: '#F59E0B', backgroundColor: '#F59E0B', pointRadius: 3, tension: .3, yAxisID: 'y' }
+        ] },
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: { x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 60, minRotation: 45 } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+    const tot = d.mesesTotal;
+    g('sac-tabla-meses').innerHTML = `<table class="sac-tabla"><thead><tr><th>Mes</th><th>Total</th><th>Beneficio sí</th><th>Beneficio no</th><th>Con saldo</th><th>Estado</th></tr></thead><tbody>
+        ${meses.map(m => `<tr><td>${sacCap(m.t)}</td><td><b>${sacInt(m.total)}</b></td><td>${sacInt(m.si)}</td><td>${sacInt(m.no)}</td><td>${sacInt(m.saldo)}</td>
+            <td><span class="sac-estado ${/VENCID/i.test(m.estado) ? 'v' : 'p'}">${sacCap(m.estado)}</span></td></tr>`).join('')}
+        ${tot ? `<tr class="tot"><td>Total</td><td>${sacInt(tot.total)}</td><td>${sacInt(tot.si)}</td><td>${sacInt(tot.no)}</td><td>${sacInt(tot.saldo)}</td><td></td></tr>` : ''}
+        </tbody></table>`;
+
+    // Operaciones por comentario
+    const cols = ['#2323FF', '#D97706', '#7C3AED', '#DC2626', '#059669', '#F87171', '#64748B', '#94A3B8'];
+    const totC = d.comentariosTotal || d.comentarios.reduce((s, c) => s + c.n, 0);
+    if (window.Chart) mkChart('sac-chart-coment', {
+        type: 'doughnut',
+        data: { labels: d.comentarios.map(c => sacCap(c.t)), datasets: [{ data: d.comentarios.map(c => c.n), backgroundColor: cols, borderWidth: 2, borderColor: '#fff' }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } }
+    });
+    g('sac-coment-lista').innerHTML = d.comentarios.map((c, i) => `
+        <div class="xd-row"><div class="sac-dot" style="background:${cols[i % cols.length]}"></div>
+            <div class="xd-row-info"><div class="xd-row-name" title="${cnEsc(c.t)}">${sacCap(c.t)}</div></div>
+            <div class="xd-row-bar-wrap"><div class="xd-row-bar" style="width:${(c.n / (totC || 1) * 100).toFixed(1)}%;background:${cols[i % cols.length]}"></div></div>
+            <div class="xd-row-pct">${sacPct(c.n, totC)}</div><div class="xd-row-uds">${sacInt(c.n)}</div></div>`).join('') +
+        `<div style="text-align:right;font-size:11.5px;font-weight:800;color:var(--brand-dark);margin-top:8px;">Total: ${sacInt(totC)} operaciones</div>`;
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 // ===================== COTIZADOR PURDY CUOTAS (prefijo pc-) =====================
