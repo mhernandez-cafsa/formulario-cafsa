@@ -880,6 +880,30 @@
         .sac-estado.v { background:#FEE2E2; color:#B91C1C; } .sac-estado.p { background:#E0E7FF; color:#2323FF; }
         @media(max-width:1100px){ .sac-clasif { grid-template-columns:repeat(3,1fr); } .sac-3m { grid-template-columns:1fr 1fr; } }
         @media(max-width:900px){ .sac-clasif, .sac-grid-meses { grid-template-columns:1fr; } }
+        /* ══════════════ Modal "Registrando / Actualizando" con vehículos animados ══════════════ */
+        .vl-overlay { position:fixed; inset:0; z-index:10050; display:none; align-items:center; justify-content:center; background:rgba(26,28,30,.55); backdrop-filter:blur(3px); }
+        .vl-overlay.show { display:flex; animation:vlFade .2s ease; }
+        @keyframes vlFade { from { opacity:0; } to { opacity:1; } }
+        .vl-box { width:min(420px, calc(100vw - 32px)); background:linear-gradient(135deg,var(--brand-red) 0%,#B5121F 100%); border-radius:22px; padding:34px 28px 26px; text-align:center; color:#fff; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+        .vl-escena { position:relative; width:150px; height:84px; margin:0 auto 6px; }
+        .vl-veh { position:absolute; left:0; right:0; bottom:16px; margin:auto; width:120px; height:60px; opacity:0; animation:vlCiclo 3.6s infinite, vlRebote .45s ease-in-out infinite alternate; }
+        .vl-veh:nth-child(2) { animation-delay:1.2s, 0s; } .vl-veh:nth-child(3) { animation-delay:2.4s, 0s; }
+        @keyframes vlCiclo { 0% { opacity:0; transform:translateX(-26px); } 6%,30% { opacity:1; transform:translateX(0); } 36%,100% { opacity:0; transform:translateX(26px); } }
+        @keyframes vlRebote { from { margin-bottom:0; } to { margin-bottom:2px; } }
+        .vl-veh svg { width:100%; height:100%; overflow:visible; }
+        .vl-veh .rueda { transform-box:fill-box; transform-origin:center; animation:vlGiro .6s linear infinite; }
+        @keyframes vlGiro { to { transform:rotate(360deg); } }
+        .vl-camino { position:absolute; left:0; right:0; bottom:8px; height:2px; overflow:hidden; }
+        .vl-camino::before { content:''; position:absolute; left:0; top:0; width:200%; height:2px; background:repeating-linear-gradient(90deg,#fff 0 12px,transparent 12px 22px); opacity:.85; animation:vlCamino .5s linear infinite; }
+        @keyframes vlCamino { to { transform:translateX(-22px); } }
+        .vl-titulo { font-family:var(--font-title); font-size:18px; font-weight:800; letter-spacing:.3px; margin-top:6px; }
+        .vl-titulo .pts::after { content:''; animation:vlPts 1.2s steps(4) infinite; }
+        @keyframes vlPts { 0% { content:''; } 25% { content:'.'; } 50% { content:'..'; } 75%,100% { content:'...'; } }
+        .vl-sub { font-size:12.5px; color:#FDE2E4; margin-top:6px; }
+        .vl-ok { display:none; width:58px; height:58px; margin:10px auto 8px; border-radius:50%; background:#fff; color:var(--brand-red); align-items:center; justify-content:center; font-size:30px; font-weight:900; animation:vlPop .3s ease; }
+        @keyframes vlPop { from { transform:scale(.5); opacity:0; } to { transform:scale(1); opacity:1; } }
+        .vl-overlay.listo .vl-escena { display:none; } .vl-overlay.listo .vl-ok { display:flex; } .vl-overlay.listo .vl-titulo .pts::after { content:''; animation:none; }
+        @media (prefers-reduced-motion: reduce) { .vl-veh, .vl-veh .rueda, .vl-camino::before { animation-duration:0s !important; } .vl-veh:first-child { opacity:1; } }
         .ren-banner { background:var(--brand-dark); color:#fff; padding:12px 20px; border-radius:14px; font-weight:700; font-size:14px; letter-spacing:.5px; margin-bottom:16px; }
         .ren-sf-note { font-size:12px; color:var(--xd-blue); font-style:italic; margin-bottom:16px; }
         .ren-callout { background:#FEE2E2; color:#DC2626; border-radius:14px; padding:14px 18px; font-size:13px; font-weight:600; display:flex; gap:10px; align-items:flex-start; margin-bottom:20px; }
@@ -1126,6 +1150,27 @@
         <a href="#" onclick="showSection('am-contratos')" class="menu-link" id="link-am-contratos"><i data-lucide="file-signature"></i> AM y Contratos</a>
         <a href="#" onclick="showSection('calc-seguros'); requestAnimationFrame(initCsUI);" class="menu-link" id="link-calc-seguros"><i data-lucide="shield-plus"></i> Calculadora de Seguros</a>
         <a href="https://wonderful-pond-0315e9410.7.azurestaticapps.net/#ofertas" target="_blank" rel="noopener" class="menu-link"><i data-lucide="tag"></i> Ofertas</a>
+    </div>
+</div>
+
+<!-- Modal de espera (rojo CAFSA) al Registrar / Actualizar un caso: vehículos (carro → camión → carro) en línea blanca -->
+<div id="vl-overlay" class="vl-overlay" role="alertdialog" aria-live="assertive" aria-busy="true">
+    <div class="vl-box">
+        <div class="vl-escena">
+            <div class="vl-veh"><svg viewBox="0 0 120 60" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M14 42 V27 L22 27 L30 12 H64 L70 27 H104 Q110 27 110 33 V42"/><path d="M34 15 V27 M50 13 V27"/><path d="M14 42 H24 M46 42 H82 M104 42 H110"/>
+                <circle class="rueda" cx="35" cy="44" r="9" stroke-dasharray="7 3"/><circle class="rueda" cx="93" cy="44" r="9" stroke-dasharray="7 3"/></svg></div>
+            <div class="vl-veh"><svg viewBox="0 0 120 60" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="6" y="8" width="68" height="34" rx="2"/><path d="M74 18 H94 L108 30 V42 H74 Z"/><path d="M80 22 H92 L100 30 H80 Z"/><path d="M6 42 H16 M36 42 H76 M100 42 H108"/>
+                <circle class="rueda" cx="26" cy="45" r="8.5" stroke-dasharray="7 3"/><circle class="rueda" cx="90" cy="45" r="8.5" stroke-dasharray="7 3"/></svg></div>
+            <div class="vl-veh"><svg viewBox="0 0 120 60" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M8 40 V32 Q8 27 14 26 L32 24 L46 13 H76 L92 25 L108 28 Q112 29 112 34 V40"/><path d="M48 16 L40 25 H86 L76 16 Z M62 16 V25"/><path d="M8 40 H20 M44 40 H80 M104 40 H112"/>
+                <circle class="rueda" cx="32" cy="42" r="9" stroke-dasharray="7 3"/><circle class="rueda" cx="92" cy="42" r="9" stroke-dasharray="7 3"/></svg></div>
+            <div class="vl-camino"></div>
+        </div>
+        <div class="vl-ok">✓</div>
+        <div class="vl-titulo"><span id="vl-titulo">Registrando</span><span class="pts"></span></div>
+        <div class="vl-sub" id="vl-sub">Espere unos momentos</div>
     </div>
 </div>
 
@@ -2680,6 +2725,7 @@
             <div class="xd-kpi-card">
                 <div class="xd-kpi-label">Unidades Colocadas</div>
                 <div class="xd-kpi-value" id="xd-kpi-unidades">0</div>
+                <div id="xd-kpi-unidades-sub" style="font-size:10.5px;color:var(--brand-gray);margin-top:4px;line-height:1.3;" title="Unidades = suma de Q Vehículos (col. K de Indicador). Las operaciones sin vehículo no suman unidades."></div>
             </div>
             <div class="xd-kpi-card">
                 <div class="xd-kpi-label">Nuevos / Usados</div>
@@ -5205,7 +5251,7 @@ async function onAuthenticated() {
     try {
         const driveRes = await graphCall(EXCEL_CONFIG.driveUrl);
         driveId = driveRes.id;
-        const search = await graphCall(`/drives/${driveId}/root/search(q='${EXCEL_CONFIG.fileName}')`);
+        const search = await buscarEnDrive(driveId, EXCEL_CONFIG.fileName);
 
         // Buscar por nombre exacto — intentar con y sin tilde
         let file = search.value.find(f => f.name === EXCEL_CONFIG.fileName);
@@ -5219,7 +5265,7 @@ async function onAuthenticated() {
         fileId = file.id;
 
         // Buscar todos los archivos xlsx en el drive de una sola vez
-        const allFiles = await graphCall(`/drives/${driveId}/root/search(q='.xlsx')`);
+        const allFiles = await buscarEnDrive(driveId, '.xlsx');
         const allXlsx = allFiles?.value || [];
         console.log('Todos los xlsx encontrados:', allXlsx.map(f=>f.name));
 
@@ -5262,7 +5308,7 @@ async function onAuthenticated() {
             } else throw new Error('El link no devolvió un archivo.');
         } catch (eLink) {
             console.warn('No se pudo resolver BASE Cotizadores por su link, probando por nombre en el drive principal:', eLink.message);
-            const allXlsm = (await graphCall(`/drives/${driveId}/root/search(q='.xlsm')`))?.value || [];
+            const allXlsm = (await buscarEnDrive(driveId, '.xlsm'))?.value || [];
             const baseCotizFile = [...allXlsx, ...allXlsm].find(f=>f.name.toUpperCase().includes('BASE') && f.name.toUpperCase().includes('COTIZADOR'));
             if(baseCotizFile){
                 BASE_COTIZADORES_CONFIG.fileId      = baseCotizFile.id;
@@ -5355,7 +5401,7 @@ async function onAuthenticated() {
             console.warn('No se pudo resolver "Solicitud de Análisis.xlsx" por su link, probando por nombre en el sitio "EquipodeAnlisis":', eLinkSolAnalisis.message);
             try {
                 const driveEquipoAnalisis = await graphCall(`/sites/financieracafsasa.sharepoint.com:/sites/EquipodeAnlisis:/drive`);
-                const solAnalisisSearch = await graphCall(`/drives/${driveEquipoAnalisis.id}/root/search(q='Solicitud')`);
+                const solAnalisisSearch = await buscarEnDrive(driveEquipoAnalisis.id, 'Solicitud');
                 const solAnalisisFile = (solAnalisisSearch?.value || []).find(f => f.name.toUpperCase().includes('SOLICITUD') && f.name.toUpperCase().includes('AN'));
                 if (solAnalisisFile) {
                     ANALISIS_SOLICITUD_CONFIG.nombreArchivo = solAnalisisFile.name;
@@ -5383,7 +5429,7 @@ async function onAuthenticated() {
             console.warn('No se pudo resolver "Dashboard_Renovaciones...xlsx" por su link, probando por nombre en el sitio "ComercialCafsa":', eLinkRenov.message);
             try {
                 const driveComercial = await graphCall(`/sites/financieracafsasa.sharepoint.com:/sites/ComercialCafsa:/drive`);
-                const renovSearch = await graphCall(`/drives/${driveComercial.id}/root/search(q='Dashboard_Renovaciones')`);
+                const renovSearch = await buscarEnDrive(driveComercial.id, 'Dashboard_Renovaciones');
                 const renovFile = (renovSearch?.value || []).find(f => f.name.toUpperCase().includes('RENOVACIONES'));
                 if (renovFile) {
                     RENOVACIONES_CONFIG.nombreArchivo = renovFile.name;
@@ -6688,6 +6734,7 @@ async function guardarEdicion() {
     const btn = document.getElementById("btnActualizar");
     btn.disabled = true;
     document.getElementById("btnSpinnerEdit").style.display = "block";
+    mostrarLoaderVehiculo('Actualizando', 'Espere unos momentos, estamos guardando los cambios');
 
     try {
         const i = editFilaSeleccionadaIdx;
@@ -6783,12 +6830,15 @@ async function guardarEdicion() {
         // CE: Estado Trámite (Tramitando / Generado) y CF: N° Comprobante.
         await graphCall(`/drives/${driveId}/items/${fileId}/workbook/worksheets/${EXCEL_CONFIG.sheetName}/range(address='${EXCEL_CONFIG.sheetName}!CE${realRow}:CF${realRow}')`, "PATCH", { values: [[val("e_estadoTramite"), val("e_comprobante")]] });
 
+        await ocultarLoaderVehiculo(true, 'Caso actualizado');
         showToast("✓ Operación actualizada correctamente", "success");
         cargarDatosExcel();
         showSection('busqueda');
     } catch (e) {
+        ocultarLoaderVehiculo(false);
         showToast("Error: " + e.message, "error");
     } finally {
+        ocultarLoaderVehiculo(false);
         btn.disabled = false;
         document.getElementById("btnSpinnerEdit").style.display = "none";
     }
@@ -6883,6 +6933,30 @@ function cerrarMIRAForm() { document.getElementById("mira-lista").style.display 
 // --- FUNCIONES COMUNES ---
 // reintentar=false en la llamada recursiva evita un loop infinito si el token sigue inválido
 // después de renovarlo (ej. la cuenta perdió el permiso) — ahí sí se deja fallar con el error real.
+// Busca archivos en un drive SIN depender del índice de búsqueda de Microsoft (root/search), que a
+// veces se queda colgado sin responder (12/11/2026: "Item not found" al registrar casos porque el
+// archivo nunca se resolvió). Primero lista la raíz del drive y sus carpetas de primer nivel y
+// filtra por nombre; solo si ahí no aparece nada usa root/search, con un tiempo máximo de 15 s.
+// Devuelve { value: [...] } igual que root/search, para no cambiar el código que lo usa.
+async function buscarEnDrive(dId, q) {
+    const txt = (q || '').toString().toLowerCase();
+    const coincide = f => f && f.name && f.name.toLowerCase().includes(txt);
+    const conDrive = f => { if (f && !f.parentReference) f.parentReference = { driveId: dId }; else if (f && !f.parentReference.driveId) f.parentReference.driveId = dId; return f; };
+    let encontrados = [];
+    try {
+        const raiz = (await graphCall(`/drives/${dId}/root/children?$top=999`))?.value || [];
+        encontrados = raiz.filter(f => f.file && coincide(f));
+        if (!encontrados.length) {
+            const carpetas = raiz.filter(f => f.folder).slice(0, 25);
+            const hijos = await Promise.all(carpetas.map(c => graphCall(`/drives/${dId}/items/${c.id}/children?$top=999`).then(r => r?.value || []).catch(() => [])));
+            encontrados = hijos.flat().filter(f => f.file && coincide(f));
+        }
+    } catch (e) { console.warn('buscarEnDrive: no se pudo listar el drive, se intenta root/search:', e.message); }
+    if (encontrados.length) return { value: encontrados.map(conDrive) };
+    const limite = new Promise((_, rej) => setTimeout(() => rej(new Error(`La búsqueda de "${q}" en SharePoint no respondió a tiempo.`)), 15000));
+    return await Promise.race([graphCall(`/drives/${dId}/root/search(q='${q}')`), limite]);
+}
+
 async function graphCall(end, method="GET", body=null, reintentar=true, intentoTransitorio=0) {
     const headers = new Headers();
     headers.append("Authorization", `Bearer ${accessToken}`);
@@ -6976,6 +7050,24 @@ function nActualizarPmpComprobante() {
 }
 document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'n_comprobante') nActualizarPmpComprobante(); });
 
+// --- Modal de espera con vehículos animados (Registrar / Actualizar caso) ---
+function mostrarLoaderVehiculo(titulo, sub) {
+    const o = document.getElementById('vl-overlay'); if (!o) return;
+    o.classList.remove('listo');
+    document.getElementById('vl-titulo').textContent = titulo || 'Guardando';
+    document.getElementById('vl-sub').textContent = sub || 'Espere unos momentos';
+    o.classList.add('show');
+}
+// ok=true muestra un ✓ con el mensaje final un instante antes de cerrar; ok=false cierra de una vez.
+function ocultarLoaderVehiculo(ok, textoOk) {
+    const o = document.getElementById('vl-overlay'); if (!o) return Promise.resolve();
+    if (!ok) { o.classList.remove('show', 'listo'); return Promise.resolve(); }
+    o.classList.add('listo');
+    document.getElementById('vl-titulo').textContent = textoOk || 'Listo';
+    document.getElementById('vl-sub').textContent = '';
+    return new Promise(r => setTimeout(() => { o.classList.remove('show', 'listo'); r(); }, 900));
+}
+
 async function guardarNuevo() {
     // PMP Obligatorio (columna CD) es de llenado obligatorio — se valida antes de escribir nada.
     const pmpObligatorioVal = document.getElementById("n_pmpObligatorio").value;
@@ -6993,6 +7085,7 @@ async function guardarNuevo() {
     }
     const btn = document.getElementById("btnGuardar");
     btn.disabled = true; document.getElementById("btnSpinner").style.display = "block";
+    mostrarLoaderVehiculo('Registrando', 'Espere unos momentos, estamos guardando el caso');
     try {
         // Recalcular fila destino en tiempo real para evitar colisiones
         const resRange = await graphCall(`/drives/${driveId}/items/${fileId}/workbook/worksheets/${EXCEL_CONFIG.sheetName}/usedRange`);
@@ -7094,14 +7187,15 @@ async function guardarNuevo() {
             }
         }
 
+        await ocultarLoaderVehiculo(true, 'Caso registrado');
         showToast("✓ Registrado", "success");
         cargarDatosExcel();
         document.getElementById("formNuevo").reset();
         nActualizarPmpComprobante();
         document.getElementById("n_sec4_content").style.display = "none";
         document.getElementById("n_habilitarSec4").checked = false;
-    } catch (e) { showToast(e.message, "error"); }
-    finally { btn.disabled = false; document.getElementById("btnSpinner").style.display = "none"; }
+    } catch (e) { ocultarLoaderVehiculo(false); showToast(e.message, "error"); }
+    finally { ocultarLoaderVehiculo(false); btn.disabled = false; document.getElementById("btnSpinner").style.display = "none"; }
 }
 
 // ===================== MÓDULO PREFORMALIZAR (prefijo pf-, hoja "MIRA") =====================
@@ -9579,7 +9673,7 @@ function renderDashboardEj(){
     // AB=Ejecutivo | AC=Sucursal | E=Moneda | W=Valor desembolso | K=Unidades | AQ=Producto | B=Nuevo/Usado | O=Estado
     const desembPorEj = {};
     const desembPorEjSuc = {}; // ejecutivo|sucursal -> monto (para filtrar por sucursal exacta)
-    const unidPorEj = {};
+    const unidPorEj = {}, opsPorEj = {}, sinUnidPorEj = {};
     const ejProdMonto = {}; // ejecutivo -> {producto: monto}
     let totalNuevos = 0, totalUsados = 0;
     let desembArrUsd = 0, desembFinUsd = 0;
@@ -9607,9 +9701,12 @@ function renderDashboardEj(){
         }
         const key = ej+'|'+suc;
         desembPorEjSuc[key] = (desembPorEjSuc[key]||0) + montoUsd;
-        // DG-09: Purdy Cuotas no trae unidades en Indicador (vienen en 0) -> cada operación formalizada cuenta 1.
-        const udsD = (d.producto==='Purdy Cuotas' && !(d.unidades>0)) ? 1 : d.unidades;
-        unidPorEj[ej] = (unidPorEj[ej]||0) + udsD;
+        // Unidades = columna K "Q Vehiculos" de Indicador (pedido de María 18/11/2026: antes Purdy Cuotas
+        // contaba 1 por operación y la tarjeta terminaba mostrando operaciones). Las operaciones se
+        // cuentan aparte (opsPorEj) y se muestran como referencia debajo de la tarjeta.
+        unidPorEj[ej] = (unidPorEj[ej]||0) + (d.unidades||0);
+        opsPorEj[ej] = (opsPorEj[ej]||0) + 1;
+        if(!(d.unidades>0)) sinUnidPorEj[ej] = (sinUnidPorEj[ej]||0) + 1;
         if(!ejProdMonto[ej]) ejProdMonto[ej] = {};
         ejProdMonto[ej][d.producto] = (ejProdMonto[ej][d.producto]||0) + montoUsd;
         if(d.tipoUnidad.includes('NUEVO')) totalNuevos++;
@@ -9651,6 +9748,9 @@ function renderDashboardEj(){
     document.getElementById('xd-kpi-count').textContent  = allEjs.length;
     const totalUnidades = allEjs.reduce((s,e)=>s+(unidPorEj[e]||0),0);
     document.getElementById('xd-kpi-unidades').textContent = Math.round(totalUnidades).toLocaleString('es-CR');
+    const totalOps = allEjs.reduce((s,e)=>s+(opsPorEj[e]||0),0), totalSinUnid = allEjs.reduce((s,e)=>s+(sinUnidPorEj[e]||0),0);
+    const subUnid = document.getElementById('xd-kpi-unidades-sub');
+    if(subUnid) subUnid.textContent = `${totalOps.toLocaleString('es-CR')} operaciones` + (totalSinUnid ? ` · ${totalSinUnid} sin vehículo (Purdy Cuotas, B2B)` : '');
     document.getElementById('xd-kpi-nuevos').textContent = totalNuevos;
     document.getElementById('xd-kpi-usados').textContent = totalUsados;
 
@@ -14911,7 +15011,7 @@ async function cotzResolverArchivo() {
     if (COTIZACION_CONFIG.fileId) return true;
     if (!driveId || !accessToken) { showToast('Iniciá sesión para guardar cotizaciones en línea. Por ahora se guarda solo en este navegador.', 'error'); return false; }
     try {
-        const search = await graphCall(`/drives/${driveId}/root/search(q='cotiz')`);
+        const search = await buscarEnDrive(driveId, 'cotiz');
         const candidatos = (search.value || []).filter(f => f.name.toLowerCase().endsWith('.xlsx'));
         const file = candidatos.find(f => f.name.toLowerCase() === COTIZACION_CONFIG.nombreArchivo.toLowerCase())
                   || candidatos.find(f => f.name.toLowerCase().startsWith('cotizaci'))
