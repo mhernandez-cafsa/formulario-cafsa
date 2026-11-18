@@ -904,6 +904,33 @@
         @keyframes vlPop { from { transform:scale(.5); opacity:0; } to { transform:scale(1); opacity:1; } }
         .vl-overlay.listo .vl-escena { display:none; } .vl-overlay.listo .vl-ok { display:flex; } .vl-overlay.listo .vl-titulo .pts::after { content:''; animation:none; }
         @media (prefers-reduced-motion: reduce) { .vl-veh, .vl-veh .rueda, .vl-camino::before { animation-duration:0s !important; } .vl-veh:first-child { opacity:1; } }
+        /* Modal de error al guardar: el carro pierde las ruedas (caso no encontrado / fila cambió) */
+        .ve-overlay { position:fixed; inset:0; z-index:10060; display:none; align-items:center; justify-content:center; background:rgba(26,28,30,.6); backdrop-filter:blur(3px); }
+        .ve-overlay.show { display:flex; animation:vlFade .2s ease; }
+        .ve-box { width:min(440px, calc(100vw - 32px)); background:linear-gradient(135deg,var(--brand-red) 0%,#B5121F 100%); border-radius:22px; padding:30px 28px 24px; text-align:center; color:#fff; box-shadow:0 20px 60px rgba(0,0,0,.35); animation:vePop .35s ease; }
+        @keyframes vePop { from { transform:scale(.92); opacity:0; } to { transform:scale(1); opacity:1; } }
+        .ve-escena { position:relative; width:220px; height:96px; margin:0 auto 4px; overflow:visible; }
+        .ve-escena svg { width:100%; height:100%; overflow:visible; }
+        .ve-cuerpo { transform-box:view-box; transform-origin:110px 62px; animation:veCuerpo 2.6s ease-in-out infinite; }
+        .ve-rueda { transform-box:fill-box; transform-origin:center; }
+        .ve-rueda.t { animation:veRuedaT 2.6s ease-in infinite; }
+        .ve-rueda.d { animation:veRuedaD 2.6s ease-in infinite; }
+        .ve-humo circle { opacity:0; animation:veHumo 2.6s ease-out infinite; }
+        .ve-humo circle:nth-child(2) { animation-delay:.12s; } .ve-humo circle:nth-child(3) { animation-delay:.24s; }
+        .ve-piso { stroke-dasharray:10 8; }
+        @keyframes veCuerpo { 0%,12% { transform:translate(0,0) rotate(0); } 16% { transform:translate(-2px,-1px) rotate(-1deg); } 20% { transform:translate(2px,0) rotate(1deg); }
+            24% { transform:translate(0,0) rotate(0); } 40% { transform:translate(0,13px) rotate(-5deg); } 46% { transform:translate(0,10px) rotate(-3deg); } 52%,86% { transform:translate(0,12px) rotate(-4deg); } 100% { transform:translate(0,12px) rotate(-4deg); } }
+        @keyframes veRuedaT { 0%,24% { transform:translate(0,0) rotate(0); opacity:1; } 60% { transform:translate(-78px,0) rotate(-540deg); opacity:1; } 72%,100% { transform:translate(-96px,0) rotate(-640deg); opacity:0; } }
+        @keyframes veRuedaD { 0%,26% { transform:translate(0,0) rotate(0); opacity:1; } 62% { transform:translate(82px,0) rotate(560deg); opacity:1; } 74%,100% { transform:translate(100px,0) rotate(660deg); opacity:0; } }
+        @keyframes veHumo { 0%,36% { opacity:0; transform:translate(0,0) scale(.4); } 44% { opacity:.9; } 70%,100% { opacity:0; transform:translate(0,-14px) scale(1.4); } }
+        .ve-humo circle { transform-box:fill-box; transform-origin:center; }
+        .ve-titulo { font-family:var(--font-title); font-size:19px; font-weight:800; margin-top:4px; }
+        .ve-msg { font-size:13px; color:#FDE2E4; margin:8px auto 0; line-height:1.5; max-width:360px; }
+        .ve-id { display:inline-block; margin-top:8px; font-family:monospace; font-size:11.5px; background:rgba(255,255,255,.16); padding:3px 9px; border-radius:8px; }
+        .ve-acciones { display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap; }
+        .ve-acciones button { border:none; border-radius:12px; padding:10px 18px; font-weight:800; font-size:13px; cursor:pointer; }
+        .ve-acciones .p { background:#fff; color:var(--brand-red); } .ve-acciones .s { background:rgba(255,255,255,.18); color:#fff; }
+        @media (prefers-reduced-motion: reduce) { .ve-cuerpo, .ve-rueda, .ve-humo circle { animation:none !important; } }
         .ren-banner { background:var(--brand-dark); color:#fff; padding:12px 20px; border-radius:14px; font-weight:700; font-size:14px; letter-spacing:.5px; margin-bottom:16px; }
         .ren-sf-note { font-size:12px; color:var(--xd-blue); font-style:italic; margin-bottom:16px; }
         .ren-callout { background:#FEE2E2; color:#DC2626; border-radius:14px; padding:14px 18px; font-size:13px; font-weight:600; display:flex; gap:10px; align-items:flex-start; margin-bottom:20px; }
@@ -1171,6 +1198,30 @@
         <div class="vl-ok">✓</div>
         <div class="vl-titulo"><span id="vl-titulo">Registrando</span><span class="pts"></span></div>
         <div class="vl-sub" id="vl-sub">Espere unos momentos</div>
+    </div>
+</div>
+
+<!-- Modal de error al guardar (rojo CAFSA): el carro pierde las ruedas -->
+<div id="ve-overlay" class="ve-overlay" role="alertdialog" aria-modal="true" aria-labelledby="ve-titulo">
+    <div class="ve-box">
+        <div class="ve-escena">
+            <svg viewBox="0 0 220 96" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                <line class="ve-piso" x1="0" y1="86" x2="220" y2="86" opacity=".8"/>
+                <g class="ve-humo" fill="#fff" stroke="none"><circle cx="70" cy="74" r="5"/><circle cx="150" cy="74" r="6"/><circle cx="110" cy="78" r="4"/></g>
+                <g class="ve-cuerpo">
+                    <path d="M64 70 V55 L72 55 L80 40 H114 L120 55 H154 Q160 55 160 61 V70"/><path d="M84 43 V55 M100 41 V55"/><path d="M64 70 H74 M96 70 H132 M154 70 H160"/>
+                </g>
+                <g class="ve-rueda t"><circle cx="85" cy="75" r="9.5"/><circle cx="85" cy="75" r="2.5" fill="#fff"/></g>
+                <g class="ve-rueda d"><circle cx="143" cy="75" r="9.5"/><circle cx="143" cy="75" r="2.5" fill="#fff"/></g>
+            </svg>
+        </div>
+        <div class="ve-titulo" id="ve-titulo">No se pudo guardar</div>
+        <div class="ve-msg" id="ve-msg"></div>
+        <div class="ve-id" id="ve-id" style="display:none;"></div>
+        <div class="ve-acciones">
+            <button type="button" class="p" onclick="cerrarErrorVehiculo(true)">Recargar búsqueda</button>
+            <button type="button" class="s" onclick="cerrarErrorVehiculo(false)">Cerrar</button>
+        </div>
     </div>
 </div>
 
@@ -6635,6 +6686,51 @@ function filtrarPrincipal() {
     document.getElementById("kpi-fin-dol-unid").innerText  = fiDolU;
 }
 
+// --- Modal de error al guardar (el carro pierde las ruedas) ---
+// Se usa cuando filaCasoPorId no puede ubicar el caso con seguridad (eliminado / la fila cambió).
+// En esos casos NO se escribió nada en el Excel.
+function mostrarErrorVehiculo(titulo, mensaje, idCaso) {
+    const o = document.getElementById('ve-overlay');
+    if (!o) { showToast(mensaje, 'error'); return; }
+    document.getElementById('ve-titulo').textContent = titulo || 'No se pudo guardar';
+    document.getElementById('ve-msg').textContent = mensaje || '';
+    const idEl = document.getElementById('ve-id');
+    idEl.textContent = idCaso ? 'Caso ' + idCaso : ''; idEl.style.display = idCaso ? '' : 'none';
+    // Reinicia la animación cada vez que se abre.
+    o.querySelectorAll('.ve-cuerpo,.ve-rueda,.ve-humo circle').forEach(el => { el.style.animation = 'none'; void el.getBoundingClientRect(); el.style.animation = ''; });
+    o.classList.add('show');
+}
+function cerrarErrorVehiculo(recargar) {
+    const o = document.getElementById('ve-overlay'); if (o) o.classList.remove('show');
+    if (recargar) { if (typeof cargarDatosExcel === 'function') cargarDatosExcel(); showSection('busqueda'); }
+}
+// Error "seguro": el caso no se pudo ubicar y no se guardó nada.
+function errorFilaCaso(mensaje, idCaso) { const e = new Error(mensaje); e.filaCaso = true; e.idCaso = idCaso; return e; }
+
+// --- Ubicar la fila REAL de un caso en la hoja "Casos" por su ID (columna A) justo antes de escribir ---
+// Antes se escribía en "posición en la lista cargada + 1". Si mientras tanto alguien eliminaba un
+// caso (las filas suben), ordenaba o filtraba la hoja en Excel, esa posición ya era OTRO caso y se
+// le escribían encima los datos del caso editado: quedaba "duplicado" y el otro caso se perdía
+// (reporte 18/11/2026). Ahora siempre se busca el ID en vivo; si no aparece, no se escribe nada.
+async function filaCasoPorId(idCaso, idxCache) {
+    const id = String(idCaso || '').trim();
+    if (!id) throw errorFilaCaso('El caso no tiene ID en la columna A, así que no se puede ubicar su fila con seguridad. No se guardó nada.', '');
+    const base = `/drives/${driveId}/items/${fileId}/workbook/worksheets/${EXCEL_CONFIG.sheetName}`;
+    const colA = (await graphCall(`${base}/usedRange(valuesOnly=true)/column(column=0)?$select=values,rowIndex`)) || {};
+    const valores = (colA.values || []).map(r => String(r[0]).trim());
+    const offset = (colA.rowIndex || 0) + 1; // fila de Excel (base 1) del primer valor
+    // Si el ID sigue en la misma posición que la lista cargada, se usa esa; si no, la primera coincidencia.
+    if (idxCache != null && valores[idxCache - (offset - 1)] === id) return idxCache + 1;
+    const pos = valores.indexOf(id);
+    if (pos < 0) throw errorFilaCaso(`No se encontró el caso en la hoja "${EXCEL_CONFIG.sheetName}": pudo ser eliminado. No se guardó nada. Recargá la búsqueda y volvé a intentarlo.`, id);
+    if (valores.indexOf(id, pos + 1) >= 0) console.warn('ID repetido en la columna A:', id);
+    return pos + offset;
+}
+async function filaCasoValores(fila) {
+    const r = await graphCall(`/drives/${driveId}/items/${fileId}/workbook/worksheets/${EXCEL_CONFIG.sheetName}/range(address='A${fila}:CF${fila}')?$select=values`);
+    return (r && r.values && r.values[0]) || [];
+}
+
 // --- EDICIÓN DE CASOS ---
 function prepararEdicion(index) {
     editFilaSeleccionadaIdx = index;
@@ -6738,8 +6834,11 @@ async function guardarEdicion() {
 
     try {
         const i = editFilaSeleccionadaIdx;
-        const realRow = i + 1;
-        const f = cacheCasos[i];
+        if (i < 0 || !cacheCasos[i]) throw new Error('No hay caso seleccionado.');
+        const realRow = await filaCasoPorId(cacheCasos[i][0], i);
+        // Valores actuales de ESA fila (para las columnas que el formulario no edita: I, Q, AI, AK, AL).
+        const f = await filaCasoValores(realRow);
+        if (String(f[0]).trim() !== String(cacheCasos[i][0]).trim()) throw errorFilaCaso('La fila del caso cambió mientras se guardaba. No se guardó nada. Recargá la búsqueda y volvé a intentarlo.', cacheCasos[i][0]);
         const toNum = id => { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; };
         const val = id => document.getElementById(id).value;
         const chk = id => document.getElementById(id).checked ? "SI" : "NO";
@@ -6836,7 +6935,8 @@ async function guardarEdicion() {
         showSection('busqueda');
     } catch (e) {
         ocultarLoaderVehiculo(false);
-        showToast("Error: " + e.message, "error");
+        if (e.filaCaso) mostrarErrorVehiculo('No se pudo actualizar', e.message, e.idCaso);
+        else showToast("Error: " + e.message, "error");
     } finally {
         ocultarLoaderVehiculo(false);
         btn.disabled = false;
@@ -7459,7 +7559,7 @@ async function guardarCotizacionMIRA() {
     btn.disabled = true;
     document.getElementById("btnSpinnerMIRA").style.display = "block";
     try {
-        const realRow = miraFilaSeleccionadaIdx + 1;
+        const realRow = await filaCasoPorId((cacheCasos[miraFilaSeleccionadaIdx] || [])[0], miraFilaSeleccionadaIdx);
         const val = id => document.getElementById(id).value;
         const toNum = id => { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; };
 
@@ -7481,7 +7581,8 @@ async function guardarCotizacionMIRA() {
         cargarDatosExcel();
         cerrarMIRAForm();
     } catch (e) {
-        showToast("Error MIRA: " + e.message, "error");
+        if (e.filaCaso) mostrarErrorVehiculo('No se pudo guardar la cotización MIRA', e.message, e.idCaso);
+        else showToast("Error MIRA: " + e.message, "error");
     } finally {
         btn.disabled = false;
         document.getElementById("btnSpinnerMIRA").style.display = "none";
@@ -8263,7 +8364,7 @@ async function guardarChecklist() {
     document.getElementById('btnSpinnerChecklist').style.display = 'block';
     try {
         const idx = chkFilaSeleccionadaIdx;
-        const realRow = idx + 1;
+        const realRow = await filaCasoPorId((cacheCasos[idx] || [])[0], idx);
         const f = cacheCasos[idx] || [];
         const datos = chkTemplateActual.map((item, i) => ({
             estado: document.getElementById(`chk-est-${i}`).value,
@@ -8325,7 +8426,8 @@ async function guardarChecklist() {
         showToast('✓ Checklist guardado correctamente', 'success');
         cerrarChecklist();
     } catch (e) {
-        showToast('Error al guardar el checklist: ' + e.message, 'error');
+        if (e.filaCaso) mostrarErrorVehiculo('No se pudo guardar el checklist', e.message, e.idCaso);
+        else showToast('Error al guardar el checklist: ' + e.message, 'error');
     } finally {
         btn.disabled = false;
         document.getElementById('btnSpinnerChecklist').style.display = 'none';
