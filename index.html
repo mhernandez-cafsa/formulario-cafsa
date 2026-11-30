@@ -7,6 +7,7 @@
     <title>Registro de Casos — CAFSA</title>
     <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <!-- El PDF de los cotizadores se genera con la función nativa "Imprimir" del navegador
          (window.print() + hoja de estilo @media print), sin ninguna librería externa — así no hay
          nada que un firewall o antivirus corporativo pueda bloquear ni que analizar. -->
@@ -1000,8 +1001,7 @@
         .emp0 { font-family: 'Montserrat', var(--font-title), sans-serif; color:#fff; background:#111315; border-radius:12px 12px 0 0; overflow:hidden; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
         html[data-theme="dark"] .emp0 { filter: invert(1) hue-rotate(180deg); }
         .emp0-top { display:flex; min-height:190px; position:relative;
-            background-color:#111315;
-            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48'%3E%3Cpath d='M8 14l10 10-10 10h7l10-10-10-10z' fill='%23ffffff' fill-opacity='.045'/%3E%3C/svg%3E"); }
+            background-color:#111315; }
         .emp0-txt { flex:1.25; padding:18px 10px 16px 26px; position:relative; z-index:1; display:flex; flex-direction:column; justify-content:center; }
         .emp0-logo { width:132px; height:39px; background:url("data:image/png;base64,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") left center/contain no-repeat; margin-bottom:10px; }
         .emp0-kick { font-size:10.5px; font-weight:700; letter-spacing:.14em; color:#D1D5DB; margin-bottom:6px; display:flex; align-items:center; gap:7px; }
@@ -1027,6 +1027,12 @@
         :is(#cotz-pdf, #cn-pdf):has(.emp0) .cotz-tabla-plazos tr:first-child td.lbl,
         :is(#cotz-pdf, #cn-pdf):has(.emp0) th { background:#1A1C1E !important; color:#fff !important; }
         :is(#cotz-pdf, #cn-pdf):has(.emp0) :is(.cotz-line b.k, .cotz-tabla-plazos td.lbl:not(tr:first-child td)) { color:#1A1C1E !important; }
+        .desg-plegable > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; user-select:none; }
+        .desg-plegable > summary::-webkit-details-marker { display:none; }
+        .desg-flecha { width:28px; height:28px; border-radius:50%; background:#F1F5F9; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .2s; }
+        .desg-flecha::before { content:''; width:8px; height:8px; border-right:2.5px solid #1A1C1E; border-bottom:2.5px solid #1A1C1E; transform:translateY(-2px) rotate(45deg); transition:transform .25s ease; }
+        .desg-plegable[open] .desg-flecha::before { transform:translateY(2px) rotate(-135deg); }
+        .desg-plegable > summary:hover .desg-flecha { background:#E2E8F0; }
         .sbd-hero-banner { width:100%; display:block; }
         .sbd-hero-prod { padding:10px 24px 0; display:flex; justify-content:flex-end; }
         .sbd-hero-prod-pill { display:inline-block; background:#DC2626; color:#fff; font-weight:800; font-size:11px; padding:7px 18px; border-radius:20px; }
@@ -4682,8 +4688,68 @@ const EXP_FIN_CONFIG = { fileId: null, fileDriveId: null, nombreArchivo: 'Genera
 // se intenta como respaldo por nombre en el drive principal (ver onAuthenticated).
 const BASE_COTIZADORES_CONFIG = {
     fileId: null, fileDriveId: null, sheetName: 'BASE', nombreArchivo: '1. BASE - Cotizadores.xlsm',
-    shareUrl: 'https://financieracafsasa.sharepoint.com/:x:/s/ComercialCafsa/IQBF2opQglWLSKgoAlf8CvUqAehwlGpQsEWGs4cJdgGu0Wk?e=VXXsc9'
+    shareUrl: 'https://financieracafsasa.sharepoint.com/:x:/s/ComercialCafsa/IQBF2opQglWLSKgoAlf8CvUqAehwlGpQsEWGs4cJdgGu0Wk?e=VXXsc9',
+    // Link que compartió María el 30/11/2026 ("esta es la base de seguros") — mismo archivo
+    // (sourcedoc 508ADA45-…): "1. BASE - Cotizadores.06.26.xlsm" del sitio ComercialCafsa.
+    docUrl: 'https://financieracafsasa.sharepoint.com/:x:/r/sites/ComercialCafsa/_layouts/15/Doc.aspx?sourcedoc=%7B508ADA45-5582-488B-A828-0257FC0AF52A%7D&file=1.%20BASE%20-%20Cotizadores.06.26.xlsm&action=default&mobileredirect=true',
+    sitePath: 'financieracafsasa.sharepoint.com:/sites/ComercialCafsa',
+    listItemUniqueId: '508ADA45-5582-488B-A828-0257FC0AF52A'
 };
+// Se resuelve al iniciar sesión (ver onAuthenticated). Los cotizadores esperan esta promesa antes de
+// leer la BASE, para no quedarse con el catálogo local si se abren antes de que termine.
+let baseCotizResolver = null;
+const baseCotizResuelto = new Promise(r => { baseCotizResolver = r; });
+
+// Ubica "1. BASE - Cotizadores.xlsm" en SharePoint, en este orden:
+//   1) link para compartir (shareUrl)  2) link Doc.aspx (docUrl)
+//   3) búsqueda en las bibliotecas del sitio ComercialCafsa por su id único (sourcedoc) o por nombre.
+async function resolverBaseCotizadores() {
+    const cfg = BASE_COTIZADORES_CONFIG;
+    for (const url of [cfg.shareUrl, cfg.docUrl]) {
+        try {
+            const it = await resolverArchivoPorLink(url);
+            if (it?.id) return it;
+        } catch (e) { console.warn('BASE Cotizadores: link no resuelto', e.message); }
+    }
+    const site = await graphCall(`/sites/${cfg.sitePath}`);
+    const drives = (await graphCall(`/sites/${site.id}/drives`))?.value || [];
+    const guid = cfg.listItemUniqueId.toLowerCase();
+    let porNombre = null;
+    for (const d of drives) {
+        let r;
+        try { r = await graphCall(`/drives/${d.id}/root/search(q='BASE - Cotizadores')?$select=id,name,parentReference,sharepointIds,lastModifiedDateTime&$top=50`); }
+        catch (e) { continue; }
+        for (const it of (r?.value || [])) {
+            if ((it.sharepointIds?.listItemUniqueId || '').toLowerCase() === guid) return it;
+            const n = (it.name || '').toUpperCase();
+            if (n.includes('BASE') && n.includes('COTIZADOR') && n.endsWith('.XLSM') && !n.includes('EJECUTIVOS')
+                && (!porNombre || it.lastModifiedDateTime > porNombre.lastModifiedDateTime)) porNombre = it;
+        }
+    }
+    return porNombre;
+}
+
+// Lee una hoja completa (usedRange) de un Excel en SharePoint. Primero por la API de Excel de
+// Graph; si falla o viene vacía (pasa con algunos .xlsm con macros), descarga el archivo y lo
+// lee en el navegador con SheetJS. Devuelve la matriz de valores (fila 1 = encabezados).
+async function leerHojaExcel(driveId, itemId, hoja) {
+    try {
+        const res = await graphCall(`/drives/${driveId}/items/${itemId}/workbook/worksheets/${encodeURIComponent(hoja)}/usedRange(valuesOnly=true)`);
+        if (res?.values?.length > 1) return res.values;
+        console.warn(`Hoja "${hoja}" vacía por la API de Excel, se intenta descargando el archivo.`);
+    } catch (e) {
+        console.warn(`API de Excel no pudo leer "${hoja}" (${e.message}), se intenta descargando el archivo.`);
+    }
+    if (typeof XLSX === 'undefined') throw new Error('SheetJS no está disponible para leer el archivo descargado.');
+    const meta = await graphCall(`/drives/${driveId}/items/${itemId}?$select=id,name,@microsoft.graph.downloadUrl`);
+    const url = meta['@microsoft.graph.downloadUrl'];
+    if (!url) throw new Error('El archivo no devolvió enlace de descarga.');
+    const buf = await (await fetch(url)).arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array', cellFormula: false, cellHTML: false, cellStyles: false, bookVBA: false });
+    const nombre = wb.SheetNames.find(n => n.trim().toUpperCase() === hoja.trim().toUpperCase());
+    if (!nombre) throw new Error(`No existe la hoja "${hoja}" en ${meta.name}.`);
+    return XLSX.utils.sheet_to_json(wb.Sheets[nombre], { header: 1, defval: '', raw: true, blankrows: false });
+}
 // "1. Gestión de archivos actual.xlsx" — fuente real del Panel de Análisis (Pendientes Ejecutivo):
 // hoja "Consolidado CAFSA" (~20,000 filas), una fila por operación con su estado de
 // digitalización/indexado/archivo físico (Estado: Indexado/Pendiente/Cancelado/Digitalizado).
@@ -5383,21 +5449,28 @@ async function onAuthenticated() {
         // sitio, etc.), como respaldo se intenta también por nombre en el drive principal, ahora
         // sí incluyendo archivos .xlsm en la búsqueda (antes solo se buscaba '.xlsx').
         try {
-            const baseCotizItem = await resolverArchivoPorLink(BASE_COTIZADORES_CONFIG.shareUrl);
+            const baseCotizItem = await resolverBaseCotizadores();
             if (baseCotizItem?.id) {
                 BASE_COTIZADORES_CONFIG.fileId      = baseCotizItem.id;
                 BASE_COTIZADORES_CONFIG.fileDriveId = baseCotizItem.parentReference?.driveId;
-                console.log('✓ BASE Cotizadores (por link):', baseCotizItem.name, baseCotizItem.id);
-            } else throw new Error('El link no devolvió un archivo.');
+                console.log('✓ BASE Cotizadores:', baseCotizItem.name, baseCotizItem.id);
+            } else throw new Error('No se encontró el archivo en ComercialCafsa.');
         } catch (eLink) {
-            console.warn('No se pudo resolver BASE Cotizadores por su link, probando por nombre en el drive principal:', eLink.message);
-            const allXlsm = (await buscarEnDrive(driveId, '.xlsm'))?.value || [];
-            const baseCotizFile = [...allXlsx, ...allXlsm].find(f=>f.name.toUpperCase().includes('BASE') && f.name.toUpperCase().includes('COTIZADOR'));
-            if(baseCotizFile){
-                BASE_COTIZADORES_CONFIG.fileId      = baseCotizFile.id;
-                BASE_COTIZADORES_CONFIG.fileDriveId = baseCotizFile.parentReference?.driveId || driveId;
-                console.log('✓ BASE Cotizadores (por nombre, respaldo):', baseCotizFile.name, baseCotizFile.id);
-            } else console.warn('⚠️ "1. BASE - Cotizadores.xlsm" no encontrado por ningún método — el Cotizador de Nuevos usará el catálogo local de respaldo.');
+            console.warn('No se pudo resolver BASE Cotizadores en ComercialCafsa, probando por nombre en el drive principal:', eLink.message);
+            try {
+                const allXlsm = (await buscarEnDrive(driveId, '.xlsm'))?.value || [];
+                const baseCotizFile = [...allXlsx, ...allXlsm].find(f=>f.name.toUpperCase().includes('BASE') && f.name.toUpperCase().includes('COTIZADOR'));
+                if(baseCotizFile){
+                    BASE_COTIZADORES_CONFIG.fileId      = baseCotizFile.id;
+                    BASE_COTIZADORES_CONFIG.fileDriveId = baseCotizFile.parentReference?.driveId || driveId;
+                    console.log('✓ BASE Cotizadores (por nombre, respaldo):', baseCotizFile.name, baseCotizFile.id);
+                } else console.warn('⚠️ "1. BASE - Cotizadores.xlsm" no encontrado por ningún método — el Cotizador de Nuevos usará el catálogo local de respaldo.');
+            } catch (eNom) { console.warn('Búsqueda por nombre de BASE Cotizadores falló:', eNom.message); }
+        }
+        baseCotizResolver(!!BASE_COTIZADORES_CONFIG.fileId);
+        // Si alguien abrió Nuevos/Motos antes de que terminara, se carga ahora en vivo.
+        if (BASE_COTIZADORES_CONFIG.fileId) {
+            cargarCatalogoBase().then(ok => { if (ok && typeof cnActualizarEstadoCatalogo === 'function') cnActualizarEstadoCatalogo(); }).catch(() => {});
         }
 
         // "Cotizaci.xlsx" — condiciones/registro de los 4 cotizadores (Usados, Nuevos, Purdy
@@ -14534,19 +14607,22 @@ function cotzRenderDesglose(d) {
 // ===================== DESGLOSE GENÉRICO (todos los cotizadores) =====================
 // Pinta la tabla "Concepto × plazo" con burbujas "i". filas = [etiqueta, fn(col), tipHTML, clase].
 // selIdx = columna del plazo cotizado (resaltada y usada en los ejemplos de las burbujas).
+let desgAbierto = false;
 function desgPintar(wrap, cols, selIdx, filas, nota) {
     if (selIdx < 0) selIdx = 0;
     const c0 = cols[selIdx];
     const th = cols.map((c, i) => `<th class="${i === selIdx ? 'colsel' : ''}">${c.plazo} m</th>`).join('');
     const body = filas.map(([lbl, fn, tip, cls]) => `<tr class="${cls || ''}"><td class="lbl">${lbl}${tip ? czInfo(tip) : ''}</td>${cols.map((c, i) => `<td class="${i === selIdx ? 'colsel' : ''}">${fn(c)}</td>`).join('')}</tr>`).join('');
+    // Plegado por defecto (pedido de María): se abre con la flecha y recuerda si quedó abierto
+    // mientras se recalcula en la misma sesión.
     wrap.innerHTML = `
-        <div class="cotz-card" style="padding:16px;">
-            <h3 style="margin-bottom:6px;"><i data-lucide="table-2" style="width:16px;height:16px;"></i> Desglose del cálculo por plazo</h3>
-            <div style="font-size:11.5px;color:var(--brand-gray);margin-bottom:10px;">Pasá el mouse (o tocá) la <span class="cz-info" style="cursor:default;">i</span> de cada fila para ver cómo se calcula. Las fórmulas de ejemplo usan el plazo cotizado (${c0.plazo} meses, columna resaltada). Solo pantalla: no sale en el PDF.${nota ? ' ' + nota : ''}</div>
+        <details class="cotz-card desg-plegable" style="padding:16px;" ${desgAbierto ? 'open' : ''} ontoggle="desgAbierto = this.open">
+            <summary><h3 style="margin:0;"><i data-lucide="table-2" style="width:16px;height:16px;"></i> Desglose del cálculo por plazo</h3><span class="desg-flecha" aria-hidden="true"></span></summary>
+            <div style="font-size:11.5px;color:var(--brand-gray);margin:10px 0;">Pasá el mouse (o tocá) la <span class="cz-info" style="cursor:default;">i</span> de cada fila para ver cómo se calcula. Las fórmulas de ejemplo usan el plazo cotizado (${c0.plazo} meses, columna resaltada). Solo pantalla: no sale en el PDF.${nota ? ' ' + nota : ''}</div>
             <div style="overflow:auto;border:1px solid #E2E8F0;border-radius:10px;">
                 <table class="cz-desg-table"><thead><tr><th>Concepto</th>${th}</tr></thead><tbody>${body}</tbody></table>
             </div>
-        </div>`;
+        </details>`;
     if (typeof lucide !== 'undefined') lucide.createIcons();
     czTipBind(wrap);
 }
@@ -15623,11 +15699,11 @@ async function cargarCatalogoBase(forzar) {
     const catCfg = GP_MODO
         ? { fileId: GP_CONFIG.fileId, fileDriveId: GP_CONFIG.fileDriveId, sheetName: GP_CONFIG.sheetCatalogo }
         : BASE_COTIZADORES_CONFIG;
+    if (!catCfg.fileId && !GP_MODO) await Promise.race([baseCotizResuelto, new Promise(r => setTimeout(r, 20000))]);
     if (!catCfg.fileId) { console.warn('Catálogo de vehículos no resuelto todavía.'); return false; }
     try {
-        const base = `/drives/${catCfg.fileDriveId}/items/${catCfg.fileId}/workbook/worksheets/${encodeURIComponent(catCfg.sheetName)}`;
-        const res = await graphCall(`${base}/usedRange(valuesOnly=true)`);
-        const filas = (res?.values || []).slice(1).map(parseFilaCatalogoBase).filter(Boolean);
+        const valores = await leerHojaExcel(catCfg.fileDriveId, catCfg.fileId, catCfg.sheetName);
+        const filas = (valores || []).slice(1).map(parseFilaCatalogoBase).filter(Boolean);
         if (filas.length) {
             CN_CATALOGO = filas;
             cnCatalogoCargado = true;
@@ -18326,11 +18402,11 @@ function mtModelosActivos() {
 
 async function cargarCatalogoMotos(forzar) {
     if (mtCatalogoCargado && !forzar) return true;
+    if (!BASE_COTIZADORES_CONFIG.fileId) await Promise.race([baseCotizResuelto, new Promise(r => setTimeout(r, 20000))]);
     if (!BASE_COTIZADORES_CONFIG.fileId) { console.warn('BASE Cotizadores no resuelto todavía.'); return false; }
     try {
-        const base = `/drives/${BASE_COTIZADORES_CONFIG.fileDriveId}/items/${BASE_COTIZADORES_CONFIG.fileId}/workbook/worksheets/${encodeURIComponent(MT_CATALOGO_SHEET)}`;
-        const res = await graphCall(`${base}/usedRange(valuesOnly=true)`);
-        const filas = (res?.values || []).slice(1).map(parseFilaCatalogoBase).filter(Boolean);
+        const valores = await leerHojaExcel(BASE_COTIZADORES_CONFIG.fileDriveId, BASE_COTIZADORES_CONFIG.fileId, MT_CATALOGO_SHEET);
+        const filas = (valores || []).slice(1).map(parseFilaCatalogoBase).filter(Boolean);
         if (filas.length) {
             MT_CATALOGO = filas;
             mtCatalogoCargado = true;
