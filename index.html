@@ -904,6 +904,12 @@
         .vl-ok { display:none; width:58px; height:58px; margin:10px auto 8px; border-radius:50%; background:#fff; color:var(--brand-red); align-items:center; justify-content:center; font-size:30px; font-weight:900; animation:vlPop .3s ease; }
         @keyframes vlPop { from { transform:scale(.5); opacity:0; } to { transform:scale(1); opacity:1; } }
         .vl-overlay.listo .vl-escena { display:none; } .vl-overlay.listo .vl-ok { display:flex; } .vl-overlay.listo .vl-titulo .pts::after { content:''; animation:none; }
+        /* Modal del depósito mínimo (campaña Arrancá Liviano): encabezado rojo con la animación de vehículos */
+        .dep-modal { max-width:500px; padding:0; overflow-x:hidden; overflow-y:auto; text-align:center; animation:vlPop .25s ease; }
+        .dep-modal-hdr { background:linear-gradient(135deg,var(--brand-red) 0%,#B5121F 100%); color:#fff; padding:22px 28px 18px; }
+        .dep-modal-hdr .vl-escena { margin-bottom:2px; }
+        .dep-modal-hdr h2 { font-family:var(--font-title); font-size:20px; font-weight:800; margin:4px 0 0; color:#fff; }
+        .dep-modal-body { padding:22px 32px 28px; }
         @media (prefers-reduced-motion: reduce) { .vl-veh, .vl-veh .rueda, .vl-camino::before { animation-duration:0s !important; } .vl-veh:first-child { opacity:1; } }
         /* Modal de error al guardar: el carro pierde las ruedas (caso no encontrado / fila cambió) */
         .ve-overlay { position:fixed; inset:0; z-index:10060; display:none; align-items:center; justify-content:center; background:rgba(26,28,30,.6); backdrop-filter:blur(3px); }
@@ -4371,11 +4377,27 @@
 
 <!-- MODAL TC -->
 <div id="modal-dep-campana" class="modal-overlay" style="display:none;" onclick="if(event.target===this)cerrarModalDepCampana()">
-    <div class="modal-card" style="max-width:500px;padding:30px 32px;text-align:center;" role="dialog" aria-modal="true" aria-labelledby="modal-dep-campana-titulo">
-        <div style="width:52px;height:52px;border-radius:50%;background:#FEE2E2;color:var(--brand-red);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;margin:0 auto 12px;">!</div>
-        <h2 id="modal-dep-campana-titulo" style="font-family:var(--font-title);color:var(--brand-dark);margin:0 0 16px;font-size:20px;">Depósito mínimo</h2>
-        <div id="modal-dep-campana-body"></div>
-        <div style="display:flex;justify-content:center;margin-top:20px;"><button class="btn-save" style="min-width:140px;" onclick="cerrarModalDepCampana()">Entendido</button></div>
+    <div class="modal-card dep-modal" role="dialog" aria-modal="true" aria-labelledby="modal-dep-campana-titulo">
+        <!-- Encabezado rojo CAFSA con la animación de vehículos del modal "Registrando" (clases vl-*) -->
+        <div class="dep-modal-hdr">
+            <div class="vl-escena">
+                <div class="vl-veh"><svg viewBox="0 0 120 60" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                    <path d="M14 42 V27 L22 27 L30 12 H64 L70 27 H104 Q110 27 110 33 V42"/><path d="M34 15 V27 M50 13 V27"/><path d="M14 42 H24 M46 42 H82 M104 42 H110"/>
+                    <circle class="rueda" cx="35" cy="44" r="9" stroke-dasharray="7 3"/><circle class="rueda" cx="93" cy="44" r="9" stroke-dasharray="7 3"/></svg></div>
+                <div class="vl-veh"><svg viewBox="0 0 120 60" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                    <rect x="6" y="8" width="68" height="34" rx="2"/><path d="M74 18 H94 L108 30 V42 H74 Z"/><path d="M80 22 H92 L100 30 H80 Z"/><path d="M6 42 H16 M36 42 H76 M100 42 H108"/>
+                    <circle class="rueda" cx="26" cy="45" r="8.5" stroke-dasharray="7 3"/><circle class="rueda" cx="90" cy="45" r="8.5" stroke-dasharray="7 3"/></svg></div>
+                <div class="vl-veh"><svg viewBox="0 0 120 60" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                    <path d="M8 40 V32 Q8 27 14 26 L32 24 L46 13 H76 L92 25 L108 28 Q112 29 112 34 V40"/><path d="M48 16 L40 25 H86 L76 16 Z M62 16 V25"/><path d="M8 40 H20 M44 40 H80 M104 40 H112"/>
+                    <circle class="rueda" cx="32" cy="42" r="9" stroke-dasharray="7 3"/><circle class="rueda" cx="92" cy="42" r="9" stroke-dasharray="7 3"/></svg></div>
+                <div class="vl-camino"></div>
+            </div>
+            <h2 id="modal-dep-campana-titulo">Depósito mínimo</h2>
+        </div>
+        <div class="dep-modal-body">
+            <div id="modal-dep-campana-body"></div>
+            <div style="display:flex;justify-content:center;margin-top:20px;"><button class="btn-save" style="min-width:140px;" onclick="cerrarModalDepCampana()">Entendido</button></div>
+        </div>
     </div>
 </div>
 <div id="modal-tc" class="modal-overlay" style="display:none;">
