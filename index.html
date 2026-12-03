@@ -3070,7 +3070,7 @@
             <div class="xd-com-row" id="ren-kpis-1"></div>
             <div class="xd-com-row" id="ren-kpis-2"></div>
 
-            <div class="xd-card-hdr" style="margin:22px 0 10px;">Comparativa Arrendadora vs. Financiera</div>
+            <div class="xd-card-hdr" style="margin:22px 0 10px;">Comparativa Arrendadora vs. Financiera — Tasa de renovación</div>
             <div class="xd-card" id="ren-comparativa"></div>
 
             <div class="ren-callout" id="ren-callout" style="display:none;"></div>
@@ -4797,8 +4797,10 @@ const ANALISIS_SOLICITUD_CONFIG = {
 // shareUrl (o, como respaldo, se busca por nombre "Dashboard_Renovaciones" en el sitio).
 const RENOVACIONES_CONFIG = {
     fileId: null, fileDriveId: null,
-    nombreArchivo: 'Dashboard_Renovaciones_Junio_2026.xlsx',
-    shareUrl: 'https://financieracafsasa.sharepoint.com/:x:/r/sites/ComercialCafsa/_layouts/15/Doc.aspx?sourcedoc=%7B184A6A70-CB62-46CD-A230-3B06FDD034FC%7D&file=Dashboard_Renovaciones_Junio_2026.xlsx&action=default&mobileredirect=true&CID=b7bd9a67-ecda-4482-326b-f3c931341570',
+    // Nombre de respaldo: al cargar se reemplaza por el nombre real del archivo que apunta el link.
+    nombreArchivo: 'Dashboard_Renovaciones.xlsx',
+    // Link actualizado el 3 dic 2026 (antes apuntaba a Dashboard_Renovaciones_Junio_2026.xlsx).
+    shareUrl: 'https://financieracafsasa.sharepoint.com/:x:/s/ComercialCafsa/IQDbnsJIKnBfQpqsDaqnOKDZAaqYLVo47fpMrYE2njqZlBg?e=nPlTw0',
     hojas: { dashboard: 'Dashboard' }
 };
 
@@ -6008,19 +6010,77 @@ function renParseKPIsDashboard(rows, comparativa) {
     k.pctReservados = renBuscarValorJuntoA(rows, 'RESERVADOS SOBRE ASIGNADOS', 1, 0);
     k.efectividadArr = renBuscarValorJuntoA(rows, 'EFECTIVIDAD ARRENDADORA', 0, 1);
     k.efectividadFin = renBuscarValorJuntoA(rows, 'EFECTIVIDAD FINANCIERA', 0, 1);
-    k.efectividadGeneral = renBuscarValorJuntoA(rows, 'EFECTIVIDAD GENERAL', 0, 1);
+    // Desde el corte de noviembre 2026 la burbuja se llama "Tasa renovación total" (antes "Efectividad general").
+    k.efectividadGeneral = renBuscarValorJuntoA(rows, 'EFECTIVIDAD GENERAL', 0, 1) ?? renBuscarValorJuntoA(rows, 'TASA RENOVACI', 0, 1);
+    k.totalRenovReserv = renBuscarValorJuntoA(rows, 'TOTAL RENOVADOS + RESERVADOS', 1, 0);
+    k.acumulado = renBuscarValorJuntoA(rows, 'RENOVADOS ARRENDADORA', 3, 0); // "Acumulado Enero–Noviembre 2026"
     const tot = (comparativa && comparativa.total) || {};
     k.canceladosTotales = tot.cancelados;
+    k.vencimientosTotales = tot.vencimientos;
     k.renovadosAF = tot.renovados !== undefined ? tot.renovados : (parseFloat(k.renovadosArr) || 0) + (parseFloat(k.renovadosFin) || 0);
     k.asignados = k.efectividadRenovacion ? Math.round((parseFloat(k.renovadosAF) || 0) / parseFloat(k.efectividadRenovacion)) : null;
     const canceladosNum = parseFloat(k.canceladosTotales) || 0;
-    k.efectividadTotal = canceladosNum > 0 ? ((parseFloat(k.renovadosAF) || 0) + (parseFloat(k.reservados) || 0)) / canceladosNum : null;
+    // Con la tabla nueva la tasa se mide sobre VENCIMIENTOS (Renov./Venc.); si el archivo no los trae, se usa Cancelados como antes.
+    const baseTotal = parseFloat(k.vencimientosTotales) || canceladosNum;
+    k.baseEfectividadTotal = parseFloat(k.vencimientosTotales) ? 'Vencimientos' : 'Cancelados';
+    k.efectividadTotal = baseTotal > 0 ? ((parseFloat(k.renovadosAF) || 0) + (parseFloat(k.reservados) || 0)) / baseTotal : null;
     return k;
 }
 // Tabla "Comparativa Arrendadora vs. Financiera" (Línea de negocio | Cancelados | Renovados |
 // Efectividad) — se ubica por su encabezado ("Línea de negocio") y se leen las filas de abajo
 // hasta "Total" inclusive.
+// Tabla nueva (corte nov 2026): "Tasa de Renovación por Mes". Encabezado en dos filas: la de arriba
+// trae Mes / Arrendadora / Financiera / Total (A+F) y la de abajo Cancel.* / Venc. / Renov. / Tasa por
+// cada grupo. Se ubica por texto (no por celda fija) y se leen los meses hasta la fila "Total ...".
+// Las notas que vienen debajo de la tabla (base de cálculo y resumen) se guardan en notas[].
+function renParseTablaMensual(rows) {
+    const norm = v => (v == null ? '' : v.toString().trim());
+    for (let r = 0; r < (rows || []).length - 1; r++) {
+        const row = rows[r] || [];
+        const cMes = row.findIndex(v => norm(v) === 'Mes');
+        if (cMes < 0) continue;
+        const grupos = {};
+        row.forEach((v, c) => {
+            const t = norm(v).toUpperCase();
+            if (t.startsWith('ARRENDADORA')) grupos.arrendadora = c;
+            else if (t.startsWith('FINANCIERA')) grupos.financiera = c;
+            else if (t.startsWith('TOTAL')) grupos.total = c;
+        });
+        if (grupos.arrendadora == null) continue;
+        const sub = rows[r + 1] || [];
+        // Columnas de cada métrica dentro del grupo, ubicadas por el subencabezado.
+        const colDe = (inicio, prefijo) => { for (let c = inicio; c < inicio + 6 && c < sub.length; c++) if (norm(sub[c]).toUpperCase().startsWith(prefijo)) return c; return -1; };
+        const leer = (fila, c0) => {
+            if (c0 == null) return null;
+            const val = pref => { const c = colDe(c0, pref); return c >= 0 ? fila[c] : undefined; };
+            return { cancelados: val('CANCEL'), vencimientos: val('VENC'), renovados: val('RENOV'), efectividad: val('TASA') };
+        };
+        const meses = []; let total = null, rFin = r + 2;
+        for (let rr = r + 2; rr < rows.length; rr++) {
+            const f = rows[rr] || []; const etq = norm(f[cMes]);
+            if (!etq) { rFin = rr; break; }
+            const item = { mes: etq, arrendadora: leer(f, grupos.arrendadora), financiera: leer(f, grupos.financiera), total: leer(f, grupos.total) };
+            rFin = rr + 1;
+            if (/^TOTAL/i.test(etq)) { total = item; break; }
+            meses.push(item);
+        }
+        // Notas debajo de la tabla: filas seguidas con un texto largo, hasta la primera fila vacía.
+        const notas = [];
+        for (let rr = rFin; rr < rows.length; rr++) {
+            const txt = (rows[rr] || []).map(norm).find(t => t);
+            if (!txt || txt.length < 40) break;
+            notas.push(txt);
+        }
+        return { meses, total, notas, titulo: norm((rows[r - 1] || []).map(norm).find(t => t) || '') };
+    }
+    return null;
+}
 function renParseComparativa(rows) {
+    const mensual = renParseTablaMensual(rows);
+    if (mensual && mensual.total) {
+        const t = mensual.total;
+        return { arrendadora: t.arrendadora, financiera: t.financiera, total: t.total, etiquetaTotal: t.mes, mensual };
+    }
     const out = { arrendadora: null, financiera: null, total: null };
     for (let r = 0; r < (rows || []).length; r++) {
         const row = rows[r]; if (!row) continue;
@@ -6157,7 +6217,7 @@ function renderDashboardRenovaciones() {
     document.getElementById('ren-kpis-1').innerHTML =
         renKpiCard('Renovados Arrendadora', renNum(k.renovadosArr), `Efectividad Arrendadora: ${renPct(k.efectividadArr)}`, 'var(--xd-blue)') +
         renKpiCard('Renovados Financiera', renNum(k.renovadosFin), `Efectividad Financiera: ${renPct(k.efectividadFin)}`, 'var(--xd-blue-sky)') +
-        renKpiCard('Total Renovados + Reservados', renNum((parseFloat(k.renovadosAF) || 0) + (parseFloat(k.reservados) || 0)), `Efectividad general (fija): ${renPct(k.efectividadGeneral)}`, 'var(--brand-red)');
+        renKpiCard('Total Renovados + Reservados', renNum(k.totalRenovReserv != null ? k.totalRenovReserv : (parseFloat(k.renovadosAF) || 0) + (parseFloat(k.reservados) || 0)), `Tasa renovación total: ${renPct(k.efectividadGeneral)}`, 'var(--brand-red)');
     // KPIs fila 2
     document.getElementById('ren-kpis-2').innerHTML =
         renKpiCard('Reservados (ambas)', renNum(k.reservados), 'En gestión activa de renovación', 'var(--accent, #059669)') +
@@ -6169,20 +6229,38 @@ function renderDashboardRenovaciones() {
     if (d.meta.callout) { callEl.style.display = 'flex'; callEl.innerHTML = `<span style="font-size:16px;">⚠</span><span>${d.meta.callout}</span>`; }
     else callEl.style.display = 'none';
 
-    // Comparativa Arrendadora vs Financiera (tal cual la tabla de la hoja Dashboard)
-    document.getElementById('ren-comparativa').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px;">
-        <thead><tr>
-            <th style="text-align:left;padding:10px 12px;color:var(--brand-gray);font-size:11px;text-transform:uppercase;border-bottom:2px solid #F1F5F9;">Línea de negocio</th>
-            <th style="text-align:left;padding:10px 12px;color:var(--brand-gray);font-size:11px;text-transform:uppercase;border-bottom:2px solid #F1F5F9;">Cancelados</th>
-            <th style="text-align:left;padding:10px 12px;color:var(--brand-gray);font-size:11px;text-transform:uppercase;border-bottom:2px solid #F1F5F9;">Renovados</th>
-            <th style="text-align:left;padding:10px 12px;color:var(--brand-gray);font-size:11px;text-transform:uppercase;border-bottom:2px solid #F1F5F9;">Efectividad</th>
-        </tr></thead>
+    // Comparativa Arrendadora vs Financiera + detalle mensual (tabla "Tasa de Renovación por Mes")
+    const th = (t, al) => `<th style="text-align:${al || 'right'};padding:9px 10px;color:var(--brand-gray);font-size:11px;text-transform:uppercase;border-bottom:2px solid #F1F5F9;white-space:nowrap;">${t}</th>`;
+    const td = (v, extra) => `<td style="padding:8px 10px;border-bottom:1px solid #F1F5F9;text-align:right;${extra || ''}">${v}</td>`;
+    const conVenc = [arr, fin, tot].some(x => x && x.vencimientos != null);
+    const filaComp = (nombre, x, color, total) => `<tr style="${total ? 'font-weight:800;background:#F8FAFC;' : ''}">
+            <td style="padding:9px 12px;border-bottom:1px solid #F1F5F9;${color ? `color:${color};` : ''}font-weight:700;">${nombre}</td>
+            ${td(renNum(x.cancelados))}${conVenc ? td(renNum(x.vencimientos)) : ''}${td(renNum(x.renovados))}${td(renPct(x.efectividad), 'font-weight:700;')}</tr>`;
+    let compHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr>${th('Línea de negocio', 'left')}${th(conVenc ? 'Cancelados*' : 'Cancelados')}${conVenc ? th('Vencimientos') : ''}${th('Renovados')}${th(conVenc ? 'Tasa (Renov./Venc.)' : 'Efectividad')}</tr></thead>
         <tbody>
-            <tr><td style="padding:9px 12px;border-bottom:1px solid #F1F5F9;color:var(--xd-blue);font-weight:700;">Arrendadora</td><td style="padding:9px 12px;border-bottom:1px solid #F1F5F9;">${renNum(arr.cancelados)}</td><td style="padding:9px 12px;border-bottom:1px solid #F1F5F9;">${renNum(arr.renovados)}</td><td style="padding:9px 12px;border-bottom:1px solid #F1F5F9;">${renPct(arr.efectividad)}</td></tr>
-            <tr><td style="padding:9px 12px;border-bottom:1px solid #F1F5F9;color:var(--xd-blue-sky);font-weight:700;">Financiera</td><td style="padding:9px 12px;border-bottom:1px solid #F1F5F9;">${renNum(fin.cancelados)}</td><td style="padding:9px 12px;border-bottom:1px solid #F1F5F9;">${renNum(fin.renovados)}</td><td style="padding:9px 12px;border-bottom:1px solid #F1F5F9;">${renPct(fin.efectividad)}</td></tr>
-            <tr style="font-weight:800;background:#F8FAFC;"><td style="padding:9px 12px;">Total</td><td style="padding:9px 12px;">${renNum(tot.cancelados)}</td><td style="padding:9px 12px;">${renNum(tot.renovados)}</td><td style="padding:9px 12px;">${renPct(tot.efectividad)}</td></tr>
-        </tbody>
-    </table>`;
+            ${filaComp('Arrendadora', arr, 'var(--xd-blue)')}
+            ${filaComp('Financiera', fin, 'var(--xd-blue-sky)')}
+            ${filaComp(comp.etiquetaTotal || 'Total', tot, '', true)}
+        </tbody></table>`;
+    const men = comp.mensual;
+    if (men && men.meses.length) {
+        const grupo = (x) => x ? `${td(renNum(x.cancelados), 'color:var(--brand-gray);')}${td(renNum(x.vencimientos))}${td(renNum(x.renovados))}${td(renPct(x.efectividad), 'font-weight:700;')}` : td('—') + td('—') + td('—') + td('—');
+        const sub = ['Cancel.*', 'Venc.', 'Renov.', 'Tasa'].map(t => th(t)).join('');
+        compHTML += `<div class="xd-card-hdr" style="margin:18px 0 8px;font-size:13px;">${men.titulo || 'Tasa de renovación por mes'}</div>
+        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:820px;">
+          <thead>
+            <tr>${th('', 'left')}<th colspan="4" style="text-align:center;padding:8px;color:var(--xd-blue);font-size:11px;text-transform:uppercase;border-bottom:1px solid #E2E8F0;">Arrendadora</th><th colspan="4" style="text-align:center;padding:8px;color:var(--xd-blue-sky);font-size:11px;text-transform:uppercase;border-bottom:1px solid #E2E8F0;">Financiera</th><th colspan="4" style="text-align:center;padding:8px;color:var(--brand-red);font-size:11px;text-transform:uppercase;border-bottom:1px solid #E2E8F0;">Total (A+F)</th></tr>
+            <tr>${th('Mes', 'left')}${sub}${sub}${sub}</tr>
+          </thead>
+          <tbody>
+            ${men.meses.map(m => `<tr><td style="padding:8px 10px;border-bottom:1px solid #F1F5F9;font-weight:600;">${m.mes}</td>${grupo(m.arrendadora)}${grupo(m.financiera)}${grupo(m.total)}</tr>`).join('')}
+            ${men.total ? `<tr style="font-weight:800;background:#F8FAFC;"><td style="padding:9px 10px;">${men.total.mes}</td>${grupo(men.total.arrendadora)}${grupo(men.total.financiera)}${grupo(men.total.total)}</tr>` : ''}
+          </tbody>
+        </table></div>`;
+        if (men.notas.length) compHTML += men.notas.map(n => `<div style="font-size:12px;color:var(--brand-gray);margin-top:10px;line-height:1.5;">${n}</div>`).join('');
+    }
+    document.getElementById('ren-comparativa').innerHTML = compHTML;
 
     // Gráficos — imágenes de los gráficos nativos de Excel embebidos en la hoja "Dashboard"
     const gridEl = document.getElementById('ren-charts-grid');
@@ -6198,14 +6276,15 @@ function renderDashboardRenovaciones() {
     // Resumen ejecutivo
     document.getElementById('ren-resumen').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px;">
         <tbody>
-            <tr><td style="padding:8px 4px;">Cancelados</td><td style="padding:8px 4px;text-align:right;font-weight:700;">${renNum(k.canceladosTotales)}</td></tr>
+            <tr><td style="padding:8px 4px;">Cancelados${k.vencimientosTotales != null ? '*' : ''}</td><td style="padding:8px 4px;text-align:right;font-weight:700;">${renNum(k.canceladosTotales)}</td></tr>
+            ${k.vencimientosTotales != null ? `<tr><td style="padding:8px 4px;">Vencimientos</td><td style="padding:8px 4px;text-align:right;font-weight:700;">${renNum(k.vencimientosTotales)}</td></tr>` : ''}
             <tr><td style="padding:8px 4px;">Asignados a ejecutivos de cuenta</td><td style="padding:8px 4px;text-align:right;font-weight:700;">${renNum(k.asignados)}</td></tr>
             <tr><td style="padding:8px 4px;">Renovados</td><td style="padding:8px 4px;text-align:right;font-weight:700;">${renNum(k.renovadosAF)}</td></tr>
             <tr><td style="padding:8px 4px;">Reservados</td><td style="padding:8px 4px;text-align:right;font-weight:700;">${renNum(k.reservados)}</td></tr>
             <tr><td style="padding:8px 4px;">Efectividad renovación</td><td style="padding:8px 4px;text-align:right;font-weight:700;">${renPct(k.efectividadRenovacion)}</td></tr>
-            <tr><td style="padding:8px 4px;">Efectividad general <span style="color:var(--brand-gray);font-size:11px;">(fija, fuente origen)</span></td><td style="padding:8px 4px;text-align:right;font-weight:700;color:var(--xd-blue);">${renPct(k.efectividadGeneral)}</td></tr>
+            <tr><td style="padding:8px 4px;">Tasa renovación total <span style="color:var(--brand-gray);font-size:11px;">(Renovados / Vencimientos)</span></td><td style="padding:8px 4px;text-align:right;font-weight:700;color:var(--xd-blue);">${renPct(k.efectividadGeneral)}</td></tr>
             <tr><td style="padding:8px 4px;">% Reservados</td><td style="padding:8px 4px;text-align:right;font-weight:700;">${renPct(k.pctReservados)}</td></tr>
-            <tr><td style="padding:8px 4px;">Efectividad Total (incl. Reservados)</td><td style="padding:8px 4px;text-align:right;font-weight:700;">${renPct(k.efectividadTotal)}</td></tr>
+            <tr><td style="padding:8px 4px;">Efectividad Total (incl. Reservados) <span style="color:var(--brand-gray);font-size:11px;">(sobre ${k.baseEfectividadTotal || 'Cancelados'})</span></td><td style="padding:8px 4px;text-align:right;font-weight:700;">${renPct(k.efectividadTotal)}</td></tr>
         </tbody>
     </table>`;
 
@@ -14283,7 +14362,8 @@ const OFERTAS_COTIZADOR = {
         mesesExonerados: 3,
         productos: ['AOFF_COL', 'AOFF_USD', 'F_COL', 'F_USD']
     },
-    // "Pague hasta en 3 meses" (campaña "Empieza en 0", 2 dic 2026 – 31 ene 2027): el plazo NO cambia
+    // Campaña 012-2026 "Arrancá Liviano" — 3 meses sin mensualidades y al 0% de interés
+    // (2 dic 2026 – 31 ene 2027; antes se llamaba "Pague hasta en 3 meses" / "Empieza en 0"). El plazo NO cambia
     // (96 sigue siendo 96). Se SUMA al monto financiado el equivalente a mesesCubiertos cuotas de
     // seguro del vehículo y mesesCubiertos cuotas de dispositivo (GPS), y sobre ese nuevo monto se
     // calculan cuota, intereses y comisión — ver ofertaCubierto() en cotzMotor / cnMotor.
@@ -14291,10 +14371,16 @@ const OFERTAS_COTIZADOR = {
     // No aplica a AOP, AOFF SBD ni Prendario SBD.
     PAGA3: {
         id: 'PAGA3',
-        nombre: 'Pague hasta en 3 meses',
+        nombre: 'Arrancá Liviano · 3 meses sin mensualidades',
+        nombresAnteriores: ['Pague hasta en 3 meses'],   // cotizaciones guardadas con el nombre viejo
         mesesExonerados: 0,
         mesesCubiertos: 3,
         banner: 'EMPIEZA_EN_0',
+        // Vigencia de la campaña: fuera de estas fechas la oferta no aparece en el selector.
+        vigenteDesde: '2026-12-02',
+        vigenteHasta: '2027-01-31',
+        // Prima (Prendario) o depósito (AOFF) mínimo según el valor del vehículo en dólares.
+        depositoMinimo: { umbralUSD: 100000, pctHastaUmbral: 0.25, pctSobreUmbral: 0.30 },
         productos: ['AOFF_COL', 'AOFF_USD', 'F_COL', 'F_USD', 'PRENDARIOS_COL', 'PRENDARIOS_USD']
     }
 };
@@ -14311,7 +14397,23 @@ function ofertaDe(d) {
     if (!d) return null;
     if (d.ofertaId && OFERTAS_COTIZADOR[d.ofertaId]) return OFERTAS_COTIZADOR[d.ofertaId];
     if (!d.ofertaAplicada) return null;
-    return Object.values(OFERTAS_COTIZADOR).find(o => o.nombre === d.ofertaAplicada) || null;
+    return Object.values(OFERTAS_COTIZADOR).find(o => o.nombre === d.ofertaAplicada || (o.nombresAnteriores || []).includes(d.ofertaAplicada)) || null;
+}
+// Revisa si una oferta se puede aplicar a esta cotización (vigencia + prima/depósito mínimo).
+// Devuelve '' si cumple, o el motivo por el que no aplica (para avisarle al ejecutivo).
+function ofertaMotivoNoAplica(oferta, { precio, moneda, tc, pctDeposito }) {
+    if (!oferta) return '';
+    if (!ofertaVigente(oferta)) return `La oferta "${oferta.nombre}" no está vigente${oferta.vigenteDesde ? ` (vigencia ${oferta.vigenteDesde} al ${oferta.vigenteHasta})` : ''}.`;
+    const r = oferta.depositoMinimo;
+    if (r) {
+        const valorUSD = moneda === 'USD' ? (precio || 0) : (precio || 0) / (tc || 1);
+        const minimo = valorUSD > r.umbralUSD ? r.pctSobreUmbral : r.pctHastaUmbral;
+        if ((pctDeposito || 0) + 1e-9 < minimo) {
+            const tramo = valorUSD > r.umbralUSD ? `mayor a $${r.umbralUSD.toLocaleString('en-US')}` : `inferior a $${r.umbralUSD.toLocaleString('en-US')}`;
+            return `"${oferta.nombre}" pide prima/depósito mínimo del ${Math.round(minimo * 100)}% para vehículos de monto ${tramo} (valor ≈ $${Math.round(valorUSD).toLocaleString('en-US')}). Con ${(pctDeposito * 100).toFixed(1)}% no califica: se cotizó sin la oferta.`;
+        }
+    }
+    return '';
 }
 // Aviso interno (no sale en el PDF) arriba del resultado.
 function ofertaBadgeHTML(d) {
@@ -14337,7 +14439,7 @@ function ofertaPlazoCalculo(plazoVisible, ofertaId) {
 }
 // Ofertas válidas para un producto dado (para poblar el <select> de Oferta).
 function ofertasParaProducto(productoId) {
-    return Object.values(OFERTAS_COTIZADOR).filter(o => o.productos.includes(productoId) && (!o.publicada || ofertaVigente(o)));
+    return Object.values(OFERTAS_COTIZADOR).filter(o => o.productos.includes(productoId) && ofertaVigente(o));
 }
 const CZ_AOP_RESIDUAL = { 36: 0.45, 48: 0.35, 60: 0.25, 72: 0.20 };
 
@@ -14496,8 +14598,15 @@ function cotzCalcular() {
 
     // --- Oferta (ej. "Exonera 3 Meses"): el motor de cálculo recibe el plazo AJUSTADO,
     // pero el plazo que se muestra/guarda/imprime sigue siendo el que cotizó el cliente. ---
-    const ofertaId = g('cz_oferta') ? g('cz_oferta').value : '';
-    const oferta = OFERTAS_COTIZADOR[ofertaId];
+    let ofertaId = g('cz_oferta') ? g('cz_oferta').value : '';
+    let oferta = OFERTAS_COTIZADOR[ofertaId];
+    // Requisitos de la oferta (vigencia y prima/depósito mínimo): si no cumple, se cotiza sin ella.
+    const motivoOferta = ofertaMotivoNoAplica(oferta, { precio, moneda: prod.moneda, tc, pctDeposito });
+    if (motivoOferta) {
+        alerta.innerHTML += ` <span class="cotz-badge warn">${motivoOferta}</span>`;
+        showToast(motivoOferta, 'error');
+        oferta = null; ofertaId = '';
+    }
     // "Pague hasta en 3 meses": el motor suma N meses de seguro + dispositivo al principal.
     base.mesesCubiertos = (oferta && oferta.productos.includes(productoId) && oferta.mesesCubiertos) || 0;
     // Oferta publicada desde "Juegue con esto": cambia tasa/comisión solo para esta cotización.
@@ -14832,11 +14941,11 @@ function ofertaBannerHTML(d) {
           <div class="emp0-top">
             <div class="emp0-txt">
               <div class="emp0-logo" role="img" aria-label="CAFSA Grupo Financiero"></div>
-              <div class="emp0-kick"><i></i>EMPIEZA EN 0 · 2 DIC 2026 – 31 ENE 2027</div>
+              <div class="emp0-kick"><i></i>ARRANCÁ LIVIANO · 2 DIC 2026 – 31 ENE 2027</div>
               <div class="emp0-h1">QUE TUS ÚNICOS INTERESES<br><b>SEAN TUS PLANES.</b></div>
-              <div class="emp0-sub"><span>PAGUE HASTA EN <b>${n} MESES</b></span><span class="emp0-pill">Cuota ${fm(cuota)} / mes · ${d.plazo} meses</span></div>
+              <div class="emp0-sub"><span><b>${n} MESES SIN MENSUALIDADES</b> · AL 0% DE INTERÉS</span><span class="emp0-pill">Cuota ${fm(cuota)} / mes · ${d.plazo} meses · primera cuota al terminar los ${n} meses</span></div>
             </div>
-            <div class="emp0-foto" role="img" aria-label="Campaña Empieza en 0"></div>
+            <div class="emp0-foto" role="img" aria-label="Campaña Arrancá Liviano"></div>
           </div>
           <div class="emp0-marca">
             <div><b>${(modelo || '').toUpperCase()}</b><span>${(d.marca || '').toUpperCase()} &nbsp; ${d.anio || ''}</span></div>
@@ -14844,7 +14953,7 @@ function ofertaBannerHTML(d) {
             <div><b>${fm(valor)}</b><span>Valor del vehículo</span></div>
             <div><b>${incluye}</b><span>Incluidos en el monto financiado</span></div>
           </div>
-          <div class="emp0-legal">Oferta «${o.nombre}» otorgada por Grupo Financiero CAFSA, sujeta a aprobación crediticia y cumplimiento de requisitos legales y políticas de crédito. Aplica para vehículos de las marcas de Grupo Purdy financiados mediante arrendamiento operativo en función financiera (AOFF) o crédito prendario, en dólares o en colones. El equivalente a los primeros ${n} meses de seguro del vehículo${esCredito ? '' : ' y del dispositivo GPS'} se suma al monto financiado: el plazo no cambia y la cuota de esta cotización ya lo incluye. Prima o depósito mínimo del 30% para vehículos de montos mayores a $100,000 y del 25% para vehículos de montos inferiores a $100,000. No aplica para Arrendamiento Operativo, renting ni operaciones con fondos del Sistema de Banca para el Desarrollo. Promoción vigente del 2 de diciembre de 2026 al 31 de enero de 2027. Aplican restricciones. Consulte el reglamento en www.cafsa.fi.cr</div>
+          <div class="emp0-legal">Condiciones de financiamiento otorgadas por Grupo Financiero CAFSA, sujetas a aprobación crediticia y cumplimiento de requisitos legales y políticas de crédito. Aplica para vehículos de las marcas de Grupo Purdy financiados mediante arrendamiento operativo en función financiera (AOFF) o crédito prendario, en dólares o en colones. Incluye ${n} meses de gracia sin pago de intereses en la cuota correspondiente; durante ese periodo el cliente no paga el seguro ni el GPS, cuyos costos correspondientes a los ${n} meses se incorporan al monto financiado. Prima o depósito mínimo del 30% para vehículos de montos mayores a $100,000 y del 25% para vehículos de montos inferiores a $100,000. No aplica para Arrendamiento Operativo, renting ni operaciones con fondos del Sistema de Banca para el Desarrollo. No acumulable con otras promociones. Promoción vigente del 2 de diciembre de 2026 al 31 de enero de 2027. Aplican restricciones. Consulte el reglamento en www.cafsa.fi.cr</div>
         </div>`;
 }
 
@@ -16425,8 +16534,15 @@ function cnCalcular() {
     // AOP: el Excel usa ROUNDUP(Monto total × % depósito; 0). AOFF/Prendario sin cambio.
     const montoDeposito = prod.familia === 'AOP' ? Math.ceil(Math.round(montoTotal * pctDeposito * 1e6) / 1e6) : montoTotal * pctDeposito;
 
-    const ofertaId = g('cn_oferta') ? g('cn_oferta').value : '';
-    const oferta = OFERTAS_COTIZADOR[ofertaId];
+    let ofertaId = g('cn_oferta') ? g('cn_oferta').value : '';
+    let oferta = OFERTAS_COTIZADOR[ofertaId];
+    // Requisitos de la oferta (vigencia y prima/depósito mínimo): si no cumple, se cotiza sin ella.
+    const motivoOferta = ofertaMotivoNoAplica(oferta, { precio, moneda: prod.moneda, tc, pctDeposito });
+    if (motivoOferta) {
+        alerta.innerHTML += ` <span class="cotz-badge warn">${motivoOferta}</span>`;
+        showToast(motivoOferta, 'error');
+        oferta = null; ofertaId = '';
+    }
     // Oferta publicada desde "Juegue con esto": tasa/comisión especial solo para esta cotización.
     if (oferta && oferta.publicada && (oferta.tasaEspecial != null || oferta.comisionEspecial != null)) {
         cond = ofertaAjustarCond(cond, oferta);
@@ -17322,6 +17438,7 @@ let ofertasPublicadas = [], ofertasCargadas = false;
 function ofertaVigente(o) {
     if (!o) return false;
     if (o.activa === 'NO') return false;
+    if (o.vigenteDesde) { const f = new Date(o.vigenteDesde + 'T00:00:00'); if (!isNaN(f) && f > new Date()) return false; }
     if (o.vigenteHasta) { const f = new Date(o.vigenteHasta + 'T23:59:59'); if (!isNaN(f) && f < new Date()) return false; }
     return true;
 }
