@@ -3825,7 +3825,7 @@
                                 <select id="cn_plazo"></select>
                             </div>
                             <div class="cotz-field"><label>Oferta</label>
-                                <select id="cn_oferta"><option value="">Ninguna</option></select>
+                                <select id="cn_oferta" onchange="cnRenderFactoresSel()"><option value="">Ninguna</option></select>
                             </div>
                             <div class="cotz-field" style="grid-column: span 2;"><label>Vehículo (buscar por marca, modelo o código)</label>
                                 <input type="text" id="cn_buscarVehiculo" placeholder="Ej: TOYOTA YARIS" autocomplete="off" oninput="cnFiltrarVehiculos()" onfocus="cnFiltrarVehiculos()">
@@ -14411,6 +14411,8 @@ const OFERTAS_COTIZADOR = {
         vigenteHasta: '2027-01-31',
         // Prima (Prendario) o depósito (AOFF) mínimo según el valor del vehículo en dólares.
         depositoMinimo: { umbralUSD: 100000, pctHastaUmbral: 0.25, pctSobreUmbral: 0.30 },
+        // No acumulable: con esta oferta no se pueden elegir cuotas adicionales (Upselling 5/50 y demás factores).
+        sinFactores: true,
         productos: ['AOFF_COL', 'AOFF_USD', 'F_COL', 'F_USD', 'PRENDARIOS_COL', 'PRENDARIOS_USD']
     }
 };
@@ -16668,7 +16670,7 @@ function cnCalcular() {
     const plazos = prod.familia === 'AOP' ? CN_PLAZOS_AOP : CN_PLAZOS_AOFF;
     const tabla = plazos.map(p => { const r = cnMotor(base, ofertaPlazoCalculo(p, ofertaId)); r.plazo = p; return r; });
     // Segunda cuota por factor adicional (Upselling 5/50, etc.), mismos plazos y ofertas.
-    const factores = cnFactoresCalcular(base, plazos, cnVehiculoSel, p => ofertaPlazoCalculo(p, ofertaId), true);
+    const factores = (oferta && oferta.sinFactores) ? [] : cnFactoresCalcular(base, plazos, cnVehiculoSel, p => ofertaPlazoCalculo(p, ofertaId), true);
 
     cnUltimaCotizacion = Object.assign({}, principal, {
         productoId, prod, plazo, tc, tipoCliente,
@@ -17206,6 +17208,14 @@ function cnRenderFactoresSel() {
     const prod = CN_PRODUCTOS[prodId];
     const activos = prod ? CN_FACTORES.filter(f => f.activo === 'SI' && cnFactorAplicaProducto(f, prodId)) : [];
     if (!activos.length) { cont.innerHTML = '<span style="font-size:11.5px;color:var(--brand-gray);">Sin factores activos para este producto.</span>'; return; }
+    // Oferta no acumulable (ej. "Arrancá Liviano"): los factores se muestran bloqueados y sin marcar.
+    const ofSel = OFERTAS_COTIZADOR[document.getElementById('cn_oferta')?.value || ''];
+    if (ofSel && ofSel.sinFactores && ofSel.productos.includes(prodId)) {
+        cont.innerHTML = activos.map(f => `<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0;color:var(--brand-gray);cursor:not-allowed;">
+            <input type="checkbox" disabled> <b>${cnEsc(f.nombre)}</b></label>`).join('') +
+            `<div style="font-size:11.5px;color:var(--brand-red);font-weight:600;margin-top:4px;">No disponible con la oferta "${cnEsc(ofSel.nombre)}": la campaña no es acumulable con cuotas adicionales.</div>`;
+        return;
+    }
     const tc = parseFloat(document.getElementById('cn_tc')?.value) || 495;
     const precio = parseFloat(document.getElementById('cn_precio')?.value) || 0;
     const baseTmp = { prod, tc, montoTotal: precio, productoId: prodId };
