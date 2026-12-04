@@ -14637,8 +14637,8 @@ const OFERTAS_COTIZADOR = {
         productos: ['AOFF_COL', 'AOFF_USD', 'F_COL', 'F_USD']
     },
     // Campaña 012-2026 "Arrancá Liviano" — 3 meses sin mensualidades y al 0% de interés
-    // (2 dic 2026 – 31 ene 2027; antes se llamaba "Pague hasta en 3 meses" / "Empieza en 0"). El plazo NO cambia
-    // (96 sigue siendo 96). Se SUMA al monto financiado el equivalente a mesesCubiertos cuotas de
+    // (2 dic 2026 – 31 ene 2027; antes se llamaba "Pague hasta en 3 meses" / "Empieza en 0"). El plazo que se
+    // muestra NO cambia (96 sigue siendo 96), pero la cuota se calcula sobre plazo − 3 (93) — ver plazoPago(). Se SUMA al monto financiado el equivalente a mesesCubiertos cuotas de
     // seguro del vehículo (sin dispositivo/GPS desde dic 2026), y sobre ese nuevo monto se
     // calculan cuota, intereses y comisión — ver ofertaCubierto() en cotzMotor / cnMotor.
     // Solo AOFF $/¢ y Prendario $/¢ (Usados: F_USD/F_COL · Nuevos: PRENDARIOS_USD/PRENDARIOS_COL).
@@ -14670,6 +14670,17 @@ function ofertaCubierto(base, seguroMensual, dispositivoMensual) {
     if (!n) return { meses: 0, seguro: 0, dispositivo: 0, total: 0 };
     const seguro = n * (seguroMensual || 0), dispositivo = 0;
     return { meses: n, seguro, dispositivo, total: seguro + dispositivo };
+}
+// Campaña "Arrancá Liviano": el plazo que se muestra no cambia (96, 84, 36…), pero los primeros
+// N meses no llevan mensualidad, así que la cuota se calcula sobre plazo − N (96 → 93, 36 → 33).
+function plazoPago(plazo, cubierto) {
+    const n = (cubierto && cubierto.meses) || 0;
+    return Math.max(1, plazo - n);
+}
+// Texto del plazo para tablas/PDF: "96" o "96 (93 cuotas)" cuando hay meses sin mensualidad.
+function plazoTxt(plazo, cubierto) {
+    const n = (cubierto && cubierto.meses) || 0;
+    return n ? `${plazo} <span style="font-weight:400;font-size:.85em;">(${plazo - n} cuotas)</span>` : `${plazo}`;
 }
 // Oferta aplicada a una cotización (por id; por nombre para registros viejos).
 function ofertaDe(d) {
@@ -14719,7 +14730,7 @@ function ofertaBadgeHTML(d) {
     if (o && o.mesesCubiertos) {
         const c = d.cubierto || { seguro: 0, dispositivo: 0, total: 0 };
         const f = v => cotzFmtMoneda(v, d.prod.moneda);
-        txt = `Oferta aplicada: ${o.nombre} — plazo ${d.plazo} meses (sin cambio). Se suman al monto financiado ${o.mesesCubiertos} meses de seguro (${f(c.seguro)})${c.dispositivo ? ` y ${o.mesesCubiertos} de dispositivo (${f(c.dispositivo)})` : ''} = ${f(c.total)}.`;
+        txt = `Oferta aplicada: ${o.nombre} — plazo ${d.plazo} meses: ${o.mesesCubiertos} sin mensualidad + ${d.plazo - o.mesesCubiertos} cuotas. Se suman al monto financiado ${o.mesesCubiertos} meses de seguro (${f(c.seguro)})${c.dispositivo ? ` y ${o.mesesCubiertos} de dispositivo (${f(c.dispositivo)})` : ''} = ${f(c.total)}.`;
     } else {
         txt = `Oferta aplicada: ${d.ofertaAplicada} (cálculo interno a ${d.plazo - ((o && o.mesesExonerados) || 0)} meses — no visible para el cliente)`;
     }
@@ -14772,7 +14783,7 @@ function cotzMotor(base, plazo) {
         const saldoConSeguro = saldoSinSeguro + seguroVehiculo + seguroAdelantado + cubierto.total; // el seguro SÍ se cuenta doble
         comision = saldoConSeguro * comisionPct;
         montoFinanciado = saldoSinSeguro + comision + montoDeducible + seguroVehiculo + seguroAdelantado + cubierto.total;
-        cuotaSinSeguros = cotzPMT(tasaFija / 12, plazo, -montoFinanciado, 0, 0);
+        cuotaSinSeguros = cotzPMT(tasaFija / 12, plazoPago(plazo, cubierto), -montoFinanciado, 0, 0);
         saldoBase = saldoSinSeguro;
         seguroDesempleo = aplicaDesempleo ? (cuotaSinSeguros + seguroVehiculo + montoVida + montoDeducible) * csTasaDesempleo(productoId) : 0;
         cuotaConSeguros = cuotaSinSeguros + seguroVehiculo + montoVida + montoDeducible + seguroDesempleo;
@@ -14808,7 +14819,7 @@ function cotzMotor(base, plazo) {
         saldoBase = saldoSinSeguro; fvPagoOut = fvPago;
         if (productoId !== 'AOP') residualPctOut = montoTotal ? opcionCompra / montoTotal : 0;
         montoFinanciado = montoArrendamiento;
-        cuotaSinSeguros = cotzPMT(tasaFija / 12, plazo, -montoArrendamiento, fvPago, 0);
+        cuotaSinSeguros = cotzPMT(tasaFija / 12, plazoPago(plazo, cubierto), -montoArrendamiento, fvPago, 0);
         cuotaConSeguros = cuotaSinSeguros + dispositivoMensual + seguroVehiculo + montoVida + montoDeducible;
         // AOP no lleva póliza de desempleo (no existe esa línea en su hoja fuente); sí en AOFF.
         seguroDesempleo = (productoId !== 'AOP' && aplicaDesempleo) ? cuotaConSeguros * csTasaDesempleo(productoId) : 0;
@@ -14988,7 +14999,7 @@ function cotzRenderDesglose(d) {
     const cols = d.tabla;
     const esAOP = d.productoId === 'AOP';
     const oferta = d.ofertaAplicada ? OFERTAS_COTIZADOR[Object.keys(OFERTAS_COTIZADOR).find(k => OFERTAS_COTIZADOR[k].nombre === d.ofertaAplicada)] : null;
-    const nCalc = c => oferta ? ofertaPlazoCalculo(c.plazo, oferta.id) : c.plazo;
+    const nCalc = c => plazoPago(oferta ? ofertaPlazoCalculo(c.plazo, oferta.id) : c.plazo, c.cubierto);
     const tcTxt = m === 'CRC' ? ` × TC ${cotzFmtMoneda(d.tc, 'CRC')}` : '';
     const disp = cotzBuscarDispositivo(d.productoId);
     const c0 = cols.find(c => c.plazo === d.plazo) || cols[0];  // columna de ejemplo para las burbujas
@@ -14996,7 +15007,7 @@ function cotzRenderDesglose(d) {
 
     // filas: [etiqueta, fn(col) -> valor, burbuja(html), clase]
     const filas = [
-        ['Plazo', c => `<b>${c.plazo}</b>`, `Plazos estándar de la hoja ${esAOP ? 'AOP (72 a 36)' : 'AOFF (96 a 36)'}.${oferta && oferta.mesesExonerados ? ` <b>Oferta ${oferta.nombre}:</b> el PAGO se calcula con ${oferta.mesesExonerados} meses menos (ej. ${c0.plazo} → ${nCalc(c0)}).` : ''}`],
+        ['Plazo', c => `<b>${plazoTxt(c.plazo, c.cubierto)}</b>`, `Plazos estándar de la hoja ${esAOP ? 'AOP (72 a 36)' : 'AOFF (96 a 36)'}.${oferta && oferta.mesesExonerados ? ` <b>Oferta ${oferta.nombre}:</b> el PAGO se calcula con ${oferta.mesesExonerados} meses menos (ej. ${c0.plazo} → ${nCalc(c0)}).` : ''}`],
         ['Valor del vehículo', () => f(d.precio), 'Precio digitado en el formulario (si se digitó en la otra moneda, ya viene convertido con el tipo de cambio).'],
         ['Extras', () => f(d.extras), 'Monto de extras digitado en el formulario.'],
         ['Monto total', () => f(d.montoTotal), `<b>Valor del vehículo + Extras</b><code>${f(d.precio)} + ${f(d.extras)} = ${f(d.montoTotal)}</code>`],
@@ -15005,7 +15016,7 @@ function cotzRenderDesglose(d) {
         ['Monto dispositivo seguridad', c => f(c.dispositivoUnaVez), `<b>Dispositivo único ($)${tcTxt}</b> — se cobra una sola vez dentro del arrendamiento.<code>$${disp.dispositivoUnico}${tcTxt} = ${f(c0.dispositivoUnaVez)}</code>`],
         ['Comisión', c => f(c.comision), `<b>(Monto total − Depósito) × % comisión</b>${d.productoId === 'AOFF_COL' ? ` — 96 meses usa ${czPct(d.cond.comision)}; plazos ≤ ${CZ_COMISION_PLAZO_CORTO.plazoLimite} usan ${czPct(CZ_COMISION_PLAZO_CORTO.pct)}.` : ''}<code>(${f(d.montoTotal)} − ${f(d.montoDeposito)}) × ${czPct(c0.comisionPct)} = ${f(c0.comision)}</code>`],
         ['Seguro ADELANTADO -1 mes-', c => f(esAOP ? 0 : c.seguroAdelantado), esAOP ? 'AOP no incluye el seguro adelantado en el monto arrendado.' : `<b>1 mes de seguro del vehículo</b>, se financia dentro del arrendamiento.<code>${f(c0.seguroAdelantado)}</code>`],
-        ...(cubT ? [[`${oferta.nombre}`, c => f(c.cubierto.total), `<b>${cubN} × seguro del vehículo</b> — se suman al monto del arrendamiento (el dispositivo no se incluye); el plazo no cambia.<code>${cubN} × ${f(d.seguroVehiculo)} = ${f(c0.cubierto.total)}</code>`]] : []),
+        ...(cubT ? [[`${oferta.nombre}`, c => f(c.cubierto.total), `<b>${cubN} × seguro del vehículo</b> — se suman al monto del arrendamiento (el dispositivo no se incluye); el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}).<code>${cubN} × ${f(d.seguroVehiculo)} = ${f(c0.cubierto.total)}</code>`]] : []),
         ['Monto del arrendamiento', c => `<b>${f(c.montoFinanciado)}</b>`, `<b>(Monto total − Depósito) + Dispositivo + Comisión${esAOP ? '' : ' + Seguro adelantado'}${cubT ? ' + ' + oferta.nombre : ''}</b><code>${f(c0.saldoBase)} + ${f(c0.dispositivoUnaVez)} + ${f(c0.comision)}${esAOP ? '' : ' + ' + f(c0.seguroAdelantado)}${cubT ? ' + ' + f(cubT) : ''} = ${f(c0.montoFinanciado)}</code>`, 'tot'],
         ['Tasa interés', () => czPct(d.tasaFija), `Tasa fija anual de la condición vigente (${d.prod.nombre}, año ${d.anio}). Se editan en "Mantenimiento de condiciones".`],
         ['Valor Residual', c => czPct(c.residualPct).replace(',00', ''), esAOP ? 'Residual (chasis) según plazo: 36→45%, 48→35%, 60→25%, 72→20%.' : 'En AOFF el valor residual es igual al % de depósito.'],
@@ -15064,7 +15075,7 @@ function desgRenderCredito(wrap, d, cols, o) {
     const saldoCon = saldo + sv + sv + cubT;
     const cuotaSeg = c => c.cuotaSinSeguros + sv + vida + ded;
     const filas = [
-        ['Plazo', c => `<b>${c.plazo}</b>`, `Plazos disponibles para este producto.${o.oferta && o.oferta.mesesExonerados ? ` <b>Oferta ${o.oferta.nombre}:</b> el PAGO se calcula con ${o.oferta.mesesExonerados} meses menos (ej. ${c0.plazo} → ${c0.nCalc}).` : ''}`],
+        ['Plazo', c => `<b>${plazoTxt(c.plazo, c.cubierto)}</b>`, `Plazos disponibles para este producto.${o.oferta && o.oferta.mesesExonerados ? ` <b>Oferta ${o.oferta.nombre}:</b> el PAGO se calcula con ${o.oferta.mesesExonerados} meses menos (ej. ${c0.plazo} → ${c0.nCalc}).` : ''}`],
         ['Valor del vehículo', () => f(o.precio), 'Precio del vehículo (ya en la moneda del producto).'],
         ...(o.extras ? [['Extras', () => f(o.extras), 'Extras digitados.']] : []),
         ...(o.gastosLegales ? [['Gastos legales', () => f(o.gastosLegales), 'Gastos legales (solo Prendario $).']] : []),
@@ -15073,13 +15084,13 @@ function desgRenderCredito(wrap, d, cols, o) {
         ['Monto de la prima', () => f(d.montoDeposito), `<b>Monto total × % prima</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
         ['Saldo a financiar', () => f(saldo), `<b>Monto total − Prima</b><code>${f(d.montoTotal)} − ${f(d.montoDeposito)} = ${f(saldo)}</code>`],
         ['Seguro 1er mes + adelantado', () => f(sv * 2), `<b>Seguro del vehículo × 2</b> — se financian el primer mes y un mes adelantado.<code>${f(sv)} × 2 = ${f(sv * 2)}</code>`],
-        ...(cubT ? [[`${o.oferta ? o.oferta.nombre : 'Meses cubiertos'}`, () => f(cubT), `<b>${cubN} × seguro del vehículo</b> — se suman al monto financiado; el plazo no cambia. Prendario no lleva dispositivo.<code>${cubN} × ${f(sv)} = ${f(cubT)}</code>`]] : []),
+        ...(cubT ? [[`${o.oferta ? o.oferta.nombre : 'Meses cubiertos'}`, () => f(cubT), `<b>${cubN} × seguro del vehículo</b> — se suman al monto financiado; el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}). Prendario no lleva dispositivo.<code>${cubN} × ${f(sv)} = ${f(cubT)}</code>`]] : []),
         ['Saldo con seguros', () => f(saldoCon), `<b>Saldo + seguro × 2${cubT ? ' + ' + cubN + ' meses cubiertos' : ''}</b> — base sobre la que se cobra la comisión.<code>${f(saldo)} + ${f(sv * 2)}${cubT ? ' + ' + f(cubT) : ''} = ${f(saldoCon)}</code>`],
         ['Comisión', c => f(c.comision), `<b>Saldo con seguros × % comisión</b><code>${f(saldoCon)} × ${czPct(pctCom(c0))} = ${f(c0.comision)}</code>`],
         ...(ded ? [['Seguro deducible financiado', () => f(ded), 'El seguro deducible también se suma al monto financiado.']] : []),
         ['Monto financiado', c => `<b>${f(c.montoFinanciado != null ? c.montoFinanciado : c.montoArrendamiento)}</b>`, `<b>Saldo + Comisión${ded ? ' + Deducible' : ''} + Seguro × 2${cubT ? ' + ' + cubN + ' meses cubiertos' : ''}</b><code>${f(saldo)} + ${f(c0.comision)}${ded ? ' + ' + f(ded) : ''} + ${f(sv * 2)}${cubT ? ' + ' + f(cubT) : ''} = ${f(c0.montoFinanciado != null ? c0.montoFinanciado : c0.montoArrendamiento)}</code>`, 'tot'],
         ['Tasa interés', () => czPct(tasa), 'Tasa anual de la condición vigente.'],
-        ['Cuota sin seguros', c => `<b>${f(c.cuotaSinSeguros)}</b>`, `<b>=PAGO(tasa/12; plazo; −monto financiado; 0; 0)</b><code>PAGO(${czPct(tasa)}/12; ${c0.nCalc || c0.plazo}; −${f(c0.montoFinanciado != null ? c0.montoFinanciado : c0.montoArrendamiento)}; 0; 0) = ${f(c0.cuotaSinSeguros)}</code>`, 'tot'],
+        ['Cuota sin seguros', c => `<b>${f(c.cuotaSinSeguros)}</b>`, `<b>=PAGO(tasa/12; plazo; −monto financiado; 0; 0)</b><code>PAGO(${czPct(tasa)}/12; ${plazoPago(c0.nCalc || c0.plazo, c0.cubierto)}; −${f(c0.montoFinanciado != null ? c0.montoFinanciado : c0.montoArrendamiento)}; 0; 0) = ${f(c0.cuotaSinSeguros)}</code>`, 'tot'],
         ['Seguro del vehículo mensual', () => f(sv), 'Seguro mensual del vehículo.'],
         ['Seguro de vida', () => f(vida), 'Solo si "Póliza de Vida" = SI.'],
         ['Seguro deducible mensual', () => f(ded), 'Solo si "Seguro Deducible" = SI.'],
@@ -15097,7 +15108,7 @@ function cnRenderDesglose(d, wrapId) {
     if (!d || !d.tabla) { wrap.innerHTML = ''; return; }
     const oferta = d.ofertaAplicada ? OFERTAS_COTIZADOR[Object.keys(OFERTAS_COTIZADOR).find(k => OFERTAS_COTIZADOR[k].nombre === d.ofertaAplicada)] : null;
     const nCalc = p => oferta ? ofertaPlazoCalculo(p, oferta.id) : p;
-    const cols = d.tabla.map(c => Object.assign({ nCalc: nCalc(c.plazo), montoFinanciado: c.montoArrendamiento }, c));
+    const cols = d.tabla.map(c => Object.assign({ nCalc: plazoPago(nCalc(c.plazo), c.cubierto), montoFinanciado: c.montoArrendamiento }, c));
     const desempleoTxt = 'aplica automático a clientes ASALARIADOS en este cotizador (actual: ' + d.tipoCliente + ')';
     if (d.prod.familia === 'CREDITO') {
         desgRenderCredito(wrap, d, cols, { precio: d.montoTotal, desempleoTxt, oferta });
@@ -15113,13 +15124,13 @@ function cnRenderDesglose(d, wrapId) {
     const cubT = (c0.cubierto && c0.cubierto.total) || 0, cubN = (c0.cubierto && c0.cubierto.meses) || 0;
     const cuotaSeg = c => c.cuotaSinSeguros + c.dispositivoMensual + d.seguroVehiculo + (c.seguroCarroceria || 0) + (c.pesosDimensiones || 0);
     const filas = [
-        ['Plazo', c => `<b>${c.plazo}</b>`, `Plazos estándar ${esAOP ? 'AOP (72 a 36)' : 'AOFF (96 a 36)'}.${oferta && oferta.mesesExonerados ? ` <b>Oferta ${oferta.nombre}:</b> el PAGO usa ${oferta.mesesExonerados} meses menos (ej. ${c0.plazo} → ${c0.nCalc}).` : ''}`],
+        ['Plazo', c => `<b>${plazoTxt(c.plazo, c.cubierto)}</b>`, `Plazos estándar ${esAOP ? 'AOP (72 a 36)' : 'AOFF (96 a 36)'}.${oferta && oferta.mesesExonerados ? ` <b>Oferta ${oferta.nombre}:</b> el PAGO usa ${oferta.mesesExonerados} meses menos (ej. ${c0.plazo} → ${c0.nCalc}).` : ''}`],
         ['Valor del vehículo', () => f(d.montoTotal), d.montoCarroceria ? `<b>Precio + carrocería / furgón y extras</b><code>${f(d.precioVehiculo)} + ${f(d.montoCarroceria)} = ${f(d.montoTotal)}</code>` : 'Precio de la lista de precios (convertido con el TC si el producto es en colones).'],
         ['% depósito', () => czPct(d.pctDeposito).replace(',00', ''), '% de depósito digitado.'],
         ['Monto del depósito', () => f(d.montoDeposito), `<b>REDONDEAR.MAS(Valor × % depósito; 0)</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
         ['Monto dispositivo seguridad', c => f(c.dispositivoUnico), `<b>Dispositivo único ($)${tcTxt}</b>, se cobra una vez dentro del arrendamiento.<code>$${cond.dispositivoUnico}${tcTxt} = ${f(c0.dispositivoUnico)}</code>`],
         ...(esAOP ? [] : [['Comisión', c => f(c.comision), `<b>(Valor − Depósito) × % comisión</b><code>${f(saldo)} × ${czPct(cond.comision)} = ${f(c0.comision)}</code>`]]),
-        ...(cubT ? [[`${oferta.nombre}`, c => f(c.cubierto.total), `<b>${cubN} × seguro del vehículo${c0.seguroCarroceria ? ' (+ carrocería)' : ''}</b> — se suman al monto del arrendamiento (el dispositivo no se incluye); el plazo no cambia.<code>${cubN} × ${f(d.seguroVehiculo + (c0.seguroCarroceria || 0))} = ${f(cubT)}</code>`]] : []),
+        ...(cubT ? [[`${oferta.nombre}`, c => f(c.cubierto.total), `<b>${cubN} × seguro del vehículo${c0.seguroCarroceria ? ' (+ carrocería)' : ''}</b> — se suman al monto del arrendamiento (el dispositivo no se incluye); el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}).<code>${cubN} × ${f(d.seguroVehiculo + (c0.seguroCarroceria || 0))} = ${f(cubT)}</code>`]] : []),
         ...(esAOP ? [] : [['Seguro ADELANTADO (1 mes)', c => f(c.seguroAdelantado || 0), `<b>Seguro del vehículo${c0.seguroCarroceria ? ' + seguro de carrocería' : ''} (+ saldo deudores = 0)</b>, un mes que se suma al monto del arrendamiento, igual que la fila del Excel AOFF.<code>${f(d.seguroVehiculo)}${c0.seguroCarroceria ? ' + ' + f(c0.seguroCarroceria) : ''} = ${f(c0.seguroAdelantado || 0)}</code>`]]),
         ['Monto del arrendamiento', c => `<b>${f(c.montoArrendamiento)}</b>`, `<b>(Valor − Depósito) + Dispositivo${esAOP ? '' : ' + Comisión + Seguro adelantado'}${cubT ? ' + ' + oferta.nombre : ''}</b><code>${f(saldo)} + ${f(c0.dispositivoUnico)}${esAOP ? '' : ' + ' + f(c0.comision) + ' + ' + f(c0.seguroAdelantado || 0)}${cubT ? ' + ' + f(cubT) : ''} = ${f(c0.montoArrendamiento)}</code>`, 'tot'],
         ['Tasa interés', c => czPct(c.tasaUsada || cond.tasa), (c0.tasaUsada && c0.tasaUsada !== cond.tasa) ? `Tasa comercial para camiones del producto ${d.prod.nombre} (Mantenimiento: "Tasa comercial camiones").` : `Tasa anual de la condición ${d.prod.nombre}.`],
@@ -15164,7 +15175,7 @@ function pcRenderDesglose(d) {
     const selIdx = Math.max(0, cols.findIndex(c => c.plazo === d.plazo));
     const c0 = cols[selIdx];
     const filas = [
-        ['Plazo', c => `<b>${c.plazo}</b>`, 'Plazos disponibles en el desplegable. La tasa y la comisión cambian según el rango de plazo (Mantenimiento de condiciones).'],
+        ['Plazo', c => `<b>${plazoTxt(c.plazo, c.cubierto)}</b>`, 'Plazos disponibles en el desplegable. La tasa y la comisión cambian según el rango de plazo (Mantenimiento de condiciones).'],
         ['Monto solicitado', () => czFmtN(d.monto, d.moneda), 'Monto digitado.'],
         ...(d.moneda === 'USD' ? [['Monto en colones', () => f(d.montoColones), `<b>Monto $ × TC</b> — Purdy Cuotas siempre se financia en colones.<code>${czFmtN(d.monto, 'USD')} × ${d.tc} = ${f(d.montoColones)}</code>`]] : []),
         ['% comisión formalización', c => czPct(c.comision), 'Según el rango de plazo y si es moto/marchamo.'],
@@ -15194,7 +15205,7 @@ function mtRenderDesglose(d) {
     const montoBase = m === 'USD' ? d.precio : d.precio * d.tc;
     const comisionMonto = d.montoFinanciamiento - d.saldoAFinanciar;
     const filas = [
-        ['Plazo', c => `<b>${c.plazo}</b>`, 'Plazos de 12 en 12 hasta el plazo máximo de la condición.'],
+        ['Plazo', c => `<b>${plazoTxt(c.plazo, c.cubierto)}</b>`, 'Plazos de 12 en 12 hasta el plazo máximo de la condición.'],
         ['Precio de la moto', () => czFmtN(d.precio, 'USD'), 'Precio del catálogo (siempre en dólares).'],
         ['Monto base', () => f(montoBase), m === 'USD' ? 'Se financia en dólares: igual al precio.' : `<b>Precio × TC</b><code>${czFmtN(d.precio, 'USD')} × ${d.tc} = ${f(montoBase)}</code>`],
         ['Prima / depósito', () => f(d.montoPrima), `${d.pctPrima}% del monto base.`],
@@ -15300,6 +15311,7 @@ function ofertaBannerHTML(d) {
     const cuota = d.cuotaFinal || 0;
     const valor = d.precio != null ? d.precio : d.montoTotal;
     const modelo = String(d.modelo || '').split(' — ').pop();
+    const codVeh = String(d.modelo || '').split(' — ')[0];
     const incluye = `Seguro de los primeros ${n} meses`;
     return `
         <div class="emp0">
@@ -15313,8 +15325,8 @@ function ofertaBannerHTML(d) {
             <div class="emp0-foto" role="img" aria-label="Campaña Arrancá Liviano"></div>
           </div>
           <div class="emp0-marca">
-            <div><b>${(modelo || '').toUpperCase()}</b><span>${(d.marca || '').toUpperCase()} &nbsp; ${d.anio || ''}</span></div>
-            <div><b>${d.prod.nombre}</b><span>Producto cotizado</span></div>
+            <div><b>${(modelo || '').toUpperCase()}</b><span>${(d.marca || '').toUpperCase()}${codVeh && codVeh !== modelo ? ' · ' + codVeh.toUpperCase() : ''} &nbsp; ${d.anio || ''}</span></div>
+            <div><b>${d.prod.nombre}</b><span>Producto cotizado${cotzTcTxt(d) ? ' · TC ' + cotzTcTxt(d) : ''}</span></div>
             <div><b>${fm(valor)}</b><span>Valor del vehículo</span></div>
             <div><b>${incluye}</b><span>Incluidos en el monto financiado</span></div>
           </div>
@@ -15393,6 +15405,9 @@ function cotzPlantillaCredito(d) {
           <div class="intro">Adjunto se presenta oferta formal para el <b>${d.prod.tituloOferta}</b> bajo los siguientes términos y condiciones:</div>
 
           <div class="cotz-sec-title">CONDICIONES ${d.prod.moneda === 'CRC' ? 'EN COLONES' : 'EN DÓLARES'}</div>
+          <div class="cotz-line l3"><b class="k">Vehículo</b><span class="v">${cotzVehiculoDesc(d)}<span class="pct pct-vacio"></span></span></div>
+          ${cotzVehiculoCodigo(d) ? `<div class="cotz-line l3"><b class="k">Código</b><span class="v">${cotzVehiculoCodigo(d)}<span class="pct pct-vacio"></span></span></div>` : ''}
+          ${cotzTcTxt(d) && !d.temaOferta ? `<div class="cotz-line l3"><b class="k">Tipo de cambio</b><span class="v">${cotzTcTxt(d)}<span class="pct pct-vacio"></span></span></div>` : ''}
           <div class="cotz-line l3"><b class="k">Valor del Vehículo</b><span class="v">${cotzFmtMoneda(d.montoTotal, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>
           <div class="cotz-line l3"><b class="k">Prima Aportada</b><span class="v">${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)}<span class="pct">${(d.pctDeposito*100).toFixed(0)}%</span></span></div>
           <div class="cotz-line l3"><b class="k">Saldo a Financiar</b><span class="v">${cotzFmtMoneda(d.montoTotal-d.montoDeposito, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>
@@ -15453,7 +15468,7 @@ function cotzPlantillaLeasing(d) {
           <table class="cotz-tabla-plazos">
             <tr><td class="lbl">Agencia</td><td colspan="${cols.length}">${d.agencia || 'Purdy Motor'}</td></tr>
             <tr><td class="lbl">Vehículo</td><td colspan="${cols.length}">${(d.marca||'').toUpperCase()} ${(d.modelo||'').toUpperCase()} · ${d.anio}</td></tr>
-            <tr><td class="lbl">Moneda</td><td colspan="${cols.length}">${d.prod.moneda === 'CRC' ? 'Colones' : 'Dólares'}</td></tr>
+            <tr><td class="lbl">Moneda</td><td colspan="${cols.length}">${d.prod.moneda === 'CRC' ? 'Colones · Tipo de cambio ' + cotzTcTxt(d) : 'Dólares'}</td></tr>
           </table>
           <table class="cotz-tabla-plazos" style="margin-top:10px;">
             <tr><td class="lbl">Valor del vehículo</td>${cols.map(()=>`<td>${cotzFmtMoneda(d.montoTotal, d.prod.moneda)}</td>`).join('')}</tr>
@@ -15487,6 +15502,7 @@ function cotzPlantillaLeasing(d) {
             <tr><td class="lbl">Agencia</td><td>${d.agencia || 'Purdy Motor'}</td></tr>
             <tr><td class="lbl">Vehículo</td><td>${(d.marca||'').toUpperCase()} ${(d.modelo||'').toUpperCase()}</td></tr>
             <tr><td class="lbl">Año</td><td>${d.anio}</td></tr>
+            ${cotzTcTxt(d) ? `<tr><td class="lbl">Tipo de cambio</td><td>${cotzTcTxt(d)}</td></tr>` : ''}
             <tr><td class="lbl">Valor de vehículo</td><td>${cotzFmtMoneda(d.montoTotal, d.prod.moneda)}</td></tr>
             <tr><td class="lbl">Incluye Extras por</td><td>${cotzFmtMoneda(d.extras, d.prod.moneda)}</td></tr>
             <tr><td class="lbl">Valor del Arrendamiento</td><td>${cotzFmtMoneda(d.montoFinanciado||0, d.prod.moneda)}</td></tr>
@@ -15531,6 +15547,15 @@ function cotzLeyendaAOFF(d) {
             La presente oferta no vinculante tiene una validez de 8 días hábiles y no constituye una aprobación formal, la cual queda a criterio del Comité respectivo una vez recibida la documentación correspondiente y los documentos o requisitos adicionales. Las condiciones finales serán las aprobadas por el Comité.`;
 }
 
+// Fila "Tipo de cambio" para ofertas en colones (vacía en dólares).
+function cotzTcTxt(d) { return (d.prod && d.prod.moneda === 'CRC' && d.tc) ? cotzFmtMoneda(d.tc, 'CRC') : ''; }
+// Vehículo y código por separado: Nuevos guarda "CÓDIGO — Descripción" en d.modelo; en Usados el
+// campo "Modelo / Código" es uno solo, así que va completo en Vehículo y no se repite en Código.
+function cotzVehiculoCodigo(d) { const p = String(d.modelo || '').split(' — '); return p.length > 1 ? p[0].toUpperCase() : ''; }
+function cotzVehiculoDesc(d) {
+    const p = String(d.modelo || '').split(' — '); const desc = (p.length > 1 ? p.slice(1).join(' — ') : p[0]).toUpperCase();
+    return [(d.marca || '').toUpperCase(), desc, d.anio || ''].filter(Boolean).join(' ');
+}
 function cotzFirmaHTML(d) {
     return `
           <div class="cotz-firma">
@@ -16382,7 +16407,31 @@ const CN_CATEGORIAS_EXCLUIDAS = ['NO SE COTIZA', 'SERVICIOS ESPECIALES'];
 // V Qualitas Prendario $ mensual, X Qualitas Prendario ¢ mensual, Z Qualitas Taxi $ mensual,
 // AB Qualitas Taxi ¢ mensual, AD MAPFRE Comercial ¢, AE MAPFRE Particular ¢, AF MAPFRE Comercial $,
 // AG MAPFRE Particular $, AH INS Particular (¢), AI INS Comercial (¢).
-function parseFilaCatalogoBase(f) {
+// Columnas de Qualitas en la hoja BASE, ubicadas por encabezado (por si se insertan/mueven columnas).
+// Por defecto: W (22) Qualitas mensual $ y Y (24) Qualitas mensual ¢; taxi Z/AB como antes.
+const CN_COL_BASE_DEF = { qualitasUsd: 22, qualitasCol: 24, qualitasTaxiUsd: 25, qualitasTaxiCol: 27 };
+// Motos (BASEMOTS) conserva el mapeo anterior hasta revisar esa hoja.
+const MT_COL_BASE = { qualitasUsd: 21, qualitasCol: 23, qualitasTaxiUsd: 25, qualitasTaxiCol: 27 };
+let CN_COL_BASE = { ...CN_COL_BASE_DEF };
+function cnUbicarColumnasBase(filas) {
+    CN_COL_BASE = { ...CN_COL_BASE_DEF };
+    const norm = x => String(x == null ? '' : x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+    for (const fila of (filas || []).slice(0, 5)) {
+        const h = (fila || []).map(norm);
+        if (!h.some(x => x.includes('QUALITAS'))) continue;
+        const buscar = (re, no) => h.findIndex(x => re.test(x) && !(no && no.test(x)));
+        const iUsd = buscar(/QUALITAS.*MENSUAL.*DOLAR/, /TAXI/), iCol = buscar(/QUALITAS.*MENSUAL.*COLON/, /TAXI/);
+        const tUsd = buscar(/TAXI.*MENSUAL.*DOLAR/), tCol = buscar(/TAXI.*MENSUAL.*COLON/);
+        if (iUsd >= 0) CN_COL_BASE.qualitasUsd = iUsd;
+        if (iCol >= 0) CN_COL_BASE.qualitasCol = iCol;
+        if (tUsd >= 0) CN_COL_BASE.qualitasTaxiUsd = tUsd;
+        if (tCol >= 0) CN_COL_BASE.qualitasTaxiCol = tCol;
+        break;
+    }
+    return CN_COL_BASE;
+}
+function parseFilaCatalogoBase(f, col) {
+    col = col || CN_COL_BASE;
     const num = x => { const n = parseFloat(x); return isNaN(n) ? 0 : n; };
     const txt = x => (x === null || x === undefined) ? '' : x.toString().trim();
     const marca = txt(f[0]);
@@ -16398,8 +16447,10 @@ function parseFilaCatalogoBase(f) {
         aoffColPart: num(f[16]), aoffColCom: num(f[17]),
         // Prendario — 3 aseguradoras posibles; QUALITAS es la predeterminada (V/X), MAPFRE y
         // INS son alternativas que el ejecutivo puede elegir en el formulario.
-        qualitasUsd: num(f[21]), qualitasCol: num(f[23]),
-        qualitasTaxiUsd: num(f[25]), qualitasTaxiCol: num(f[27]),
+        // Qualitas Prendario mensual (dic 2026): W = dólares, Y = colones. Si la hoja trae los
+        // encabezados "QUALITAS Mensual DOLARES/COLONES" se ubican por nombre (cnUbicarColumnasBase).
+        qualitasUsd: num(f[col.qualitasUsd]), qualitasCol: num(f[col.qualitasCol]),
+        qualitasTaxiUsd: num(f[col.qualitasTaxiUsd]), qualitasTaxiCol: num(f[col.qualitasTaxiCol]),
         mapfreComCol: num(f[29]), mapfrePartCol: num(f[30]), mapfreComUsd: num(f[31]), mapfrePartUsd: num(f[32]),
         // INS Particular está en AH (índice 33); entre AH y AJ hay una columna oculta (AI, índice
         // 34) que no es INS Comercial — INS Comercial real está en AJ (índice 35). Antes se leía
@@ -16422,7 +16473,9 @@ async function cargarCatalogoBase(forzar) {
     if (!catCfg.fileId) { console.warn('Catálogo de vehículos no resuelto todavía.'); return false; }
     try {
         const valores = await leerHojaExcel(catCfg.fileDriveId, catCfg.fileId, catCfg.sheetName);
-        const filas = (valores || []).slice(1).map(parseFilaCatalogoBase).filter(Boolean);
+        cnUbicarColumnasBase(valores);
+        console.log('Columnas Qualitas BASE:', CN_COL_BASE);
+        const filas = (valores || []).slice(1).map(f => parseFilaCatalogoBase(f)).filter(Boolean);
         if (filas.length) {
             CN_CATALOGO = filas;
             cnCatalogoCargado = true;
@@ -17220,7 +17273,7 @@ function cnMotor(base, plazo) {
         const saldoConSeguro = saldoSinSeguro + seguroVehiculo + seguroVehiculo + cubierto.total; // el seguro se cuenta doble (adelantado), igual que en Usados
         comision = saldoConSeguro * cond.comision;
         montoArrendamiento = saldoSinSeguro + comision + mDeducible + seguroVehiculo + seguroVehiculo + cubierto.total;
-        cuotaSinSeguros = cotzPMT(cond.tasa / 12, plazo, -montoArrendamiento, 0, 0);
+        cuotaSinSeguros = cotzPMT(cond.tasa / 12, plazoPago(plazo, cubierto), -montoArrendamiento, 0, 0);
         seguroDesempleo = (tipoCliente === 'ASALARIADO') ? (cuotaSinSeguros + seguroVehiculo + mVida + mDeducible) * csTasaDesempleo(productoId) : 0;
         cuotaConSeguros = cuotaSinSeguros + seguroVehiculo + mVida + mDeducible + seguroDesempleo;
     } else if (prod.familia === 'AOP') {
@@ -17258,7 +17311,7 @@ function cnMotor(base, plazo) {
         montoArrendamiento = saldoSinComision + dispositivoUnico + comision + seguroAdelantado + cubierto.total;
         opcionCompra = montoDeposito;
         residualPct = montoTotal ? opcionCompra / montoTotal : 0;
-        cuotaSinSeguros = cotzPMT(cond.tasa / 12, plazo, -montoArrendamiento, 0, 0);
+        cuotaSinSeguros = cotzPMT(cond.tasa / 12, plazoPago(plazo, cubierto), -montoArrendamiento, 0, 0);
         cuotaConSeguros = cuotaSinSeguros + dispositivoMensual + seguroVehiculo + seguroCarroceria + pesosDimensiones;
         seguroDesempleo = (tipoCliente === 'ASALARIADO') ? cuotaConSeguros * csTasaDesempleo(productoId) : 0;
         cuotaConSeguros += seguroDesempleo;
@@ -17455,7 +17508,7 @@ function cnPlantillaAOP(d) {
           <table class="cn-aop-info">
             <tr><td class="lbl">Agencia:</td><td>${d.agencia || 'Grupo PURDY'}</td><td class="der">${codigo || ''}</td></tr>
             <tr><td class="lbl">Vehículo:</td><td>${((d.marca || '') + ' ' + descVeh).trim().toUpperCase()}</td><td class="der">${d.anio || ''}</td></tr>
-            <tr><td class="lbl">Moneda:</td><td>${esCRC ? 'Colones' : 'Dólares'}</td><td></td></tr>
+            <tr><td class="lbl">Moneda:</td><td>${esCRC ? 'Colones' : 'Dólares'}</td><td class="der">${esCRC ? 'TC ' + cotzTcTxt(d) : ''}</td></tr>
             <tr><td class="lbl">Agente Autorizado:</td><td></td><td></td></tr>
           </table>
           <table class="cn-aop-tabla">
@@ -17501,6 +17554,7 @@ function cnPlantilla(d) {
             <tr><td class="lbl">Agencia</td><td>${d.agencia || 'Purdy Motor'}</td></tr>
             <tr><td class="lbl">Vehículo</td><td>${(d.marca||'').toUpperCase()} ${(d.modelo||'').toUpperCase()}</td></tr>
             <tr><td class="lbl">Año</td><td>${d.anio}</td></tr>
+            ${cotzTcTxt(d) ? `<tr><td class="lbl">Tipo de cambio</td><td>${cotzTcTxt(d)}</td></tr>` : ''}
             <tr><td class="lbl">Valor de vehículo (lista de precios)</td><td>${cotzFmtMoneda(d.montoTotal, d.prod.moneda)}</td></tr>
             <tr><td class="lbl">Valor del Arrendamiento</td><td>${cotzFmtMoneda(d.montoFinanciado||0, d.prod.moneda)}</td></tr>
             <tr><td class="lbl">Depósito garantía</td><td>${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)} <span class="pct">${(d.pctDeposito*100).toFixed(0)}%</span></td></tr>
@@ -19364,7 +19418,7 @@ async function cargarCatalogoMotos(forzar) {
     if (!BASE_COTIZADORES_CONFIG.fileId) { console.warn('BASE Cotizadores no resuelto todavía.'); return false; }
     try {
         const valores = await leerHojaExcel(BASE_COTIZADORES_CONFIG.fileDriveId, BASE_COTIZADORES_CONFIG.fileId, MT_CATALOGO_SHEET);
-        const filas = (valores || []).slice(1).map(parseFilaCatalogoBase).filter(Boolean);
+        const filas = (valores || []).slice(1).map(f => parseFilaCatalogoBase(f, MT_COL_BASE)).filter(Boolean);
         if (filas.length) {
             MT_CATALOGO = filas;
             mtCatalogoCargado = true;
