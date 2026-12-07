@@ -14382,16 +14382,18 @@ function cotzRenderResumenCondicion() {
     const tasaKeyActual = `${productoId}|${tipoVehiculo}|${anio}`;
     if (cz_tasaOverrideKey !== tasaKeyActual) { cz_tasaOverride = null; cz_tasaOverrideKey = tasaKeyActual; }
     const tasaMostrada = cz_tasaOverride != null ? cz_tasaOverride : cond.tasaFija;
+    // AOFF $/¢: siempre tasa fija por un período y luego variable (nunca "todo el plazo").
+    const czPerFijo = cond.periodoFijoMeses || (/^AOFF_(USD|COL)$/.test(productoId) ? aoffTasaInfo(prod, cond, cond.tasaFija).periodo : 0);
     const filas = [
         ['Tasa', `<span style="display:inline-flex;align-items:center;gap:6px;">`
             + `<input type="number" step="0.01" id="cz-tasa-ajuste" value="${(tasaMostrada * 100).toFixed(2)}" `
             + `title="Tasa vigente: ${(cond.tasaFija * 100).toFixed(2)}%. Se puede ajustar solo para esta cotización — no cambia la tasa oficial." `
             + `style="width:70px;border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-size:12px;" onchange="cotzAjustarTasaManual(this.value)">`
-            + `% anual${cond.periodoFijoMeses ? ` (primeros ${cond.periodoFijoMeses} meses)` : ' (todo el plazo)'}`
+            + `% anual${czPerFijo ? ` (primeros ${czPerFijo} meses)` : ' (todo el plazo)'}`
             + (cz_tasaOverride != null ? ` <span class="cotz-badge warn" style="font-size:10px;">Ajustada solo para esta cotización (oficial: ${(cond.tasaFija * 100).toFixed(2)}%) — <a href="#" onclick="cotzResetTasaManual();return false;">restaurar</a></span>` : '')
             + `</span>`],
         ['Plazo', `Máximo ${cond.plazoMax} meses`],
-        ['Plazo fijo', cond.periodoFijoMeses ? `${cond.periodoFijoMeses} meses` : 'No aplica (tasa fija todo el plazo)'],
+        ['Plazo fijo', czPerFijo ? `${czPerFijo} meses` : 'No aplica (tasa fija todo el plazo)'],
         ['Tasa Base', cond.periodoFijoMeses ? (cond.tasaBase || 'No aplica (índice genérico, sin nombre — ver "Tasa variable de referencia")') : '—'],
         ['Spread', cond.periodoFijoMeses ? (cond.tasaBase ? `${(cond.spread * 100).toFixed(2)} p.p.` : '—') : '—'],
         ['Piso tasa variable', cond.periodoFijoMeses ? (cond.tasaBase ? (cond.tasaVariablePiso ? `${(cond.tasaVariablePiso * 100).toFixed(2)}% anual` : '⚠ No configurado') : '—') : '—'],
@@ -14659,17 +14661,25 @@ const OFERTAS_COTIZADOR = {
         sinFactores: true,
         // Camiones con carrocería / furgón y extras no llevan la promoción.
         noAplicaCarroceria: true,
+        // Mientras la campaña está vigente, los productos que NO la llevan (AOP, AOFF SBD, Prendario SBD)
+        // quedan deshabilitados en Usados y Nuevos — ver productosBloquearSinPromo().
+        soloProductosCampana: true,
         productos: ['AOFF_COL', 'AOFF_USD', 'F_COL', 'F_USD', 'PRENDARIOS_COL', 'PRENDARIOS_USD']
     }
 };
 // Monto que una oferta de "meses cubiertos" suma al principal: SOLO N cuotas de seguro (dic 2026:
 // el dispositivo/GPS ya no se incluye en la campaña). Con base.mesesCubiertos = 0 devuelve 0.
 // El parámetro dispositivoMensual se conserva por compatibilidad, pero no se suma.
-function ofertaCubierto(base, seguroMensual, dispositivoMensual) {
+// Dic 2026: el producto ya financia meses de seguro adelantado (Prendario 2, AOFF 1), así que la
+// campaña solo agrega los que faltan para completar los N meses: Prendario +1, AOFF +2.
+// mesesYaIncluidos = meses de seguro que el producto ya suma al monto financiado.
+// meses = N (sin mensualidad, para el plazo de pago); mesesSeguro = meses de seguro que agrega la campaña.
+function ofertaCubierto(base, seguroMensual, dispositivoMensual, mesesYaIncluidos) {
     const n = (base && base.mesesCubiertos) || 0;
-    if (!n) return { meses: 0, seguro: 0, dispositivo: 0, total: 0 };
-    const seguro = n * (seguroMensual || 0), dispositivo = 0;
-    return { meses: n, seguro, dispositivo, total: seguro + dispositivo };
+    if (!n) return { meses: 0, mesesSeguro: 0, seguro: 0, dispositivo: 0, total: 0 };
+    const extra = Math.max(0, n - (mesesYaIncluidos || 0));
+    const seguro = extra * (seguroMensual || 0), dispositivo = 0;
+    return { meses: n, mesesSeguro: extra, mesesYaIncluidos: mesesYaIncluidos || 0, seguro, dispositivo, total: seguro + dispositivo };
 }
 // Campaña "Arrancá Liviano": el plazo que se muestra no cambia (96, 84, 36…), pero los primeros
 // N meses no llevan mensualidad, así que la cuota se calcula sobre plazo − N (96 → 93, 36 → 33).
@@ -14778,7 +14788,7 @@ function cotzMotor(base, plazo) {
         // --- Prendario ¢ / $: replica validada contra caso real (₡322.968,41 exacto) ---
         // Oferta "Pague hasta en 3 meses": los meses de seguro cubiertos se tratan igual que el seguro
         // adelantado (entran a la base de la comisión y al monto financiado). Prendario no lleva dispositivo.
-        cubierto = ofertaCubierto(base, seguroVehiculo, 0);
+        cubierto = ofertaCubierto(base, seguroVehiculo, 0, 2);
         const saldoSinSeguro = montoTotal - montoDeposito;
         const saldoConSeguro = saldoSinSeguro + seguroVehiculo + seguroAdelantado + cubierto.total; // el seguro SÍ se cuenta doble
         comision = saldoConSeguro * comisionPct;
@@ -14801,7 +14811,7 @@ function cotzMotor(base, plazo) {
         comision = saldoSinSeguro * comisionPct;            // AOP no tiene comisión (queda 0 en condiciones)
         // Oferta "Arrancá Liviano" (solo AOFF): N meses de seguro (sin dispositivo), fuera
         // de la base de la comisión (igual que el seguro adelantado de AOFF).
-        cubierto = productoId === 'AOP' ? ofertaCubierto(null) : ofertaCubierto(base, seguroVehiculo, dispositivoMensual);
+        cubierto = productoId === 'AOP' ? ofertaCubierto(null) : ofertaCubierto(base, seguroVehiculo, dispositivoMensual, 1);
         // AOP no rueda el seguro al principal (solo aparece en la cuota mensual); AOFF sí lo incluye una vez.
         const montoArrendamiento = saldoSinSeguro + dispositivoUnaVez + comision + (productoId === 'AOP' ? 0 : seguroAdelantado) + cubierto.total;
 
@@ -14855,6 +14865,7 @@ function cotzComisionPorPlazo(base, plazo) {
 
 function cotzCalcular() {
     const g = id => document.getElementById(id);
+    { const b = productoBloqueadoPorCampana(g('cz_producto').value); if (b) { showToast(`Este producto no está disponible mientras está vigente "${b.nombre}". Cotizá AOFF o Prendario.`, 'error'); productosBloquearSinPromo(); return; } }
     const productoId = g('cz_producto').value;
     const prod = CZ_PRODUCTOS[productoId];
     const anio = parseInt(g('cz_anio').value) || new Date().getFullYear();
@@ -15003,7 +15014,7 @@ function cotzRenderDesglose(d) {
     const tcTxt = m === 'CRC' ? ` × TC ${cotzFmtMoneda(d.tc, 'CRC')}` : '';
     const disp = cotzBuscarDispositivo(d.productoId);
     const c0 = cols.find(c => c.plazo === d.plazo) || cols[0];  // columna de ejemplo para las burbujas
-    const cubT = (c0.cubierto && c0.cubierto.total) || 0, cubN = (c0.cubierto && c0.cubierto.meses) || 0;
+    const cubT = (c0.cubierto && c0.cubierto.total) || 0, cubN = (c0.cubierto && c0.cubierto.meses) || 0, cubS = (c0.cubierto && c0.cubierto.mesesSeguro) || 0;
 
     // filas: [etiqueta, fn(col) -> valor, burbuja(html), clase]
     const filas = [
@@ -15016,7 +15027,7 @@ function cotzRenderDesglose(d) {
         ['Monto dispositivo seguridad', c => f(c.dispositivoUnaVez), `<b>Dispositivo único ($)${tcTxt}</b> — se cobra una sola vez dentro del arrendamiento.<code>$${disp.dispositivoUnico}${tcTxt} = ${f(c0.dispositivoUnaVez)}</code>`],
         ['Comisión', c => f(c.comision), `<b>(Monto total − Depósito) × % comisión</b>${d.productoId === 'AOFF_COL' ? ` — 96 meses usa ${czPct(d.cond.comision)}; plazos ≤ ${CZ_COMISION_PLAZO_CORTO.plazoLimite} usan ${czPct(CZ_COMISION_PLAZO_CORTO.pct)}.` : ''}<code>(${f(d.montoTotal)} − ${f(d.montoDeposito)}) × ${czPct(c0.comisionPct)} = ${f(c0.comision)}</code>`],
         ['Seguro ADELANTADO -1 mes-', c => f(esAOP ? 0 : c.seguroAdelantado), esAOP ? 'AOP no incluye el seguro adelantado en el monto arrendado.' : `<b>1 mes de seguro del vehículo</b>, se financia dentro del arrendamiento.<code>${f(c0.seguroAdelantado)}</code>`],
-        ...(cubT ? [[`${oferta.nombre}`, c => f(c.cubierto.total), `<b>${cubN} × seguro del vehículo</b> — se suman al monto del arrendamiento (el dispositivo no se incluye); el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}).<code>${cubN} × ${f(d.seguroVehiculo)} = ${f(c0.cubierto.total)}</code>`]] : []),
+        ...(cubT ? [[`${oferta.nombre}`, c => f(c.cubierto.total), `<b>${cubS} × seguro del vehículo (completa los ${cubN} meses junto con el seguro adelantado)</b> — se suman al monto del arrendamiento (el dispositivo no se incluye); el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}).<code>${cubN} × ${f(d.seguroVehiculo)} = ${f(c0.cubierto.total)}</code>`]] : []),
         ['Monto del arrendamiento', c => `<b>${f(c.montoFinanciado)}</b>`, `<b>(Monto total − Depósito) + Dispositivo + Comisión${esAOP ? '' : ' + Seguro adelantado'}${cubT ? ' + ' + oferta.nombre : ''}</b><code>${f(c0.saldoBase)} + ${f(c0.dispositivoUnaVez)} + ${f(c0.comision)}${esAOP ? '' : ' + ' + f(c0.seguroAdelantado)}${cubT ? ' + ' + f(cubT) : ''} = ${f(c0.montoFinanciado)}</code>`, 'tot'],
         ['Tasa interés', () => czPct(d.tasaFija), `Tasa fija anual de la condición vigente (${d.prod.nombre}, año ${d.anio}). Se editan en "Mantenimiento de condiciones".`],
         ['Valor Residual', c => czPct(c.residualPct).replace(',00', ''), esAOP ? 'Residual (chasis) según plazo: 36→45%, 48→35%, 60→25%, 72→20%.' : 'En AOFF el valor residual es igual al % de depósito.'],
@@ -15071,7 +15082,7 @@ function desgRenderCredito(wrap, d, cols, o) {
     const pctCom = c => (c.comisionPct != null ? c.comisionPct : d.comisionPct) || 0;
     const sv = d.seguroVehiculo || 0, vida = d.montoVida || 0, ded = d.montoDeducible || 0;
     const saldo = d.montoTotal - d.montoDeposito;
-    const cubT = (c0.cubierto && c0.cubierto.total) || 0, cubN = (c0.cubierto && c0.cubierto.meses) || 0;
+    const cubT = (c0.cubierto && c0.cubierto.total) || 0, cubN = (c0.cubierto && c0.cubierto.meses) || 0, cubS = (c0.cubierto && c0.cubierto.mesesSeguro) || 0;
     const saldoCon = saldo + sv + sv + cubT;
     const cuotaSeg = c => c.cuotaSinSeguros + sv + vida + ded;
     const filas = [
@@ -15084,11 +15095,11 @@ function desgRenderCredito(wrap, d, cols, o) {
         ['Monto de la prima', () => f(d.montoDeposito), `<b>Monto total × % prima</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
         ['Saldo a financiar', () => f(saldo), `<b>Monto total − Prima</b><code>${f(d.montoTotal)} − ${f(d.montoDeposito)} = ${f(saldo)}</code>`],
         ['Seguro 1er mes + adelantado', () => f(sv * 2), `<b>Seguro del vehículo × 2</b> — se financian el primer mes y un mes adelantado.<code>${f(sv)} × 2 = ${f(sv * 2)}</code>`],
-        ...(cubT ? [[`${o.oferta ? o.oferta.nombre : 'Meses cubiertos'}`, () => f(cubT), `<b>${cubN} × seguro del vehículo</b> — se suman al monto financiado; el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}). Prendario no lleva dispositivo.<code>${cubN} × ${f(sv)} = ${f(cubT)}</code>`]] : []),
-        ['Saldo con seguros', () => f(saldoCon), `<b>Saldo + seguro × 2${cubT ? ' + ' + cubN + ' meses cubiertos' : ''}</b> — base sobre la que se cobra la comisión.<code>${f(saldo)} + ${f(sv * 2)}${cubT ? ' + ' + f(cubT) : ''} = ${f(saldoCon)}</code>`],
+        ...(cubT ? [[`${o.oferta ? o.oferta.nombre : 'Meses cubiertos'}`, () => f(cubT), `<b>${cubS} × seguro del vehículo (completa los ${cubN} meses junto con el seguro adelantado)</b> — se suman al monto financiado; el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}). Prendario no lleva dispositivo.<code>${cubN} × ${f(sv)} = ${f(cubT)}</code>`]] : []),
+        ['Saldo con seguros', () => f(saldoCon), `<b>Saldo + seguro × 2${cubT ? ' + ' + cubS + ' meses de seguro (oferta)' : ''}</b> — base sobre la que se cobra la comisión.<code>${f(saldo)} + ${f(sv * 2)}${cubT ? ' + ' + f(cubT) : ''} = ${f(saldoCon)}</code>`],
         ['Comisión', c => f(c.comision), `<b>Saldo con seguros × % comisión</b><code>${f(saldoCon)} × ${czPct(pctCom(c0))} = ${f(c0.comision)}</code>`],
         ...(ded ? [['Seguro deducible financiado', () => f(ded), 'El seguro deducible también se suma al monto financiado.']] : []),
-        ['Monto financiado', c => `<b>${f(c.montoFinanciado != null ? c.montoFinanciado : c.montoArrendamiento)}</b>`, `<b>Saldo + Comisión${ded ? ' + Deducible' : ''} + Seguro × 2${cubT ? ' + ' + cubN + ' meses cubiertos' : ''}</b><code>${f(saldo)} + ${f(c0.comision)}${ded ? ' + ' + f(ded) : ''} + ${f(sv * 2)}${cubT ? ' + ' + f(cubT) : ''} = ${f(c0.montoFinanciado != null ? c0.montoFinanciado : c0.montoArrendamiento)}</code>`, 'tot'],
+        ['Monto financiado', c => `<b>${f(c.montoFinanciado != null ? c.montoFinanciado : c.montoArrendamiento)}</b>`, `<b>Saldo + Comisión${ded ? ' + Deducible' : ''} + Seguro × 2${cubT ? ' + ' + cubS + ' meses de seguro (oferta)' : ''}</b><code>${f(saldo)} + ${f(c0.comision)}${ded ? ' + ' + f(ded) : ''} + ${f(sv * 2)}${cubT ? ' + ' + f(cubT) : ''} = ${f(c0.montoFinanciado != null ? c0.montoFinanciado : c0.montoArrendamiento)}</code>`, 'tot'],
         ['Tasa interés', () => czPct(tasa), 'Tasa anual de la condición vigente.'],
         ['Cuota sin seguros', c => `<b>${f(c.cuotaSinSeguros)}</b>`, `<b>=PAGO(tasa/12; plazo; −monto financiado; 0; 0)</b><code>PAGO(${czPct(tasa)}/12; ${plazoPago(c0.nCalc || c0.plazo, c0.cubierto)}; −${f(c0.montoFinanciado != null ? c0.montoFinanciado : c0.montoArrendamiento)}; 0; 0) = ${f(c0.cuotaSinSeguros)}</code>`, 'tot'],
         ['Seguro del vehículo mensual', () => f(sv), 'Seguro mensual del vehículo.'],
@@ -15121,7 +15132,7 @@ function cnRenderDesglose(d, wrapId) {
     const c0 = cols[selIdx];
     const tcTxt = m === 'CRC' ? ` × TC ${cotzFmtMoneda(d.tc, 'CRC')}` : '';
     const saldo = d.montoTotal - d.montoDeposito;
-    const cubT = (c0.cubierto && c0.cubierto.total) || 0, cubN = (c0.cubierto && c0.cubierto.meses) || 0;
+    const cubT = (c0.cubierto && c0.cubierto.total) || 0, cubN = (c0.cubierto && c0.cubierto.meses) || 0, cubS = (c0.cubierto && c0.cubierto.mesesSeguro) || 0;
     const cuotaSeg = c => c.cuotaSinSeguros + c.dispositivoMensual + d.seguroVehiculo + (c.seguroCarroceria || 0) + (c.pesosDimensiones || 0);
     const filas = [
         ['Plazo', c => `<b>${plazoTxt(c.plazo, c.cubierto)}</b>`, `Plazos estándar ${esAOP ? 'AOP (72 a 36)' : 'AOFF (96 a 36)'}.${oferta && oferta.mesesExonerados ? ` <b>Oferta ${oferta.nombre}:</b> el PAGO usa ${oferta.mesesExonerados} meses menos (ej. ${c0.plazo} → ${c0.nCalc}).` : ''}`],
@@ -15130,7 +15141,7 @@ function cnRenderDesglose(d, wrapId) {
         ['Monto del depósito', () => f(d.montoDeposito), `<b>REDONDEAR.MAS(Valor × % depósito; 0)</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
         ['Monto dispositivo seguridad', c => f(c.dispositivoUnico), `<b>Dispositivo único ($)${tcTxt}</b>, se cobra una vez dentro del arrendamiento.<code>$${cond.dispositivoUnico}${tcTxt} = ${f(c0.dispositivoUnico)}</code>`],
         ...(esAOP ? [] : [['Comisión', c => f(c.comision), `<b>(Valor − Depósito) × % comisión</b><code>${f(saldo)} × ${czPct(cond.comision)} = ${f(c0.comision)}</code>`]]),
-        ...(cubT ? [[`${oferta.nombre}`, c => f(c.cubierto.total), `<b>${cubN} × seguro del vehículo${c0.seguroCarroceria ? ' (+ carrocería)' : ''}</b> — se suman al monto del arrendamiento (el dispositivo no se incluye); el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}).<code>${cubN} × ${f(d.seguroVehiculo + (c0.seguroCarroceria || 0))} = ${f(cubT)}</code>`]] : []),
+        ...(cubT ? [[`${oferta.nombre}`, c => f(c.cubierto.total), `<b>${cubS} × seguro del vehículo (completa los ${cubN} meses junto con el seguro adelantado)${c0.seguroCarroceria ? ' (+ carrocería)' : ''}</b> — se suman al monto del arrendamiento (el dispositivo no se incluye); el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}).<code>${cubN} × ${f(d.seguroVehiculo + (c0.seguroCarroceria || 0))} = ${f(cubT)}</code>`]] : []),
         ...(esAOP ? [] : [['Seguro ADELANTADO (1 mes)', c => f(c.seguroAdelantado || 0), `<b>Seguro del vehículo${c0.seguroCarroceria ? ' + seguro de carrocería' : ''} (+ saldo deudores = 0)</b>, un mes que se suma al monto del arrendamiento, igual que la fila del Excel AOFF.<code>${f(d.seguroVehiculo)}${c0.seguroCarroceria ? ' + ' + f(c0.seguroCarroceria) : ''} = ${f(c0.seguroAdelantado || 0)}</code>`]]),
         ['Monto del arrendamiento', c => `<b>${f(c.montoArrendamiento)}</b>`, `<b>(Valor − Depósito) + Dispositivo${esAOP ? '' : ' + Comisión + Seguro adelantado'}${cubT ? ' + ' + oferta.nombre : ''}</b><code>${f(saldo)} + ${f(c0.dispositivoUnico)}${esAOP ? '' : ' + ' + f(c0.comision) + ' + ' + f(c0.seguroAdelantado || 0)}${cubT ? ' + ' + f(cubT) : ''} = ${f(c0.montoArrendamiento)}</code>`, 'tot'],
         ['Tasa interés', c => czPct(c.tasaUsada || cond.tasa), (c0.tasaUsada && c0.tasaUsada !== cond.tasa) ? `Tasa comercial para camiones del producto ${d.prod.nombre} (Mantenimiento: "Tasa comercial camiones").` : `Tasa anual de la condición ${d.prod.nombre}.`],
@@ -15412,7 +15423,7 @@ function cotzPlantillaCredito(d) {
           <div class="cotz-line l3"><b class="k">Prima Aportada</b><span class="v">${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)}<span class="pct">${(d.pctDeposito*100).toFixed(0)}%</span></span></div>
           <div class="cotz-line l3"><b class="k">Saldo a Financiar</b><span class="v">${cotzFmtMoneda(d.montoTotal-d.montoDeposito, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>
           <div class="cotz-line l3"><b class="k">Seguros adelantados</b><span class="v">${cotzFmtMoneda(d.seguroVehiculo*2, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>
-          ${d.cubierto && d.cubierto.total ? `<div class="cotz-line l3"><b class="k">Seguro de los primeros ${d.cubierto.meses} meses (${d.ofertaAplicada})</b><span class="v">${cotzFmtMoneda(d.cubierto.total, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>` : ''}
+          ${d.cubierto && d.cubierto.total ? `<div class="cotz-line l3"><b class="k">Seguro adicional ${d.cubierto.mesesSeguro ?? d.cubierto.meses} ${(d.cubierto.mesesSeguro ?? d.cubierto.meses) === 1 ? 'mes' : 'meses'} (${d.ofertaAplicada})</b><span class="v">${cotzFmtMoneda(d.cubierto.total, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>` : ''}
           <div class="cotz-line l3"><b class="k">Comisión de Formalización</b><span class="v">${cotzFmtMoneda(d.comision, d.prod.moneda)}<span class="pct">${(d.comisionPct*100).toFixed(2)}%</span></span></div>
           <div class="cotz-line l3"><b class="k">Valor del Financiamiento</b><span class="v">${cotzFmtMoneda(d.montoFinanciado||0, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>
 
@@ -15525,6 +15536,33 @@ function cotzPlantillaLeasing(d) {
 //  1) tasa fija (período fijo de Mantenimiento) + tasa variable posterior (Tasa Base + Spread + piso);
 //  2) notas ** y *** de CZ_LEYENDA_DISCLAIMERS según moneda ($ / ¢ — el ¢ lleva "Condiciones y Restricciones");
 //  3) validez de 8 días hábiles. AOFF SBD lleva el texto del Sistema de Banca para el Desarrollo.
+// Tasa del AOFF tal como la redacta el Excel oficial (Cotizador AOFF Dólares / Colones V.07-25):
+//  $: "(NYPR + 2.50% = 9.50% anual, fija por 60 meses). A partir del mes 61 se ajustará trimestralmente
+//      a NYPR + 0.50, con una tasa mínima del 8% anual."   (NYPR = Prime vigente 7%)
+//  ¢: "(TBP BCCR + 8.21% = 12.00% anual, fija por 12 meses). A partir del mes 13 ajustable
+//      trimestralmente, tasa mínima 10% anual."             (TBP vigente 3,79%)
+// Si la condición (Mantenimiento) trae período fijo / tasa base / spread / piso, se usan esos valores;
+// si no, los del Excel. El spread se calcula como tasa − índice cuando no viene en la condición.
+const AOFF_TASA_DEF = {
+    USD: { periodo: 60, indice: 'NYPR', valorIndice: 0.07, ajusteVariable: 'NYPR + 0.50', piso: 0.08 },
+    CRC: { periodo: 12, indice: 'TBP BCCR', valorIndice: 0.0379, ajusteVariable: '', piso: 0.10 }
+};
+function aoffTasaInfo(prod, cond, tasa) {
+    cond = cond || {};
+    const def = AOFF_TASA_DEF[(prod && prod.moneda) === 'CRC' ? 'CRC' : 'USD'];
+    tasa = tasa != null ? tasa : (cond.tasa != null ? cond.tasa : cond.tasaFija) || 0;
+    const periodo = cond.periodoFijoMeses || def.periodo;
+    const deCond = !!cond.tasaBase;
+    const indice = deCond ? cond.tasaBase : def.indice;
+    const spreadCond = cond.spread > 1 ? cond.spread / 100 : (cond.spread || 0);
+    const spread = spreadCond || Math.max(0, tasa - def.valorIndice);
+    const piso = cond.tasaVariablePiso || def.piso;
+    const p2 = v => (v * 100).toFixed(2) + '%';
+    const ajuste = !deCond && def.ajusteVariable ? ` a ${def.ajusteVariable},` : ',';
+    const texto = `La cuota se cotiza de forma mensual vencida a una tasa de interés igual a (${indice} + ${p2(spread)} = ${p2(tasa)} anual, fija por ${periodo} meses). `
+        + `A partir del mes ${periodo + 1} se ajustará trimestralmente${ajuste} con una tasa mínima del ${p2(piso)} anual.`;
+    return { periodo, indice, spread, piso, tasa, texto };
+}
 function cotzLeyendaAOFF(d) {
     const prodId = d.productoId || '';
     const esSBD = /SBD/.test(prodId);
@@ -15538,13 +15576,13 @@ function cotzLeyendaAOFF(d) {
             ***Datos de pólizas y variación de tipo de cambio podrían modificar la oferta final del cliente.<br><br>
             Esta oferta no vinculante tiene una validez de 8 días hábiles y queda sujeta a la aprobación del Consejo Rector del Sistema de Banca para el Desarrollo y al Comité de CAFSA a cargo de la aprobación.`;
     }
-    const condLey = { ...cond, spread: cond.spread > 1 ? cond.spread / 100 : cond.spread, tasaVariable: cond.tasaVariable || 0 };
+    const t = aoffTasaInfo(d.prod, cond, d.tasaFija);
     const disc = CZ_LEYENDA_DISCLAIMERS[esCRC ? 'AOFF_COL' : 'AOFF_USD'];
-    return `La cuota se cotiza de forma mensual vencida con una tasa de interés fija del ${tasaTxt}
-            ${cond.periodoFijoMeses ? `únicamente durante los primeros ${cond.periodoFijoMeses} meses.` : 'durante todo el plazo.'}
-            ${cotzLeyendaVariable(condLey)}<br><br>
-            ${disc.titulo ? `<b>${disc.titulo}</b><br>` : ''}${disc.notas.join('<br>')}<br><br>
-            La presente oferta no vinculante tiene una validez de 8 días hábiles y no constituye una aprobación formal, la cual queda a criterio del Comité respectivo una vez recibida la documentación correspondiente y los documentos o requisitos adicionales. Las condiciones finales serán las aprobadas por el Comité.`;
+    return `<b>Condiciones y Restricciones</b><br>
+            La presente oferta tiene una validez de 8 días hábiles y no constituye una aprobación formal, la cual queda a criterio del Comité respectivo una vez recibida la documentación correspondiente y los documentos o requisitos adicionales.<br>
+            Las condiciones finales serán las vigentes al día de la formalización del arrendamiento${esCRC ? ': Tipo de cambio, Tasa de referencia, Seguros' : ''}.<br>
+            ${t.texto}<br>
+            ${disc.notas.join('<br>')}`;
 }
 
 // Fila "Tipo de cambio" para ofertas en colones (vacía en dólares).
@@ -16793,7 +16831,7 @@ function cnRenderResumenCondicion() {
     cont.innerHTML = `
         <div style="font-weight:700;color:var(--brand-dark);font-size:13px;">${prod.nombre}${v ? ` · ${v.marca} ${v.codigo} ${v.anio}` : ''}${esCamion ? ' · Camión' + (conCarr ? ' con carrocería' : '') : ''}</div>
         ${sec('Tasa y plazo', [
-            ['Tasa', `${pct(tasa)} anual ${variableTodo ? '(variable todo el plazo)' : cond.periodoFijoMeses ? `(fija los primeros ${cond.periodoFijoMeses} meses)` : '(fija)'}${tasa !== cond.tasa ? ' — tasa comercial camiones' : ''}`],
+            ['Tasa', `${pct(tasa)} anual ${variableTodo ? '(variable todo el plazo)' : fam === 'AOFF' ? `(fija los primeros ${aoffTasaInfo(prod, cond, tasa).periodo} meses, luego variable)` : cond.periodoFijoMeses ? `(fija los primeros ${cond.periodoFijoMeses} meses)` : '(fija)'}${tasa !== cond.tasa ? ' — tasa comercial camiones' : ''}`],
             ['Plazos', plazos.map(p => p + ' m').join(' · ')],
             cond.periodoFijoMeses ? ['Tasa base / spread', `${cond.tasaBase || '—'}${cond.spread ? ' + ' + (cond.spread > 1 ? cond.spread : (cond.spread * 100)).toFixed(2) + ' p.p.' : ''}`] : null,
             cond.tasaVariablePiso ? ['Piso tasa variable', pct(cond.tasaVariablePiso) + ' anual'] : null,
@@ -17268,7 +17306,7 @@ function cnMotor(base, plazo) {
         const mVida = montoVida || 0, mDeducible = montoDeducible || 0;
         // Oferta "Pague hasta en 3 meses" (Prendarios $/¢): igual que en Usados, los meses de seguro
         // cubiertos se tratan como el seguro adelantado. Prendario no lleva dispositivo.
-        cubierto = ofertaCubierto(base, seguroVehiculo, 0);
+        cubierto = ofertaCubierto(base, seguroVehiculo, 0, 2);
         const saldoSinSeguro = montoTotal - montoDeposito + extraFinanciado;
         const saldoConSeguro = saldoSinSeguro + seguroVehiculo + seguroVehiculo + cubierto.total; // el seguro se cuenta doble (adelantado), igual que en Usados
         comision = saldoConSeguro * cond.comision;
@@ -17307,7 +17345,7 @@ function cnMotor(base, plazo) {
         seguroAdelantado = seguroVehiculo + seguroCarroceria;
         // Oferta "Arrancá Liviano" (AOFF $/¢): N meses de seguro (vehículo + carrocería si aplica),
         // sin dispositivo, sumados después de la comisión.
-        cubierto = ofertaCubierto(base, seguroVehiculo + seguroCarroceria, dispositivoMensual);
+        cubierto = ofertaCubierto(base, seguroVehiculo + seguroCarroceria, dispositivoMensual, 1);
         montoArrendamiento = saldoSinComision + dispositivoUnico + comision + seguroAdelantado + cubierto.total;
         opcionCompra = montoDeposito;
         residualPct = montoTotal ? opcionCompra / montoTotal : 0;
@@ -17326,6 +17364,7 @@ function cnMotor(base, plazo) {
 function cnCalcular() {
     cnRenderFactoresSel();
     const g = id => document.getElementById(id);
+    { const b = productoBloqueadoPorCampana(g('cn_producto').value); if (b) { showToast(`Este producto no está disponible mientras está vigente "${b.nombre}". Cotizá AOFF o Prendarios.`, 'error'); productosBloquearSinPromo(); return; } }
     if (!cnVehiculoSel) { showToast('Buscá y seleccioná un vehículo de la lista de precios.', 'error'); return; }
     const productoId = g('cn_producto').value;
     const prod = CN_PRODUCTOS[productoId];
@@ -17560,8 +17599,7 @@ function cnPlantilla(d) {
             <tr><td class="lbl">Depósito garantía</td><td>${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)} <span class="pct">${(d.pctDeposito*100).toFixed(0)}%</span></td></tr>
             <tr><td class="lbl">Opción de Compra</td><td>${cotzFmtMoneda(d.opcionCompra, d.prod.moneda)}</td></tr>
             ${d.comisionPct ? `<tr><td class="lbl">Comisión</td><td>${cotzFmtMoneda(d.comision, d.prod.moneda)} <span class="pct">${(d.comisionPct*100).toFixed(2)}%</span></td></tr>` : ''}
-            <tr><td class="lbl">Seguro vehicular + dispositivo**</td><td>${cotzFmtMoneda((d.seguroVehiculo||0) + (d.dispositivoMensual||0), d.prod.moneda)} Mensual</td></tr>
-            ${d.pesosDimensiones ? `<tr><td class="lbl">Pesos y Dimensiones (camión)</td><td>${cotzFmtMoneda(d.pesosDimensiones, d.prod.moneda)} Mensual</td></tr>` : ''}
+            <tr><td class="lbl">Seguro vehicular + dispositivo**</td><td>${cotzFmtMoneda((d.seguroVehiculo||0) + (d.dispositivoMensual||0) + (d.pesosDimensiones||0), d.prod.moneda)} Mensual</td></tr>
           </table>
           <table class="cotz-tabla-plazos" style="margin-top:10px;">
             <tr><td class="lbl">Plazo en meses</td><td class="lbl">Cuota Financiera</td><td class="lbl">${esAOP ? 'Cuota + IVA' : 'Cuota Total del Alquiler***'}</td></tr>
@@ -18282,6 +18320,31 @@ const OFERTAS_SHEET = 'OFERTAS';
 const OFERTAS_HEADERS = ['id', 'nombre', 'productos', 'mesesExonerados', 'tasaEspecial', 'comisionEspecial', 'vigenteHasta', 'activa', 'creadaPor', 'fecha', 'nota'];
 const OFERTAS_FIJAS = Object.keys(OFERTAS_COTIZADOR);
 let ofertasPublicadas = [], ofertasCargadas = false;
+// Campaña con "soloProductosCampana": deshabilita en los selectores de producto de Usados y Nuevos
+// los productos que no llevan la promoción, mientras la campaña esté vigente. Al terminar la
+// vigencia vuelven a habilitarse solos.
+function productoBloqueadoPorCampana(productoId) {
+    const c = Object.values(OFERTAS_COTIZADOR).find(o => o.soloProductosCampana && o.activa !== 'NO' && ofertaVigente(o));
+    return c && !c.productos.includes(productoId) ? c : null;
+}
+function productosBloquearSinPromo() {
+    ['cz_producto', 'cn_producto'].forEach(id => {
+        const sel = document.getElementById(id); if (!sel) return;
+        let c = null;
+        [...sel.options].forEach(op => {
+            if (!op.dataset.txt) op.dataset.txt = op.textContent;
+            const b = productoBloqueadoPorCampana(op.value);
+            op.disabled = !!b;
+            op.textContent = b ? `${op.dataset.txt} — no disponible durante ${b.nombre.split(' · ')[0]}` : op.dataset.txt;
+            if (b) c = b;
+        });
+        if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) {
+            const libre = [...sel.options].find(op => !op.disabled);
+            if (libre) { sel.value = libre.value; sel.dispatchEvent(new Event('change')); }
+        }
+    });
+}
+document.addEventListener('DOMContentLoaded', () => { try { productosBloquearSinPromo(); } catch (e) { console.warn(e); } });
 function ofertaVigente(o) {
     if (!o) return false;
     if (o.activa === 'NO') return false;
