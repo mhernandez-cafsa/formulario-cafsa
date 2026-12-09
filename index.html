@@ -14662,8 +14662,10 @@ const OFERTAS_COTIZADOR = {
         // Camiones con carrocería / furgón y extras no llevan la promoción.
         noAplicaCarroceria: true,
         // Mientras la campaña está vigente, los productos que NO la llevan (AOP, AOFF SBD, Prendario SBD)
-        // quedan deshabilitados en Usados y Nuevos — ver productosBloquearSinPromo().
+        // quedan deshabilitados en Nuevos (Usados no se toca) — ver productosBloquearSinPromo().
         soloProductosCampana: true,
+        // Excepciones: se pueden cotizar durante la campaña, pero SIN la promoción (no están en productos).
+        permitidosSinPromo: ['AOP_COL'],
         productos: ['AOFF_COL', 'AOFF_USD', 'F_COL', 'F_USD', 'PRENDARIOS_COL', 'PRENDARIOS_USD']
     }
 };
@@ -14865,7 +14867,6 @@ function cotzComisionPorPlazo(base, plazo) {
 
 function cotzCalcular() {
     const g = id => document.getElementById(id);
-    { const b = productoBloqueadoPorCampana(g('cz_producto').value); if (b) { showToast(`Este producto no está disponible mientras está vigente "${b.nombre}". Cotizá AOFF o Prendario.`, 'error'); productosBloquearSinPromo(); return; } }
     const productoId = g('cz_producto').value;
     const prod = CZ_PRODUCTOS[productoId];
     const anio = parseInt(g('cz_anio').value) || new Date().getFullYear();
@@ -16383,7 +16384,7 @@ const CN_AOP_RESIDUAL_SEED = [
 // de Usados para AOFF como referencia editable — CONFIRMAR la tasa real vigente.
 const CN_COND_SEED = [
     { producto: 'AOP_USD',  tasa: 0.095, comision: 0,     depositoNormal: 0.20, depositoPreferencial: 0.20, depositoEspecial: 0.20, dispositivoUnico: 400, dispositivoMensual: 13, iva: 0.13, factorSeguroCarroceria: 0.0025, tasaComercial: 0.0875, tasaBase: '', spread: 0 },
-    { producto: 'AOP_COL',  tasa: 0.095, comision: 0,     depositoNormal: 0.20, depositoPreferencial: 0.20, depositoEspecial: 0.20, dispositivoUnico: 400, dispositivoMensual: 13, iva: 0.13, factorSeguroCarroceria: 0.0025, recargoSeguro: 5000, tasaBase: '', spread: 0 },
+    { producto: 'AOP_COL',  tasa: 0.095, comision: 0,     depositoNormal: 0.20, depositoPreferencial: 0.20, depositoEspecial: 0.20, dispositivoUnico: 400, dispositivoMensual: 13, iva: 0.13, factorSeguroCarroceria: 0.0025, recargoSeguro: 0, tasaBase: '', spread: 0 }, // Excel OPERATIVO ¢ V.05-26: sin recargo; seguro = $ × TC de la cotización
     { producto: 'AOFF_USD', tasa: 0.095, comision: 0.0495,  depositoNormal: 0.20, depositoPreferencial: 0.10, depositoEspecial: 0.30, dispositivoUnico: 300, dispositivoMensual: 15, iva: 0,    factorSeguroCarroceria: 0.0025, tasaBase: '', spread: 0 },
     { producto: 'AOFF_COL', tasa: 0.12,  comision: 0.04,   depositoNormal: 0.20, depositoPreferencial: 0.10, depositoEspecial: 0.30, dispositivoUnico: 300, dispositivoMensual: 15, iva: 0,    factorSeguroCarroceria: 0.0025, tasaBase: '', spread: 0 },
     { producto: 'AOFF_SBD', tasa: 0.07,  comision: 0.015, depositoNormal: 0.20, depositoPreferencial: 0.10, depositoEspecial: 0.35, dispositivoUnico: 300, dispositivoMensual: 15, iva: 0,    factorSeguroCarroceria: 0, tasaBase: '', spread: 0 },
@@ -16953,7 +16954,8 @@ function cnSeguroCatalogo(v, prod, esComercial, aseg, uso, tc) {
     let seguro = 0, motivo = '';
     if (prod.familia === 'AOP') {
         // Cotizador OPERATIVO: seguro mensual en dólares de la lista (columna "AOP $" / "Seguro").
-        // AOP ¢: ese seguro × TC del seguro (Mantenimiento; vacío = TC de la cotización) + recargo fijo (¢5.000).
+        // AOP ¢ (Excel OPERATIVO COLONES V.05-26): seguro $ × TC de la cotización. TC del seguro y recargo
+        // de Mantenimiento solo se usan si se llenan (vacío/0 = igual al Excel).
         const segUSD = num(v.qMensAOP);
         if (prod.moneda === 'USD') seguro = segUSD;
         else if (segUSD > 0) {
@@ -18320,15 +18322,15 @@ const OFERTAS_SHEET = 'OFERTAS';
 const OFERTAS_HEADERS = ['id', 'nombre', 'productos', 'mesesExonerados', 'tasaEspecial', 'comisionEspecial', 'vigenteHasta', 'activa', 'creadaPor', 'fecha', 'nota'];
 const OFERTAS_FIJAS = Object.keys(OFERTAS_COTIZADOR);
 let ofertasPublicadas = [], ofertasCargadas = false;
-// Campaña con "soloProductosCampana": deshabilita en los selectores de producto de Usados y Nuevos
+// Campaña con "soloProductosCampana": deshabilita en el selector de producto de Nuevos (Usados no se toca)
 // los productos que no llevan la promoción, mientras la campaña esté vigente. Al terminar la
 // vigencia vuelven a habilitarse solos.
 function productoBloqueadoPorCampana(productoId) {
     const c = Object.values(OFERTAS_COTIZADOR).find(o => o.soloProductosCampana && o.activa !== 'NO' && ofertaVigente(o));
-    return c && !c.productos.includes(productoId) ? c : null;
+    return c && !c.productos.includes(productoId) && !(c.permitidosSinPromo || []).includes(productoId) ? c : null;
 }
 function productosBloquearSinPromo() {
-    ['cz_producto', 'cn_producto'].forEach(id => {
+    ['cn_producto'].forEach(id => { // solo Nuevos: Usados no se bloquea
         const sel = document.getElementById(id); if (!sel) return;
         let c = null;
         [...sel.options].forEach(op => {
