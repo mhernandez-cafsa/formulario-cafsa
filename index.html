@@ -1195,7 +1195,7 @@
         .cn-resumen-chips span.rojo { background:#FFF5F5; border-color:#F8C9CD; color:#C8102E; }
         .cn-resumen-flecha { margin-left:auto; font-size:16px; color:var(--brand-gray); transition:transform .2s; }
         .cn-resumen[open] .cn-resumen-flecha { transform:rotate(180deg); }
-        .cn-resumen #cn-resumen-condicion { padding:0 22px 18px; border-top:1px solid #E2E8F0; padding-top:14px; }
+        .cn-resumen #cn-resumen-condicion, .cn-resumen #cz-resumen-condicion { padding:0 22px 18px; border-top:1px solid #E2E8F0; padding-top:14px; }
         .cn-resumen .rs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:7px 22px; }
         .cn-resumen .rs-grid div { line-height:1.45; }
         .cn-resumen .rs-grid b { color:var(--brand-dark); }
@@ -3656,17 +3656,17 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <option value="JURIDICO">JURÍDICO</option>
                                 </select>
                             </div>
+                            <div class="cotz-field"><label>Ejecutivo</label><select id="cz_ejecutivo"></select></div>
+                        </div>
+                        <div class="cotz-row c4">
+                            <div class="cotz-field"><label>Agencia</label><select id="cz_agencia"><option value="Purdy Motor">Purdy Motor</option><option value="Automotriz">Automotriz</option></select></div>
+                            <div class="cotz-field"><label>Tipo de cambio (¢ por $)</label><input type="number" id="cz_tc" value="500" oninput="czDepositoDesdePct()"></div>
                             <div class="cotz-field"><label>Tasa por tipo cliente</label>
                                 <select id="cz_tasaTipoCliente">
                                     <option value="NORMAL">CLIENTE NORMAL</option>
                                     <option value="CAFSA">CLIENTE CAFSA</option>
                                 </select>
                             </div>
-                        </div>
-                        <div class="cotz-row c4">
-                            <div class="cotz-field"><label>Ejecutivo</label><select id="cz_ejecutivo"></select></div>
-                            <div class="cotz-field"><label>Agencia</label><select id="cz_agencia"><option value="Purdy Motor">Purdy Motor</option><option value="Automotriz">Automotriz</option></select></div>
-                            <div class="cotz-field"><label>Tipo de cambio (¢ por $)</label><input type="number" id="cz_tc" value="500" oninput="czDepositoDesdePct()"></div>
                             <div class="cotz-field"><label>Vehículo del grupo (GPM)</label>
                                 <select id="cz_tipoVehiculo" onchange="cotzSugerirDeposito(); cotzActualizarPlazos();">
                                     <option value="GPM">Usados GPM (marcas del grupo)</option>
@@ -3678,9 +3678,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
 
                     <div class="cotz-card">
-                        <h3><i data-lucide="car" style="width:16px;height:16px;"></i> Producto y vehículo</h3>
-                        <div class="cotz-row c4">
-                            <div class="cotz-field"><label>Producto a cotizar</label>
+                        <h3><i data-lucide="car-front" style="width:16px;height:16px;"></i> Producto y vehículo</h3>
+                        <div class="cn-grupo">
+                            <div class="cn-grupo-tit"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i>Condiciones del producto</div>
+                            <div class="cotz-row c4">
+                                <div class="cotz-field" style="grid-column: span 2;"><label>Producto a cotizar</label>
                                 <select id="cz_producto" onchange="cotzOnProductoChange()">
                                     <option value="F_COL">Prendario ¢ (Financiamiento Colones)</option>
                                     <option value="F_USD">Prendario $ (Financiamiento Dólares)</option>
@@ -3689,57 +3691,76 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <option value="AOP">AOP (Arrendamiento Operativo Puro USD)</option>
                                 </select>
                             </div>
-                            <div class="cotz-field"><label>Plazo (meses)</label>
+                                <div class="cotz-field"><label>Plazo (meses)</label>
                                 <select id="cz_plazo"></select>
                             </div>
-                            <div class="cotz-field"><label>Oferta</label>
-                                <select id="cz_oferta"><option value="">Ninguna</option></select>
+                                <div class="cotz-field"><label>Oferta</label>
+                                <select id="cz_oferta" onchange="cotzRenderResumenCondicion()"><option value="">Ninguna</option></select>
                             </div>
-                            <div class="cotz-field"><label>Marca</label><input type="text" id="cz_marca" placeholder="Ej: TOYOTA"></div>
-                            <div class="cotz-field"><label>Modelo / Código</label><input type="text" id="cz_modelo" placeholder="Ej: GPM"></div>
+                            </div>
+                            <div class="cotz-row c4">
+                                <div class="cotz-field"><label>% Depósito / Prima aportada</label><input type="number" id="cz_pctDeposito" value="20" oninput="czDepositoDesdePct(); cotzRenderResumenCondicion()"></div>
+                                <div class="cotz-field"><label>Monto Depósito / Prima aportada</label><input type="number" id="cz_montoDeposito" value="0" oninput="czDepositoDesdeMonto(); cotzRenderResumenCondicion()"></div>
+                            </div>
                         </div>
-                        <div class="cotz-row c4">
-                            <div class="cotz-field"><label>Año del vehículo</label><input type="number" id="cz_anio" value="2023" onchange="cotzSugerirDeposito(); cotzActualizarPlazos();"></div>
-                            <div class="cotz-field"><label>Precio del vehículo</label><input type="number" id="cz_precio" value="20000000" oninput="czDepositoDesdePct()"></div>
-                            <div class="cotz-field"><label>Moneda del precio</label>
+                        <div class="cn-grupo">
+                            <div class="cn-grupo-tit"><i data-lucide="car-front" style="width:14px;height:14px;"></i>Vehículo a cotizar</div>
+                            <div class="cotz-row c4">
+                                <div class="cotz-field"><label>Marca</label><input type="text" id="cz_marca" placeholder="Ej: TOYOTA"></div>
+                                <div class="cotz-field"><label>Modelo / Código</label><input type="text" id="cz_modelo" placeholder="Ej: GPM"></div>
+                                <div class="cotz-field"><label>Año del vehículo</label><input type="number" id="cz_anio" value="2023" onchange="cotzSugerirDeposito(); cotzActualizarPlazos();"></div>
+                                <div class="cotz-field"><label>Precio del vehículo</label><input type="number" id="cz_precio" value="20000000" oninput="czDepositoDesdePct()"></div>
+                            </div>
+                            <div class="cotz-row c4">
+                                <div class="cotz-field"><label>Moneda del precio</label>
                                 <select id="cz_monedaPrecio" onchange="czDepositoDesdePct()"><option value="MISMA">Misma moneda del producto</option><option value="CRC">Colones (¢)</option><option value="USD">Dólares ($)</option></select>
                             </div>
-                            <div class="cotz-field"><label>Extras (monto)</label><input type="number" id="cz_extras" value="0" oninput="czDepositoDesdePct()"></div>
+                                <div class="cotz-field"><label>Extras (monto)</label><input type="number" id="cz_extras" value="0" oninput="czDepositoDesdePct()"></div>
+                            </div>
                         </div>
-                        <div class="cotz-row c4">
-                            <div class="cotz-field"><label>% Depósito / Prima aportada</label><input type="number" id="cz_pctDeposito" value="20" oninput="czDepositoDesdePct()"></div>
-                            <div class="cotz-field"><label>Monto Depósito / Prima aportada</label><input type="number" id="cz_montoDeposito" value="0" oninput="czDepositoDesdeMonto()"></div>
-                            <div class="cotz-field"><label>Exonerado</label><select id="cz_exonerado"><option value="NO">NO</option><option value="SI">SI</option></select></div>
-                            <div class="cotz-field"><label>Gastos legales (solo Prendario $)</label><input type="number" id="cz_gastosLegales" value="0" oninput="czDepositoDesdePct()"></div>
-                        </div>
-                        <div class="cotz-row c4">
-                            <div class="cotz-field"><label>Seguro Vehículo mensual</label>
+                        <div class="cn-grupo">
+                            <div class="cn-grupo-tit"><i data-lucide="shield-check" style="width:14px;height:14px;"></i>Seguros</div>
+                            <div class="cotz-row c4">
+                                <div class="cotz-field"><label>Seguro Vehículo mensual</label>
                                 <div style="display:flex;gap:4px;"><input type="number" id="cz_seguroVehiculo" value="0" style="flex:1;"><button type="button" class="cotz-btn secondary" style="padding:9px 10px;margin:0;" title="Sugerir según antigüedad" onclick="cotzSugerirSeguro()"><i data-lucide="wand-2" style="width:14px;height:14px;"></i></button></div>
                             </div>
-                            <div class="cotz-field"><label>Moneda de los seguros</label>
+                                <div class="cotz-field"><label>Moneda de los seguros</label>
                                 <select id="cz_monedaSeguro"><option value="MISMA">Misma moneda del producto</option><option value="CRC">Colones (¢)</option><option value="USD">Dólares ($)</option></select>
                             </div>
-                            <div class="cotz-field"><label>Uso del vehículo (INS)</label><select id="cz_usoIns"></select></div>
-                            <div class="cotz-field"><label>Factor exp. siniestral (%)</label><input type="number" id="cz_factorSiniestral" value="45" min="0" max="100" step="1"></div>
+                                <div class="cotz-field"><label>Uso del vehículo (INS)</label><select id="cz_usoIns"></select></div>
+                                <div class="cotz-field"><label>Factor exp. siniestral (%)</label><input type="number" id="cz_factorSiniestral" value="45" min="0" max="100" step="1"></div>
+                            </div>
+                            <div id="cz-seguro-ins-info" style="display:none;margin:-4px 0 8px;font-size:11.5px;color:var(--brand-gray);background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px;line-height:1.5;"></div>
+                            <div class="cotz-row c4">
+                                <div class="cotz-field"><label>Póliza de Vida</label><select id="cz_polizaVida" onchange="cotzToggleSeguroInputs()"><option value="NO">NO</option><option value="SI">SI</option></select></div>
+                                <div class="cotz-field"><label>Seguro de Vida mensual</label><input type="number" id="cz_montoVida" value="0" disabled></div>
+                                <div class="cotz-field"><label>Seguro Deducible</label><select id="cz_seguroDeducible" onchange="cotzToggleSeguroInputs()"><option value="NO">NO</option><option value="SI">SI</option></select></div>
+                                <div class="cotz-field"><label>Seguro Deducible mensual</label><input type="number" id="cz_montoDeducible" value="0" disabled></div>
+                            </div>
+                            <div class="cotz-row c4">
+                                <div class="cotz-field"><label>Póliza de Desempleo</label><select id="cz_polizaDesempleo" onchange="cotzRenderResumenCondicion()"><option value="NO">NO</option><option value="SI">SI</option></select></div>
+                            </div>
+                            <div style="margin:-4px 0 8px;font-size:11px;color:var(--brand-gray);">Se calcula automático con la tarifa de la Calculadora de Seguros (hoja "SEGUROS POLIZAS"), solo si el cliente es ASALARIADO y activa esta póliza.</div>
                         </div>
-                        <div id="cz-seguro-ins-info" style="display:none;margin:-4px 0 8px;font-size:11.5px;color:var(--brand-gray);background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px;line-height:1.5;"></div>
-                        <div class="cotz-row c4">
-                            <div class="cotz-field"><label>Póliza de Vida</label><select id="cz_polizaVida" onchange="cotzToggleSeguroInputs()"><option value="NO">NO</option><option value="SI">SI</option></select></div>
-                            <div class="cotz-field"><label>Seguro de Vida mensual</label><input type="number" id="cz_montoVida" value="0" disabled></div>
-                            <div class="cotz-field"><label>Seguro Deducible</label><select id="cz_seguroDeducible" onchange="cotzToggleSeguroInputs()"><option value="NO">NO</option><option value="SI">SI</option></select></div>
-                            <div class="cotz-field"><label>Seguro Deducible mensual</label><input type="number" id="cz_montoDeducible" value="0" disabled></div>
-                        </div>
-                        <div class="cotz-row c2">
-                            <div class="cotz-field"><label>Póliza de Desempleo</label><select id="cz_polizaDesempleo" onchange="cotzRenderResumenCondicion()"><option value="NO">NO</option><option value="SI">SI</option></select></div>
-                            <div class="cotz-field" style="display:flex;align-items:flex-end;font-size:11px;color:var(--brand-gray);">Se calcula automático con la tarifa de la Calculadora de Seguros (hoja "SEGUROS POLIZAS"), solo si el cliente es ASALARIADO y activa esta póliza.</div>
+                        <div class="cn-grupo">
+                            <div class="cn-grupo-tit"><i data-lucide="settings-2" style="width:14px;height:14px;"></i>Otros</div>
+                            <div class="cotz-row c4">
+                                <div class="cotz-field"><label>Exonerado</label><select id="cz_exonerado"><option value="NO">NO</option><option value="SI">SI</option></select></div>
+                                <div class="cotz-field"><label>Gastos legales (solo Prendario $)</label><input type="number" id="cz_gastosLegales" value="0" oninput="czDepositoDesdePct()"></div>
+                            </div>
                         </div>
                         <div id="cz-alerta-condicion" style="margin-top:6px;font-size:12px;"></div>
                     </div>
 
-                    <div class="cotz-card" id="cz-resumen-condicion-card" style="background:#F8FAFC;">
-                        <h3 style="margin-bottom:10px;"><i data-lucide="list-checks" style="width:16px;height:16px;"></i> Condiciones a cotizar (según producto y año)</h3>
+                    <!-- Resumen desplegable de las condiciones a cotizar (mismo formato que Nuevos) -->
+                    <details class="cotz-card cn-resumen" id="cz-resumen-condicion-card">
+                        <summary>
+                            <span class="cn-resumen-tit"><i data-lucide="list-checks" style="width:16px;height:16px;"></i> Condiciones a cotizar (según producto y año)</span>
+                            <span class="cn-resumen-chips" id="cz-resumen-chips"></span>
+                            <span class="cn-resumen-flecha" aria-hidden="true">▾</span>
+                        </summary>
                         <div id="cz-resumen-condicion" style="font-size:12px;color:var(--brand-gray);">Elegí producto, tipo de vehículo y año para ver las condiciones vigentes.</div>
-                    </div>
+                    </details>
 
                     <div style="margin-bottom:20px;">
                         <button type="button" class="cotz-btn" onclick="cotzCalcular()"><i data-lucide="calculator" style="width:14px;height:14px;vertical-align:middle;margin-right:6px;"></i>Calcular cotización</button>
@@ -14118,6 +14139,16 @@ let cotzUltimaCotizacion = null;
 // se descarta automáticamente (cotzRenderResumenCondicion se encarga de detectar el cambio de key).
 let cz_tasaOverride = null;
 let cz_tasaOverrideKey = null;
+// Ajuste manual de la COMISIÓN, solo para la cotización actual (pedido de María, 18/12/2026:
+// cambiar la comisión predeterminada al calcular para ver cuotas efectivas y "jugar" con ofertas).
+// Mismo criterio que la tasa: no toca "Mantenimiento de condiciones", se descarta si cambia
+// producto/tipo de vehículo/año o al limpiar. Cuando está activa manda sobre la comisión de la
+// condición y la regla de plazo corto de AOFF ¢, y se aplica igual a todos los plazos de la tabla.
+// EXCEPCIÓN (María, 18/12/2026): si la oferta elegida es una publicada desde "Juegue con esto" con
+// comisión especial, manda la de la oferta y el ajuste manual no se aplica.
+let cz_comisionOverride = null;
+let cz_comisionOverrideKey = null;
+const CZ_COMISION_MAX_PCT = 20; // tope de validación del campo (en %)
 // Busca el dispositivo (único/mensual, siempre en $) configurado para la familia del producto
 // elegido — AOFF_COL/AOFF_USD comparten la fila 'AOFF'; AOP tiene la suya propia.
 function cotzBuscarDispositivo(productoId) {
@@ -14264,7 +14295,7 @@ function cotzActualizarOfertas() {
     const sel = document.getElementById('cz_oferta');
     if (!sel) return;
     const actual = sel.value;
-    const disponibles = ofertasParaProducto(prodId);
+    const disponibles = ofertasParaProducto(prodId, 'usados');
     sel.innerHTML = '<option value="">Ninguna</option>' + disponibles.map(o => `<option value="${o.id}"${o.banner ? ' class="opt-campana"' : ''}>${o.nombre}</option>`).join('');
     sel.value = disponibles.some(o => o.id === actual) ? actual : '';
     ofertaPintarSelect(sel);
@@ -14374,6 +14405,7 @@ function cotzRenderResumenCondicion() {
     const cond = cotzBuscarCondicion(productoId, tipoVehiculo, anio);
     if (!cond) {
         cont.innerHTML = '<span class="cotz-badge warn">No hay condición configurada para este producto/año/tipo de vehículo — agregala en "Mantenimiento de condiciones".</span>';
+        const chipsSin = document.getElementById('cz-resumen-chips'); if (chipsSin) chipsSin.innerHTML = '';
         return;
     }
     const disp = prod.familia !== 'CREDITO' ? cotzBuscarDispositivo(productoId) : null;
@@ -14381,6 +14413,14 @@ function cotzRenderResumenCondicion() {
     // aplica a esta condición — se descarta para no arrastrar por error la tasa de otro caso.
     const tasaKeyActual = `${productoId}|${tipoVehiculo}|${anio}`;
     if (cz_tasaOverrideKey !== tasaKeyActual) { cz_tasaOverride = null; cz_tasaOverrideKey = tasaKeyActual; }
+    if (cz_comisionOverrideKey !== tasaKeyActual) { cz_comisionOverride = null; cz_comisionOverrideKey = tasaKeyActual; }
+    const comisionOficial = cond.comision || 0;
+    const czOfertaSel = OFERTAS_COTIZADOR[document.getElementById('cz_oferta')?.value || ''];
+    const czOfertaUsable = czOfertaSel && ofertaEnCotizador(czOfertaSel, 'usados') ? czOfertaSel : null;
+    const comisionDeOferta = (czOfertaUsable && czOfertaUsable.publicada && czOfertaUsable.comisionEspecial != null) ? czOfertaUsable.comisionEspecial : null;
+    const comisionMostrada = comisionDeOferta != null ? comisionDeOferta : (cz_comisionOverride != null ? cz_comisionOverride : comisionOficial);
+    const comisionNotaPlazo = (CZ_COMISION_PLAZO_CORTO.productos.includes(productoId) && cond.plazoMax > CZ_COMISION_PLAZO_CORTO.plazoLimite && comisionOficial > CZ_COMISION_PLAZO_CORTO.pct)
+        ? ` (plazos ≤ ${CZ_COMISION_PLAZO_CORTO.plazoLimite} meses: ${(CZ_COMISION_PLAZO_CORTO.pct * 100).toFixed(2)}%)` : '';
     const tasaMostrada = cz_tasaOverride != null ? cz_tasaOverride : cond.tasaFija;
     // AOFF $/¢: siempre tasa fija por un período y luego variable (nunca "todo el plazo").
     const czPerFijo = cond.periodoFijoMeses || (/^AOFF_(USD|COL)$/.test(productoId) ? aoffTasaInfo(prod, cond, cond.tasaFija).periodo : 0);
@@ -14391,6 +14431,15 @@ function cotzRenderResumenCondicion() {
             + `style="width:70px;border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-size:12px;" onchange="cotzAjustarTasaManual(this.value)">`
             + `% anual${czPerFijo ? ` (primeros ${czPerFijo} meses)` : ' (todo el plazo)'}`
             + (cz_tasaOverride != null ? ` <span class="cotz-badge warn" style="font-size:10px;">Ajustada solo para esta cotización (oficial: ${(cond.tasaFija * 100).toFixed(2)}%) — <a href="#" onclick="cotzResetTasaManual();return false;">restaurar</a></span>` : '')
+            + `</span>`],
+        ['Comisión', `<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">`
+            + `<input type="number" step="0.01" min="0" max="${CZ_COMISION_MAX_PCT}" id="cz-comision-ajuste" value="${(comisionMostrada * 100).toFixed(2)}" `
+            + `aria-label="Comisión de formalización (%) para esta cotización" ${comisionDeOferta != null ? 'disabled ' : ''}`
+            + `title="${comisionDeOferta != null ? `La oferta ${czOfertaUsable.nombre} fija la comisión` : `Comisión vigente: ${(comisionOficial * 100).toFixed(2)}%. Se puede ajustar solo para esta cotización — no cambia la comisión oficial.`}" `
+            + `style="width:70px;border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-size:12px;" onchange="cotzAjustarComisionManual(this.value)">`
+            + `%${comisionDeOferta != null ? ' (todos los plazos)' : cz_comisionOverride != null ? ' (todos los plazos)' : comisionNotaPlazo}`
+            + (comisionDeOferta != null ? ` <span class="cotz-badge warn" style="font-size:10px;">Fijada por la oferta ${czOfertaUsable.nombre}${cz_comisionOverride != null ? ' — el ajuste manual no aplica con esta oferta' : ''}</span>`
+                : cz_comisionOverride != null ? ` <span class="cotz-badge warn" style="font-size:10px;">Ajustada solo para esta cotización (oficial: ${(comisionOficial * 100).toFixed(2)}%) — <a href="#" onclick="cotzResetComisionManual();return false;">restaurar</a></span>` : '')
             + `</span>`],
         ['Plazo', `Máximo ${cond.plazoMax} meses`],
         ['Plazo fijo', czPerFijo ? `${czPerFijo} meses` : 'No aplica (tasa fija todo el plazo)'],
@@ -14405,17 +14454,42 @@ function cotzRenderResumenCondicion() {
     ];
     const leyenda = cotzLeyendaVariable(cond);
     const disclaimer = CZ_LEYENDA_DISCLAIMERS[productoId] || null;
+    // Mismo formato que "Condiciones a cotizar" de Nuevos: secciones + chips en el encabezado.
+    const fila = k => filas.find(f => f[0] === k);
+    const sec = (t, fs) => `<div class="rs-sec">${t}</div><div class="rs-grid">${fs.filter(Boolean).map(([k, val]) => `<div><b>${k}:</b> ${val}</div>`).join('')}</div>`;
+    const pctTxt = x => ((x || 0) * 100).toFixed(2).replace(/\.00$/, '') + '%';
+    const pctDep = (parseFloat(document.getElementById('cz_pctDeposito')?.value) || 0) / 100;
+    const ofertasDisp = typeof ofertasParaProducto === 'function' ? ofertasParaProducto(productoId, 'usados') : [];
+    const conVariable = !!cond.periodoFijoMeses;
     cont.innerHTML = `
-        <div style="font-weight:700;margin-bottom:8px;color:var(--brand-dark);font-size:13px;">${prod.nombre} · ${anio} · ${tipoVehiculo === 'TODOS' ? 'Todos' : tipoVehiculo}</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 18px;">
-            ${filas.map(([k, v]) => `<div><b>${k}:</b> ${v}</div>`).join('')}
-        </div>
-        ${leyenda ? `<div style="margin-top:10px;font-size:11px;font-style:italic;color:var(--brand-gray);border-top:1px solid #E2E8F0;padding-top:8px;">${leyenda}</div>` : ''}
-        ${disclaimer ? `<div style="margin-top:10px;font-size:11px;color:var(--brand-gray);border-top:1px solid #E2E8F0;padding-top:8px;">
+        <div style="font-weight:700;color:var(--brand-dark);font-size:13px;">${prod.nombre} · ${anio} · ${tipoVehiculo === 'TODOS' ? 'Todos' : tipoVehiculo}</div>
+        ${sec('Tasa y plazo', [fila('Tasa'), fila('Comisión'), fila('Plazo'), fila('Plazo fijo'),
+            conVariable ? fila('Tasa Base') : null, conVariable && cond.tasaBase ? fila('Spread') : null,
+            conVariable && cond.tasaBase ? fila('Piso tasa variable') : null, conVariable && !cond.tasaBase ? fila('Tasa variable de referencia') : null])}
+        ${sec('Depósito', [['Depósito de esta cotización', pctTxt(pctDep)], cond.deposito ? ['Depósito sugerido', pctTxt(cond.deposito)] : null])}
+        ${sec('Seguros y cargos', [fila('Seguro'), fila('Seguro de Vida'), fila('Desempleo'), fila('Dispositivo')])}
+        ${sec('Oferta', [
+            ['Oferta elegida', czOfertaUsable ? `<span style="color:#C8102E;font-weight:700;">${czOfertaUsable.nombre}</span>` : 'Ninguna'],
+            czOfertaUsable && czOfertaUsable.mesesCubiertos ? ['Incluye', `Seguro de los primeros ${czOfertaUsable.mesesCubiertos} meses, sumado al monto financiado`] : null,
+            (!czOfertaUsable && ofertasDisp.length) ? ['Disponibles', ofertasDisp.map(o => o.nombre).join(', ')] : null
+        ])}
+        ${leyenda ? `<div class="rs-nota">${leyenda}</div>` : ''}
+        ${disclaimer ? `<div class="rs-nota" style="font-style:normal;">
             ${disclaimer.titulo ? `<div style="font-weight:700;margin-bottom:4px;">${disclaimer.titulo}</div>` : ''}
             ${(disclaimer.notas || []).map(n => `<div>${n}</div>`).join('')}
             ${disclaimer.italica ? `<div style="font-style:italic;margin-top:6px;">${disclaimer.italica}</div>` : ''}
         </div>` : ''}`;
+    const chips = document.getElementById('cz-resumen-chips');
+    if (chips) chips.innerHTML = [
+        `<span>${prod.nombre}</span>`,
+        `<span${cz_tasaOverride != null ? ' class="rojo"' : ''}>Tasa ${pctTxt(tasaMostrada)}</span>`,
+        comisionMostrada ? `<span${(comisionDeOferta != null || cz_comisionOverride != null) ? ' class="rojo"' : ''}>Comisión ${pctTxt(comisionMostrada)}</span>` : '',
+        `<span>Depósito ${pctTxt(pctDep)}</span>`,
+        `<span>Hasta ${cond.plazoMax} m</span>`,
+        czOfertaUsable ? `<span class="rojo">${czOfertaUsable.nombre.split(' · ')[0]}</span>` : ''
+    ].join('');
+    // Si hay tasa o comisión ajustada a mano, se deja abierto para que se vea el ajuste.
+    if (cz_tasaOverride != null || cz_comisionOverride != null) { const card = document.getElementById('cz-resumen-condicion-card'); if (card) card.open = true; }
 }
 
 // Guarda el ajuste manual de tasa SOLO para la cotización actual (ver nota junto a cz_tasaOverride
@@ -14432,6 +14506,33 @@ function cotzAjustarTasaManual(valor) {
     cz_tasaOverride = (!isNaN(v) && cond && Math.abs(v / 100 - cond.tasaFija) > 0.00005) ? v / 100 : null;
     cotzRenderResumenCondicion();
     if (cz_tasaOverride != null) showToast('Tasa ajustada solo para esta cotización.', 'success');
+}
+// Ajuste manual de comisión (ver nota junto a cz_comisionOverride). Si ya hay una cotización
+// calculada, se recalcula al momento para comparar cuotas sin volver a presionar "Calcular".
+function cotzAjustarComisionManual(valor) {
+    const productoId = document.getElementById('cz_producto')?.value;
+    const tipoVehiculo = document.getElementById('cz_tipoVehiculo')?.value;
+    const anio = parseInt(document.getElementById('cz_anio')?.value) || new Date().getFullYear();
+    const cond = cotzBuscarCondicion(productoId, tipoVehiculo, anio);
+    const txt = String(valor == null ? '' : valor).trim().replace(',', '.');
+    const v = parseFloat(txt);
+    if (txt !== '' && (isNaN(v) || v < 0 || v > CZ_COMISION_MAX_PCT)) {
+        showToast(`La comisión debe estar entre 0% y ${CZ_COMISION_MAX_PCT}%.`, 'error');
+        cotzRenderResumenCondicion();
+        return;
+    }
+    cz_comisionOverrideKey = `${productoId}|${tipoVehiculo}|${anio}`;
+    // Vacío o igual a la oficial = sin ajuste.
+    cz_comisionOverride = (txt !== '' && cond && Math.abs(v / 100 - (cond.comision || 0)) > 0.00005) ? v / 100 : null;
+    cotzRenderResumenCondicion();
+    if (cotzUltimaCotizacion) cotzCalcular();
+    if (cz_comisionOverride != null) showToast('Comisión ajustada solo para esta cotización.', 'success');
+}
+function cotzResetComisionManual() {
+    cz_comisionOverride = null;
+    cotzRenderResumenCondicion();
+    if (cotzUltimaCotizacion) cotzCalcular();
+    showToast('Se restauró la comisión oficial para esta cotización.', 'success');
 }
 function cotzResetTasaManual() {
     cz_tasaOverride = null;
@@ -14614,6 +14715,8 @@ function cotzLimpiar() {
     // cotización nueva, se descarta y la próxima parte de la tasa oficial otra vez.
     cz_tasaOverride = null;
     cz_tasaOverrideKey = null;
+    cz_comisionOverride = null;
+    cz_comisionOverrideKey = null;
     ['cz_cliente','cz_telefono','cz_marca','cz_modelo','cz_extras','cz_gastosLegales','cz_seguroVehiculo','cz_montoVida','cz_montoDeducible'].forEach(id => document.getElementById(id).value = id.startsWith('cz_extras')||id.startsWith('cz_gastos')||id.includes('monto')||id.includes('seguroVehiculo') ? 0 : '');
     const selMonedaSeguro = document.getElementById('cz_monedaSeguro');
     if (selMonedaSeguro) selMonedaSeguro.value = 'MISMA';
@@ -14643,7 +14746,7 @@ const OFERTAS_COTIZADOR = {
     // muestra NO cambia (96 sigue siendo 96), pero la cuota se calcula sobre plazo − 3 (93) — ver plazoPago(). Se SUMA al monto financiado el equivalente a mesesCubiertos cuotas de
     // seguro del vehículo (sin dispositivo/GPS desde dic 2026), y sobre ese nuevo monto se
     // calculan cuota, intereses y comisión — ver ofertaCubierto() en cotzMotor / cnMotor.
-    // Solo AOFF $/¢ y Prendario $/¢ (Usados: F_USD/F_COL · Nuevos: PRENDARIOS_USD/PRENDARIOS_COL).
+    // Solo en el cotizador de Nuevos: AOFF $/¢ y Prendarios $/¢ (PRENDARIOS_USD/PRENDARIOS_COL). En Usados no aplica.
     // No aplica a AOP, AOFF SBD ni Prendario SBD.
     PAGA3: {
         id: 'PAGA3',
@@ -14666,7 +14769,9 @@ const OFERTAS_COTIZADOR = {
         soloProductosCampana: true,
         // Excepciones: se pueden cotizar durante la campaña, pero SIN la promoción (no están en productos).
         permitidosSinPromo: ['AOP_COL'],
-        productos: ['AOFF_COL', 'AOFF_USD', 'F_COL', 'F_USD', 'PRENDARIOS_COL', 'PRENDARIOS_USD']
+        // Solo Nuevos: en Usados la promoción no aplica (14 dic 2026).
+        cotizadores: ['nuevos'],
+        productos: ['AOFF_COL', 'AOFF_USD', 'PRENDARIOS_COL', 'PRENDARIOS_USD']
     }
 };
 // Monto que una oferta de "meses cubiertos" suma al principal: SOLO N cuotas de seguro (dic 2026:
@@ -14765,8 +14870,10 @@ function ofertaPintarSelect(sel) {
     sel.classList.toggle('sel-campana', !!(o && o.banner));
     if (!sel.dataset.pintaCampana) { sel.dataset.pintaCampana = '1'; sel.addEventListener('change', () => ofertaPintarSelect(sel)); }
 }
-function ofertasParaProducto(productoId) {
-    return Object.values(OFERTAS_COTIZADOR).filter(o => o.productos.includes(productoId) && ofertaVigente(o));
+// cotizador: 'usados' | 'nuevos'. Una oferta con "cotizadores" solo aparece en esos cotizadores.
+function ofertaEnCotizador(o, cotizador) { return !o || !o.cotizadores || !cotizador || o.cotizadores.includes(cotizador); }
+function ofertasParaProducto(productoId, cotizador) {
+    return Object.values(OFERTAS_COTIZADOR).filter(o => o.productos.includes(productoId) && ofertaVigente(o) && ofertaEnCotizador(o, cotizador));
 }
 const CZ_AOP_RESIDUAL = { 36: 0.45, 48: 0.35, 60: 0.25, 72: 0.20 };
 
@@ -14927,6 +15034,8 @@ function cotzCalcular() {
     // pero el plazo que se muestra/guarda/imprime sigue siendo el que cotizó el cliente. ---
     let ofertaId = g('cz_oferta') ? g('cz_oferta').value : '';
     let oferta = OFERTAS_COTIZADOR[ofertaId];
+    // Ofertas exclusivas de Nuevos (Arrancá Liviano) no se aplican en Usados, ni en cotizaciones reabiertas.
+    if (oferta && !ofertaEnCotizador(oferta, 'usados')) { oferta = undefined; ofertaId = ''; if (g('cz_oferta')) g('cz_oferta').value = ''; }
     // Prima/depósito mínimo de la oferta: si está por debajo, se sube al mínimo y se avisa.
     const ajusteDep = ofertaAjustarDeposito(oferta, { precio, moneda: prod.moneda, tc, pctDeposito, prima: prod.familia === 'CREDITO' }, 'cz_pctDeposito');
     if (ajusteDep) {
@@ -14947,6 +15056,18 @@ function cotzCalcular() {
         if (oferta.tasaEspecial != null) base.tasaFija = oferta.tasaEspecial;
         if (oferta.comisionEspecial != null) { base.comisionPct = oferta.comisionEspecial; base.comisionFija = true; }
         base.cond = { ...cond, tasaFija: base.tasaFija, comision: base.comisionPct };
+    }
+    // Comisión ajustada a mano para esta cotización: manda sobre la condición y la oferta.
+    const ofertaFijaComision = !!(oferta && oferta.publicada && oferta.comisionEspecial != null);
+    if (cz_comisionOverride != null && cz_comisionOverrideKey === tasaKeyActual && ofertaFijaComision) {
+        alerta.innerHTML += ` <span class="cotz-badge warn">La oferta ${oferta.nombre} fija la comisión en ${(oferta.comisionEspecial * 100).toFixed(2)}%: el ajuste manual no se aplica.</span>`;
+    } else if (cz_comisionOverride != null && cz_comisionOverrideKey === tasaKeyActual) {
+        base.comisionOficial = cond.comision || 0;
+        base.comisionPct = cz_comisionOverride;
+        base.comisionFija = true;
+        base.comisionManual = true;
+        base.cond = { ...(base.cond || cond), comision: cz_comisionOverride };
+        alerta.innerHTML += ` <span class="cotz-badge warn">Comisión ajustada a ${(cz_comisionOverride * 100).toFixed(2)}% solo para esta cotización (oficial: ${((cond.comision || 0) * 100).toFixed(2)}%).</span>`;
     }
     const plazoCalculo = ofertaPlazoCalculo(plazo, ofertaId);
     const principal = cotzMotor(base, plazoCalculo);
@@ -15026,7 +15147,7 @@ function cotzRenderDesglose(d) {
         ['% depósito', () => czPct(d.pctDeposito).replace(',00', ''), '% de depósito en garantía digitado.'],
         ['Monto del depósito', () => f(d.montoDeposito), `<b>Monto total × % depósito</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
         ['Monto dispositivo seguridad', c => f(c.dispositivoUnaVez), `<b>Dispositivo único ($)${tcTxt}</b> — se cobra una sola vez dentro del arrendamiento.<code>$${disp.dispositivoUnico}${tcTxt} = ${f(c0.dispositivoUnaVez)}</code>`],
-        ['Comisión', c => f(c.comision), `<b>(Monto total − Depósito) × % comisión</b>${d.productoId === 'AOFF_COL' ? ` — 96 meses usa ${czPct(d.cond.comision)}; plazos ≤ ${CZ_COMISION_PLAZO_CORTO.plazoLimite} usan ${czPct(CZ_COMISION_PLAZO_CORTO.pct)}.` : ''}<code>(${f(d.montoTotal)} − ${f(d.montoDeposito)}) × ${czPct(c0.comisionPct)} = ${f(c0.comision)}</code>`],
+        ['Comisión', c => f(c.comision), `<b>(Monto total − Depósito) × % comisión</b>${(d._base && d._base.comisionManual) ? ` — comisión ajustada manualmente a ${czPct(d._base.comisionPct)} para esta cotización (oficial ${czPct(d._base.comisionOficial)}), igual en todos los plazos.` : d.productoId === 'AOFF_COL' ? ` — 96 meses usa ${czPct(d.cond.comision)}; plazos ≤ ${CZ_COMISION_PLAZO_CORTO.plazoLimite} usan ${czPct(CZ_COMISION_PLAZO_CORTO.pct)}.` : ''}<code>(${f(d.montoTotal)} − ${f(d.montoDeposito)}) × ${czPct(c0.comisionPct)} = ${f(c0.comision)}</code>`],
         ['Seguro ADELANTADO -1 mes-', c => f(esAOP ? 0 : c.seguroAdelantado), esAOP ? 'AOP no incluye el seguro adelantado en el monto arrendado.' : `<b>1 mes de seguro del vehículo</b>, se financia dentro del arrendamiento.<code>${f(c0.seguroAdelantado)}</code>`],
         ...(cubT ? [[`${oferta.nombre}`, c => f(c.cubierto.total), `<b>${cubS} × seguro del vehículo (completa los ${cubN} meses junto con el seguro adelantado)</b> — se suman al monto del arrendamiento (el dispositivo no se incluye); el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}).<code>${cubN} × ${f(d.seguroVehiculo)} = ${f(c0.cubierto.total)}</code>`]] : []),
         ['Monto del arrendamiento', c => `<b>${f(c.montoFinanciado)}</b>`, `<b>(Monto total − Depósito) + Dispositivo + Comisión${esAOP ? '' : ' + Seguro adelantado'}${cubT ? ' + ' + oferta.nombre : ''}</b><code>${f(c0.saldoBase)} + ${f(c0.dispositivoUnaVez)} + ${f(c0.comision)}${esAOP ? '' : ' + ' + f(c0.seguroAdelantado)}${cubT ? ' + ' + f(cubT) : ''} = ${f(c0.montoFinanciado)}</code>`, 'tot'],
@@ -16011,9 +16132,9 @@ async function cotzGuardarCotizacion() {
 }
 
 // ── Descargar Excel de Cotizaciones registradas (Usados y Nuevos) ───────────────────────────────
-// Solo fgould, kjohnson y mhernande. Descarga TODAS las filas de la hoja (no solo las 200 que se
+// Solo fgould, kjohnson, mhernande y dhernandez. Descarga TODAS las filas de la hoja (no solo las 200 que se
 // muestran en pantalla), con los mismos encabezados de Cotizaci.xlsx.
-const COTZ_EXPORT_EMAILS = ['mhernande@cafsa.fi.cr', 'fgould@cafsa.fi.cr', 'kjohnson@cafsa.fi.cr'];
+const COTZ_EXPORT_EMAILS = ['mhernande@cafsa.fi.cr', 'fgould@cafsa.fi.cr', 'kjohnson@cafsa.fi.cr', 'dhernandez@cafsa.fi.cr'];
 function puedeExportarCotizaciones() {
     const correo = (currentUser?.username || currentUser?.name || '').toString().toLowerCase();
     return COTZ_EXPORT_EMAILS.includes(correo);
@@ -16671,7 +16792,7 @@ function cnActualizarOfertas() {
     const sel = document.getElementById('cn_oferta');
     if (!sel) return;
     const actual = sel.value;
-    const disponibles = ofertasParaProducto(prodId);
+    const disponibles = ofertasParaProducto(prodId, 'nuevos');
     sel.innerHTML = '<option value="">Ninguna</option>' + disponibles.map(o => `<option value="${o.id}"${o.banner ? ' class="opt-campana"' : ''}>${o.nombre}</option>`).join('');
     sel.value = disponibles.some(o => o.id === actual) ? actual : '';
     ofertaPintarSelect(sel);
@@ -16817,7 +16938,7 @@ function cnRenderResumenCondicion() {
     const variableTodo = esCred && !cond.periodoFijoMeses;
     const plazos = cnPlazosVehiculo(prodId, v, esAOP ? CN_PLAZOS_AOP : CN_PLAZOS_AOFF).filter(p => !cond.plazoMax || p <= cond.plazoMax);
     const ofertaSel = OFERTAS_COTIZADOR[g('cn_oferta')?.value || ''];
-    const ofertasDisp = ofertasParaProducto(prodId);
+    const ofertasDisp = ofertasParaProducto(prodId, 'nuevos');
     // seguro de la lista para este producto
     let seguroTxt = 'Se digita en el formulario.';
     if (v) {
@@ -18302,14 +18423,14 @@ async function labGuardarEscenario(ctx) {
 }
 
 // ═══════════════ OFERTAS PUBLICADAS desde "Juegue con esto" ═══════════════
-// kjohnson, ajimenez y mhernande crean ofertas en el laboratorio; al publicarlas aparecen en el selector
+// kjohnson, ajimenez, mhernande y dhernandez crean ofertas en el laboratorio; al publicarlas aparecen en el selector
 // "Oferta" del Cotizador de Nuevos y de Usados para todos los ejecutivos, y se cotizan con el cálculo
 // OFICIAL (mismo PDF), cambiando solo lo que define la oferta:
 //   · tasaEspecial / comisionEspecial (decimales; vacío = la de la condición vigente)
 //   · mesesExonerados (el PAGO se calcula con N meses menos, igual que "Exonera 3 Meses")
 //   · vigenteHasta (después de esa fecha ya no aparece) · activa SI/NO
 // Se guardan en la hoja "OFERTAS" de Cotizaci.xlsx. Las ofertas fijas del código (EXO3) no se tocan.
-const LAB_ACCESO = ['mhernande@cafsa.fi.cr', 'kjohnson@cafsa.fi.cr', 'ajimenez@cafsa.fi.cr'];
+const LAB_ACCESO = ['mhernande@cafsa.fi.cr', 'kjohnson@cafsa.fi.cr', 'ajimenez@cafsa.fi.cr', 'dhernandez@cafsa.fi.cr'];
 function labPuedeUsar() {
     const u = ((typeof currentUser !== 'undefined' && currentUser && (currentUser.username || currentUser.name)) || '').toLowerCase();
     return LAB_ACCESO.some(e => u.includes(e));
