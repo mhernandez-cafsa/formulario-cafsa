@@ -3701,6 +3701,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="cotz-row c4">
                                 <div class="cotz-field"><label>% Depósito / Prima aportada</label><input type="number" id="cz_pctDeposito" value="20" oninput="czDepositoDesdePct(); cotzRenderResumenCondicion()"></div>
                                 <div class="cotz-field"><label>Monto Depósito / Prima aportada</label><input type="number" id="cz_montoDeposito" value="0" oninput="czDepositoDesdeMonto(); cotzRenderResumenCondicion()"></div>
+                                <div class="cotz-field"><label for="cz_comision">Comisión % (editable)</label><input type="number" id="cz_comision" step="0.01" min="0" max="20" inputmode="decimal" title="Viene con la comisión oficial de la condición. Si la cambiás, se aplica al presionar &quot;Calcular cotización&quot;, solo para esta cotización."><div class="ident-ayuda" id="cz_comision_ayuda"></div></div>
                             </div>
                         </div>
                         <div class="cn-grupo">
@@ -14149,6 +14150,42 @@ let cz_tasaOverrideKey = null;
 let cz_comisionOverride = null;
 let cz_comisionOverrideKey = null;
 const CZ_COMISION_MAX_PCT = 20; // tope de validación del campo (en %)
+// El campo "Comisión %" del formulario (cz_comision) se edita como el seguro y se aplica al
+// presionar "Calcular cotización". Solo se reinicia a la oficial cuando cambia la condición
+// (producto/tipo de vehículo/año), al limpiar o al restaurar — nunca mientras se está digitando.
+let cz_comisionCampoKey = null;
+let cz_comisionCampoBloqueado = false;
+function czComisionPintarCampo(cond, key, comisionDeOferta, notaPlazo) {
+    const campo = document.getElementById('cz_comision'), ayuda = document.getElementById('cz_comision_ayuda');
+    if (!campo) return;
+    const oficial = (cond && cond.comision) || 0;
+    const fmt = x => (x * 100).toFixed(2);
+    if (comisionDeOferta != null) {
+        campo.value = fmt(comisionDeOferta); campo.disabled = true; cz_comisionCampoBloqueado = true;
+        if (ayuda) ayuda.textContent = 'Fijada por la oferta elegida';
+        return;
+    }
+    if (cz_comisionCampoBloqueado || cz_comisionCampoKey !== key || campo.value === '') {
+        campo.value = fmt(cz_comisionOverride != null ? cz_comisionOverride : oficial);
+    }
+    campo.disabled = false; cz_comisionCampoBloqueado = false; cz_comisionCampoKey = key;
+    if (ayuda) ayuda.textContent = cond ? `Oficial: ${fmt(oficial)}%${notaPlazo || ''}` : '';
+}
+// Lee el campo al calcular. Devuelve false si el valor no es válido (no se calcula).
+function czComisionLeerCampo(cond, key) {
+    const campo = document.getElementById('cz_comision');
+    if (!campo || campo.disabled) return true;
+    const txt = String(campo.value).trim().replace(',', '.');
+    const v = parseFloat(txt);
+    if (txt !== '' && (isNaN(v) || v < 0 || v > CZ_COMISION_MAX_PCT)) {
+        showToast(`La comisión debe estar entre 0% y ${CZ_COMISION_MAX_PCT}%.`, 'error');
+        campo.focus();
+        return false;
+    }
+    cz_comisionOverrideKey = key;
+    cz_comisionOverride = (txt !== '' && cond && Math.abs(v / 100 - (cond.comision || 0)) > 0.00005) ? v / 100 : null;
+    return true;
+}
 // Busca el dispositivo (único/mensual, siempre en $) configurado para la familia del producto
 // elegido — AOFF_COL/AOFF_USD comparten la fila 'AOFF'; AOP tiene la suya propia.
 function cotzBuscarDispositivo(productoId) {
@@ -14414,6 +14451,7 @@ function cotzRenderResumenCondicion() {
     const tasaKeyActual = `${productoId}|${tipoVehiculo}|${anio}`;
     if (cz_tasaOverrideKey !== tasaKeyActual) { cz_tasaOverride = null; cz_tasaOverrideKey = tasaKeyActual; }
     if (cz_comisionOverrideKey !== tasaKeyActual) { cz_comisionOverride = null; cz_comisionOverrideKey = tasaKeyActual; }
+    const czKeyCampo = tasaKeyActual;
     const comisionOficial = cond.comision || 0;
     const czOfertaSel = OFERTAS_COTIZADOR[document.getElementById('cz_oferta')?.value || ''];
     const czOfertaUsable = czOfertaSel && ofertaEnCotizador(czOfertaSel, 'usados') ? czOfertaSel : null;
@@ -14432,15 +14470,10 @@ function cotzRenderResumenCondicion() {
             + `% anual${czPerFijo ? ` (primeros ${czPerFijo} meses)` : ' (todo el plazo)'}`
             + (cz_tasaOverride != null ? ` <span class="cotz-badge warn" style="font-size:10px;">Ajustada solo para esta cotización (oficial: ${(cond.tasaFija * 100).toFixed(2)}%) — <a href="#" onclick="cotzResetTasaManual();return false;">restaurar</a></span>` : '')
             + `</span>`],
-        ['Comisión', `<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">`
-            + `<input type="number" step="0.01" min="0" max="${CZ_COMISION_MAX_PCT}" id="cz-comision-ajuste" value="${(comisionMostrada * 100).toFixed(2)}" `
-            + `aria-label="Comisión de formalización (%) para esta cotización" ${comisionDeOferta != null ? 'disabled ' : ''}`
-            + `title="${comisionDeOferta != null ? `La oferta ${czOfertaUsable.nombre} fija la comisión` : `Comisión vigente: ${(comisionOficial * 100).toFixed(2)}%. Se puede ajustar solo para esta cotización — no cambia la comisión oficial.`}" `
-            + `style="width:70px;border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-size:12px;" onchange="cotzAjustarComisionManual(this.value)">`
-            + `%${comisionDeOferta != null ? ' (todos los plazos)' : cz_comisionOverride != null ? ' (todos los plazos)' : comisionNotaPlazo}`
-            + (comisionDeOferta != null ? ` <span class="cotz-badge warn" style="font-size:10px;">Fijada por la oferta ${czOfertaUsable.nombre}${cz_comisionOverride != null ? ' — el ajuste manual no aplica con esta oferta' : ''}</span>`
-                : cz_comisionOverride != null ? ` <span class="cotz-badge warn" style="font-size:10px;">Ajustada solo para esta cotización (oficial: ${(comisionOficial * 100).toFixed(2)}%) — <a href="#" onclick="cotzResetComisionManual();return false;">restaurar</a></span>` : '')
-            + `</span>`],
+        ['Comisión', `${(comisionMostrada * 100).toFixed(2)}%`
+            + (comisionDeOferta != null ? ` (todos los plazos) <span class="cotz-badge warn" style="font-size:10px;">Fijada por la oferta ${czOfertaUsable.nombre}</span>`
+                : cz_comisionOverride != null ? ` (todos los plazos) <span class="cotz-badge warn" style="font-size:10px;">Ajustada en esta cotización (oficial: ${(comisionOficial * 100).toFixed(2)}%) — <a href="#" onclick="cotzResetComisionManual();return false;">restaurar</a></span>`
+                : comisionNotaPlazo + ' — se edita en el campo "Comisión %" del formulario')],
         ['Plazo', `Máximo ${cond.plazoMax} meses`],
         ['Plazo fijo', czPerFijo ? `${czPerFijo} meses` : 'No aplica (tasa fija todo el plazo)'],
         ['Tasa Base', cond.periodoFijoMeses ? (cond.tasaBase || 'No aplica (índice genérico, sin nombre — ver "Tasa variable de referencia")') : '—'],
@@ -14455,6 +14488,7 @@ function cotzRenderResumenCondicion() {
     const leyenda = cotzLeyendaVariable(cond);
     const disclaimer = CZ_LEYENDA_DISCLAIMERS[productoId] || null;
     // Mismo formato que "Condiciones a cotizar" de Nuevos: secciones + chips en el encabezado.
+    czComisionPintarCampo(cond, czKeyCampo, comisionDeOferta, comisionNotaPlazo);
     const fila = k => filas.find(f => f[0] === k);
     const sec = (t, fs) => `<div class="rs-sec">${t}</div><div class="rs-grid">${fs.filter(Boolean).map(([k, val]) => `<div><b>${k}:</b> ${val}</div>`).join('')}</div>`;
     const pctTxt = x => ((x || 0) * 100).toFixed(2).replace(/\.00$/, '') + '%';
@@ -14507,29 +14541,10 @@ function cotzAjustarTasaManual(valor) {
     cotzRenderResumenCondicion();
     if (cz_tasaOverride != null) showToast('Tasa ajustada solo para esta cotización.', 'success');
 }
-// Ajuste manual de comisión (ver nota junto a cz_comisionOverride). Si ya hay una cotización
-// calculada, se recalcula al momento para comparar cuotas sin volver a presionar "Calcular".
-function cotzAjustarComisionManual(valor) {
-    const productoId = document.getElementById('cz_producto')?.value;
-    const tipoVehiculo = document.getElementById('cz_tipoVehiculo')?.value;
-    const anio = parseInt(document.getElementById('cz_anio')?.value) || new Date().getFullYear();
-    const cond = cotzBuscarCondicion(productoId, tipoVehiculo, anio);
-    const txt = String(valor == null ? '' : valor).trim().replace(',', '.');
-    const v = parseFloat(txt);
-    if (txt !== '' && (isNaN(v) || v < 0 || v > CZ_COMISION_MAX_PCT)) {
-        showToast(`La comisión debe estar entre 0% y ${CZ_COMISION_MAX_PCT}%.`, 'error');
-        cotzRenderResumenCondicion();
-        return;
-    }
-    cz_comisionOverrideKey = `${productoId}|${tipoVehiculo}|${anio}`;
-    // Vacío o igual a la oficial = sin ajuste.
-    cz_comisionOverride = (txt !== '' && cond && Math.abs(v / 100 - (cond.comision || 0)) > 0.00005) ? v / 100 : null;
-    cotzRenderResumenCondicion();
-    if (cotzUltimaCotizacion) cotzCalcular();
-    if (cz_comisionOverride != null) showToast('Comisión ajustada solo para esta cotización.', 'success');
-}
+// Restaura la comisión oficial (enlace "restaurar" del resumen).
 function cotzResetComisionManual() {
     cz_comisionOverride = null;
+    cz_comisionCampoKey = null; // el campo vuelve a la oficial
     cotzRenderResumenCondicion();
     if (cotzUltimaCotizacion) cotzCalcular();
     showToast('Se restauró la comisión oficial para esta cotización.', 'success');
@@ -14717,6 +14732,7 @@ function cotzLimpiar() {
     cz_tasaOverrideKey = null;
     cz_comisionOverride = null;
     cz_comisionOverrideKey = null;
+    cz_comisionCampoKey = null;
     ['cz_cliente','cz_telefono','cz_marca','cz_modelo','cz_extras','cz_gastosLegales','cz_seguroVehiculo','cz_montoVida','cz_montoDeducible'].forEach(id => document.getElementById(id).value = id.startsWith('cz_extras')||id.startsWith('cz_gastos')||id.includes('monto')||id.includes('seguroVehiculo') ? 0 : '');
     const selMonedaSeguro = document.getElementById('cz_monedaSeguro');
     if (selMonedaSeguro) selMonedaSeguro.value = 'MISMA';
@@ -15021,6 +15037,9 @@ function cotzCalcular() {
     // vehículo/año) — ver cz_tasaOverride/cotzAjustarTasaManual. Si no hay ajuste, se usa la tasa
     // oficial de "Mantenimiento de condiciones" como siempre.
     const tasaKeyActual = `${productoId}|${tipoVehiculo}|${anio}`;
+    // Comisión digitada en el formulario (como el seguro): se toma al presionar "Calcular cotización".
+    if (!czComisionLeerCampo(cond, tasaKeyActual)) return;
+    cotzRenderResumenCondicion(); // etiquetas y resumen con la comisión que se va a usar
     const tasaFija = (cz_tasaOverride != null && cz_tasaOverrideKey === tasaKeyActual) ? cz_tasaOverride : cond.tasaFija;
 
     const montoTotal = precio + extras + gastosLegales;
