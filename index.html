@@ -3660,7 +3660,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div class="cotz-row c4">
                             <div class="cotz-field"><label>Agencia</label><select id="cz_agencia"><option value="Purdy Motor">Purdy Motor</option><option value="Automotriz">Automotriz</option></select></div>
-                            <div class="cotz-field"><label>Tipo de cambio (¢ por $)</label><input type="number" id="cz_tc" value="500" oninput="czDepositoDesdePct()"></div>
+                            <div class="cotz-field"><label>Tipo de cambio (¢ por $)</label><input type="number" id="cz_tc" value="500" oninput="czDepositoRecalcular()"></div>
                             <div class="cotz-field"><label>Tasa por tipo cliente</label>
                                 <select id="cz_tasaTipoCliente">
                                     <option value="NORMAL">CLIENTE NORMAL</option>
@@ -3699,8 +3699,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                             </div>
                             <div class="cotz-row c4">
-                                <div class="cotz-field"><label>% Depósito / Prima aportada</label><input type="number" id="cz_pctDeposito" value="20" oninput="czDepositoDesdePct(); cotzRenderResumenCondicion()"></div>
-                                <div class="cotz-field"><label>Monto Depósito / Prima aportada</label><input type="number" id="cz_montoDeposito" value="0" oninput="czDepositoDesdeMonto(); cotzRenderResumenCondicion()"></div>
+                                <div class="cotz-field"><label>% Depósito / Prima aportada</label><input type="number" id="cz_pctDeposito" value="20" oninput="cz_depositoFuente = 'pct'; czDepositoDesdePct(); cotzRenderResumenCondicion()"></div>
+                                <div class="cotz-field"><label>Monto Depósito / Prima aportada</label><input type="number" id="cz_montoDeposito" value="0" oninput="cz_depositoFuente = 'monto'; czDepositoDesdeMonto(); cotzRenderResumenCondicion()"></div>
                                 <div class="cotz-field"><label for="cz_comision">Comisión % (editable)</label><input type="number" id="cz_comision" step="0.01" min="0" max="20" inputmode="decimal" title="Viene con la comisión oficial de la condición. Si la cambiás, se aplica al presionar &quot;Calcular cotización&quot;, solo para esta cotización."><div class="ident-ayuda" id="cz_comision_ayuda"></div></div>
                             </div>
                         </div>
@@ -3710,13 +3710,13 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <div class="cotz-field"><label>Marca</label><input type="text" id="cz_marca" placeholder="Ej: TOYOTA"></div>
                                 <div class="cotz-field"><label>Modelo / Código</label><input type="text" id="cz_modelo" placeholder="Ej: GPM"></div>
                                 <div class="cotz-field"><label>Año del vehículo</label><input type="number" id="cz_anio" value="2023" onchange="cotzSugerirDeposito(); cotzActualizarPlazos();"></div>
-                                <div class="cotz-field"><label>Precio del vehículo</label><input type="number" id="cz_precio" value="20000000" oninput="czDepositoDesdePct()"></div>
+                                <div class="cotz-field"><label>Precio del vehículo</label><input type="number" id="cz_precio" value="20000000" oninput="czDepositoRecalcular()"></div>
                             </div>
                             <div class="cotz-row c4">
                                 <div class="cotz-field"><label>Moneda del precio</label>
-                                <select id="cz_monedaPrecio" onchange="czDepositoDesdePct()"><option value="MISMA">Misma moneda del producto</option><option value="CRC">Colones (¢)</option><option value="USD">Dólares ($)</option></select>
+                                <select id="cz_monedaPrecio" onchange="czDepositoRecalcular()"><option value="MISMA">Misma moneda del producto</option><option value="CRC">Colones (¢)</option><option value="USD">Dólares ($)</option></select>
                             </div>
-                                <div class="cotz-field"><label>Extras (monto)</label><input type="number" id="cz_extras" value="0" oninput="czDepositoDesdePct()"></div>
+                                <div class="cotz-field"><label>Extras (monto)</label><input type="number" id="cz_extras" value="0" oninput="czDepositoRecalcular()"></div>
                             </div>
                         </div>
                         <div class="cn-grupo">
@@ -3747,7 +3747,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="cn-grupo-tit"><i data-lucide="settings-2" style="width:14px;height:14px;"></i>Otros</div>
                             <div class="cotz-row c4">
                                 <div class="cotz-field"><label>Exonerado</label><select id="cz_exonerado"><option value="NO">NO</option><option value="SI">SI</option></select></div>
-                                <div class="cotz-field"><label>Gastos legales (solo Prendario $)</label><input type="number" id="cz_gastosLegales" value="0" oninput="czDepositoDesdePct()"></div>
+                                <div class="cotz-field"><label>Gastos legales (solo Prendario $)</label><input type="number" id="cz_gastosLegales" value="0" oninput="czDepositoRecalcular()"></div>
                             </div>
                         </div>
                         <div id="cz-alerta-condicion" style="margin-top:6px;font-size:12px;"></div>
@@ -14297,6 +14297,7 @@ async function initCotizadorUI() {
     renderCotzDispositivoTable();
     cotzActualizarPlazos();
     cotzActualizarOfertas();
+    cz_depositoFuente = 'pct'; // otro producto (puede ser otra moneda): manda el %
     czDepositoDesdePct();
     cotzRenderResumenCondicion();
     if (!cotzMonedaProductoAnterior) {
@@ -14387,8 +14388,9 @@ function cotzSugerirDeposito() {
     const cond = cotzBuscarCondicion(productoId, tipoVehiculo, anio);
     if (cond && cond.deposito != null) {
         document.getElementById('cz_pctDeposito').value = Math.round(cond.deposito * 100);
+        cz_depositoFuente = 'pct';
     }
-    czDepositoDesdePct();
+    czDepositoRecalcular();
     cotzRenderResumenCondicion();
 }
 
@@ -14574,6 +14576,19 @@ function czMontoTotalActual() {
     return precio + extras + gastosLegales;
 }
 // % -> Monto (mantiene el % como referencia cuando cambia el precio/extras/moneda/tc/producto).
+// Qué digitó el ejecutivo por última vez: el % o el MONTO del depósito/prima. Si digitó el monto
+// (ej. $7.000), la cotización usa ESE monto exacto y el % se deriva de él. Antes se recalculaba el
+// monto desde el % redondeado a 2 decimales (32,56% × 21.500 = 7.000,40) y la oferta no cuadraba
+// con lo digitado. Al cambiar precio/extras/TC se respeta el dato que se digitó.
+let cz_depositoFuente = 'pct';
+function czDepositoRecalcular() {
+    if (cz_depositoFuente === 'monto') czDepositoDesdeMonto(); else czDepositoDesdePct();
+}
+// Porcentaje para el PDF: entero si lo es (30%), si no con 2 decimales (32,56%).
+function czPctLbl(x) {
+    const v = Math.round((x || 0) * 10000) / 100;
+    return (Number.isInteger(v) ? v.toFixed(0) : v.toFixed(2)) + '%';
+}
 function czDepositoDesdePct() {
     const montoDepositoEl = document.getElementById('cz_montoDeposito');
     if (!montoDepositoEl) return;
@@ -14733,6 +14748,7 @@ function cotzLimpiar() {
     cz_comisionOverride = null;
     cz_comisionOverrideKey = null;
     cz_comisionCampoKey = null;
+    cz_depositoFuente = 'pct';
     ['cz_cliente','cz_telefono','cz_marca','cz_modelo','cz_extras','cz_gastosLegales','cz_seguroVehiculo','cz_montoVida','cz_montoDeducible'].forEach(id => document.getElementById(id).value = id.startsWith('cz_extras')||id.startsWith('cz_gastos')||id.includes('monto')||id.includes('seguroVehiculo') ? 0 : '');
     const selMonedaSeguro = document.getElementById('cz_monedaSeguro');
     if (selMonedaSeguro) selMonedaSeguro.value = 'MISMA';
@@ -15044,6 +15060,12 @@ function cotzCalcular() {
 
     const montoTotal = precio + extras + gastosLegales;
     let montoDeposito = montoTotal * pctDeposito;
+    // Si el ejecutivo digitó el MONTO del depósito, se usa exacto (el % se deriva sin redondear).
+    const montoDigitado = parseFloat(g('cz_montoDeposito').value);
+    if (cz_depositoFuente === 'monto' && montoTotal > 0 && !isNaN(montoDigitado)) {
+        montoDeposito = montoDigitado;
+        pctDeposito = montoDeposito / montoTotal;
+    }
     const comisionPct = cond.comision || 0;
 
     const polizaDesempleo = g('cz_polizaDesempleo') ? g('cz_polizaDesempleo').value === 'SI' : false;
@@ -15059,6 +15081,7 @@ function cotzCalcular() {
     const ajusteDep = ofertaAjustarDeposito(oferta, { precio, moneda: prod.moneda, tc, pctDeposito, prima: prod.familia === 'CREDITO' }, 'cz_pctDeposito');
     if (ajusteDep) {
         pctDeposito = ajusteDep.pct; montoDeposito = montoTotal * pctDeposito; base.montoDeposito = montoDeposito;
+        cz_depositoFuente = 'pct'; czDepositoDesdePct();
         alerta.innerHTML += ` <span class="cotz-badge warn">${ajusteDep.aviso}</span>`;
     }
     // Requisitos de la oferta (vigencia): si no cumple, se cotiza sin ella.
@@ -15561,7 +15584,7 @@ function cotzPlantillaCredito(d) {
           ${cotzVehiculoCodigo(d) ? `<div class="cotz-line l3"><b class="k">Código</b><span class="v">${cotzVehiculoCodigo(d)}<span class="pct pct-vacio"></span></span></div>` : ''}
           ${cotzTcTxt(d) && !d.temaOferta ? `<div class="cotz-line l3"><b class="k">Tipo de cambio</b><span class="v">${cotzTcTxt(d)}<span class="pct pct-vacio"></span></span></div>` : ''}
           <div class="cotz-line l3"><b class="k">Valor del Vehículo</b><span class="v">${cotzFmtMoneda(d.montoTotal, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>
-          <div class="cotz-line l3"><b class="k">Prima Aportada</b><span class="v">${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)}<span class="pct">${(d.pctDeposito*100).toFixed(0)}%</span></span></div>
+          <div class="cotz-line l3"><b class="k">Prima Aportada</b><span class="v">${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)}<span class="pct">${czPctLbl(d.pctDeposito)}</span></span></div>
           <div class="cotz-line l3"><b class="k">Saldo a Financiar</b><span class="v">${cotzFmtMoneda(d.montoTotal-d.montoDeposito, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>
           <div class="cotz-line l3"><b class="k">Seguros adelantados</b><span class="v">${cotzFmtMoneda(d.seguroVehiculo*2, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>
           ${d.cubierto && d.cubierto.total ? `<div class="cotz-line l3"><b class="k">Seguro adicional ${d.cubierto.mesesSeguro ?? d.cubierto.meses} ${(d.cubierto.mesesSeguro ?? d.cubierto.meses) === 1 ? 'mes' : 'meses'} (${d.ofertaAplicada})</b><span class="v">${cotzFmtMoneda(d.cubierto.total, d.prod.moneda)}<span class="pct pct-vacio"></span></span></div>` : ''}
@@ -15625,7 +15648,7 @@ function cotzPlantillaLeasing(d) {
           <table class="cotz-tabla-plazos" style="margin-top:10px;">
             <tr><td class="lbl">Valor del vehículo</td>${cols.map(()=>`<td>${cotzFmtMoneda(d.montoTotal, d.prod.moneda)}</td>`).join('')}</tr>
             ${filaHTML('Plazo', c => `<b>${c.plazo}</b>`)}
-            <tr><td class="lbl">% depósito</td>${cols.map(()=>`<td>${(d.pctDeposito*100).toFixed(0)}%</td>`).join('')}</tr>
+            <tr><td class="lbl">% depósito</td>${cols.map(()=>`<td>${czPctLbl(d.pctDeposito)}</td>`).join('')}</tr>
             <tr><td class="lbl">Monto del depósito</td>${cols.map(()=>`<td>${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)}</td>`).join('')}</tr>
             ${filaHTML('Cuota total de alquiler', c => `<b>${cotzFmtMoneda(c.cuotaFinal, d.prod.moneda)}</b>`)}
             ${filaHTML('I.V.A. (13%)', c => cotzFmtMoneda(c.ivaAOP, d.prod.moneda))}
@@ -15658,9 +15681,9 @@ function cotzPlantillaLeasing(d) {
             <tr><td class="lbl">Valor de vehículo</td><td>${cotzFmtMoneda(d.montoTotal, d.prod.moneda)}</td></tr>
             <tr><td class="lbl">Incluye Extras por</td><td>${cotzFmtMoneda(d.extras, d.prod.moneda)}</td></tr>
             <tr><td class="lbl">Valor del Arrendamiento</td><td>${cotzFmtMoneda(d.montoFinanciado||0, d.prod.moneda)}</td></tr>
-            <tr><td class="lbl">Depósito garantía</td><td>${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)} <span class="pct">${(d.pctDeposito*100).toFixed(0)}%</span></td></tr>
-            <tr><td class="lbl">Opción de Compra</td><td>${cotzFmtMoneda(d.opcionCompra, d.prod.moneda)} <span class="pct">${(d.pctDeposito*100).toFixed(0)}%</span></td></tr>
-            ${abonoMonto > 0 ? `<tr><td class="lbl">Abono Extraordinario</td><td>${cotzFmtMoneda(abonoMonto, d.prod.moneda)} <span class="pct">${(abonoPct*100).toFixed(0)}%</span></td></tr>` : ''}
+            <tr><td class="lbl">Depósito garantía</td><td>${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)} <span class="pct">${czPctLbl(d.pctDeposito)}</span></td></tr>
+            <tr><td class="lbl">Opción de Compra</td><td>${cotzFmtMoneda(d.opcionCompra, d.prod.moneda)} <span class="pct">${czPctLbl(d.pctDeposito)}</span></td></tr>
+            ${abonoMonto > 0 ? `<tr><td class="lbl">Abono Extraordinario</td><td>${cotzFmtMoneda(abonoMonto, d.prod.moneda)} <span class="pct">${czPctLbl(abonoPct)}</span></td></tr>` : ''}
             ${d.comisionPct ? `<tr><td class="lbl">Comisión Única</td><td>${cotzFmtMoneda(d.comision, d.prod.moneda)} <span class="pct">${(d.comisionPct*100).toFixed(2)}%</span></td></tr>` : ''}
             <tr><td class="lbl">Seguros y dispositivo**</td><td>${cotzFmtMoneda(d.seguroVehiculo + (d.dispositivoMensual||0), d.prod.moneda)} Mensual</td></tr>
           </table>
@@ -17738,7 +17761,7 @@ function cnPlantilla(d) {
             ${cotzTcTxt(d) ? `<tr><td class="lbl">Tipo de cambio</td><td>${cotzTcTxt(d)}</td></tr>` : ''}
             <tr><td class="lbl">Valor de vehículo (lista de precios)</td><td>${cotzFmtMoneda(d.montoTotal, d.prod.moneda)}</td></tr>
             <tr><td class="lbl">Valor del Arrendamiento</td><td>${cotzFmtMoneda(d.montoFinanciado||0, d.prod.moneda)}</td></tr>
-            <tr><td class="lbl">Depósito garantía</td><td>${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)} <span class="pct">${(d.pctDeposito*100).toFixed(0)}%</span></td></tr>
+            <tr><td class="lbl">Depósito garantía</td><td>${cotzFmtMoneda(d.montoDeposito, d.prod.moneda)} <span class="pct">${czPctLbl(d.pctDeposito)}</span></td></tr>
             <tr><td class="lbl">Opción de Compra</td><td>${cotzFmtMoneda(d.opcionCompra, d.prod.moneda)}</td></tr>
             ${d.comisionPct ? `<tr><td class="lbl">Comisión</td><td>${cotzFmtMoneda(d.comision, d.prod.moneda)} <span class="pct">${(d.comisionPct*100).toFixed(2)}%</span></td></tr>` : ''}
             <tr><td class="lbl">Seguro vehicular + dispositivo**</td><td>${cotzFmtMoneda((d.seguroVehiculo||0) + (d.dispositivoMensual||0) + (d.pesosDimensiones||0), d.prod.moneda)} Mensual</td></tr>
