@@ -890,6 +890,8 @@
         .cd-ver-mas:hover { background:#F8FAFC; border-color:var(--xd-blue); color:var(--xd-blue); }
         .cd-btn.cd-btn-sec { background:#fff; color:var(--brand-dark); box-shadow:0 2px 8px rgba(0,0,0,.06); padding:10px 14px; }
         .cd-info { font-size:12px; font-weight:700; color:var(--brand-gray); }
+        .cd-burbuja-alerta { background:#FEF3C7 !important; color:#92400E !important; }
+        .cd-burbuja-alerta svg { color:#92400E !important; }
         .cd-rec-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:14px; }
         .cd-rec-card { display:grid; grid-template-columns:1fr 1fr; background:#fff; border-radius:18px; box-shadow:0 2px 10px rgba(0,0,0,.06); padding:16px 18px; }
         .cd-rec-izq { border-right:1px solid #E5E7EB; padding-right:12px; text-align:center; }
@@ -2940,7 +2942,13 @@ document.addEventListener('DOMContentLoaded', () => {
         <!-- Filtros (María, 30/12/2026): año, rango de fechas, ejecutivo, empresa/cliente, tipo de mora,
              producto, Arrendadora/Financiera, sucursal y estado -->
         <div class="cd-filtros">
-            <select id="cd-anio" onchange="renderCasosDesembolsados()" title="Año de desembolso"><option value="">Todos los años</option></select>
+            <select id="cd-anio" onchange="renderCasosDesembolsados()" title="Año de desembolso"><option value="">Año desembolso: todos</option></select>
+            <select id="cd-mes" onchange="renderCasosDesembolsados()" title="Mes de desembolso">
+                <option value="">Mes desembolso: todos</option>
+                <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option>
+                <option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option>
+                <option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+            </select>
             <div class="cd-rango">
                 <span>Desembolsado del</span>
                 <input id="cd-fecha-desde" type="date" onchange="renderCasosDesembolsados()">
@@ -2971,6 +2979,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="cd-nota">Fuente: hoja "Indicador Completo" (cartera completa; solo operaciones con saldo). Saldo = Capital Actual Dolarizado. En mora = Tipo Mora distinto de "0. Al Día". Días de atraso = Ac. Categoría = Código Estado Cartera. Año y fechas se refieren a la fecha de desembolso (apertura).</div>
 
             <!-- Recuperación (al estilo del tablero de Power BI de Recuperación), 30/12/2026 -->
+            <div class="cd-sub" style="margin:0 0 8px;">Recuperación — cartera completa al corte (no aplican Año, Mes ni fechas de desembolso)</div>
             <div class="cd-rec-row">
                 <div class="cd-rec-card" id="cd-rec-CAFSA">
                     <div class="cd-rec-izq"><div class="cd-rec-tit">Grupo CAFSA</div><div class="cd-rec-sub">Cartera al día</div>
@@ -10584,14 +10593,22 @@ async function cargarIndicadorCompleto() {
             const res = await graphCall(`${base}/range(address='A${ini}:AV${fin}')?$select=values`);
             (res && res.values ? res.values : []).forEach(r => {
                 if (!r || r[0] === '' || r[0] == null) { return; }
-                if (corr === null) { corr = /^(19|20)\d\d$/.test(String(r[8]).trim()) ? 0 : 2; }
-                const d = cdMapearFilaCompleto(r, corr);
-                if (!cdFechaCorteHoja && d.fechaActualizacion) { cdFechaCorteHoja = d.fechaActualizacion; }
+                // Cada fila puede venir en cualquiera de los dos formatos: con Año/Mes (I = año, J = mes 1–12)
+                // o sin ellos (formato del reporte: I = Q Vehículos, J = Tipo Cliente en texto).
+                const conAnioMes = /^(19|20)\d\d$/.test(String(r[8]).trim()) && /^(0?[1-9]|1[0-2])$/.test(String(r[9]).trim());
+                const corrFila = conAnioMes ? 0 : 2;
+                if (corr === null) { corr = corrFila; }
+                if (corrFila !== corr) { corr = 'mixto'; }
+                const d = cdMapearFilaCompleto(r, corrFila);
+                if (d.fechaActualizacion) {
+                    const fA = parseFechaDMY(d.fechaActualizacion), fH = parseFechaDMY(cdFechaCorteHoja);
+                    if (fA && (!fH || fA > fH)) { cdFechaCorteHoja = d.fechaActualizacion; }
+                }
                 if (d.capitalUsd > 0) { filas.push(d); }
             });
         }
         cacheIndicadorCompleto = filas;
-        console.log(`✓ Indicador Completo: ${filas.length} operaciones con saldo (corrimiento ${corr})`);
+        console.log(`✓ Indicador Completo: ${filas.length} operaciones con saldo (formato de filas: ${corr === 0 ? 'con Año/Mes' : corr === 2 ? 'reporte' : 'mixto'})`);
         return filas;
     })();
     try {
@@ -10733,8 +10750,10 @@ function cdPctAlDia(f) {
 
 function cdRenderRecuperacion() {
     if (!document.getElementById('cd-rec-CAFSA')) { return; }
-    // Los medidores respetan los filtros del módulo, salvo Arrendadora/Financiera (hay uno por empresa).
-    const lista = cdFiltrar({ ignorarEmpresa: true }).casos;
+    // Recuperación = cartera completa al corte (como el tablero de Power BI): no aplica Año, Mes ni fechas
+    // de desembolso, ni Arrendadora/Financiera (hay un medidor por empresa). Sí aplica ejecutivo,
+    // producto, sucursal, estado, tipo de mora y búsqueda.
+    const lista = cdFiltrar({ ignorarEmpresa: true, ignorarFechas: true }).casos;
     const foto = cdFotoMora(lista);
     const corte = cdFechaCorteDate() || new Date();
     const hist = cdHistorico || [];
@@ -10745,7 +10764,7 @@ function cdRenderRecuperacion() {
     const objetivoT30 = new Date(corte.getTime() - 30 * 86400000);
     const fechaT30 = hist.filter(h => h.fecha <= objetivoT30).reduce((m, h) => (!m || h.fecha > m) ? h.fecha : m, null);
     const histDe = (fecha, emp) => fecha ? hist.find(h => h.fecha.getTime() === fecha.getTime() && h.emp === emp) : null;
-    const hayFiltros = ['cd-anio', 'cd-fecha-desde', 'cd-fecha-hasta', 'cd-ejecutivo', 'cd-buscar-empresa', 'cd-tipo-mora', 'cd-producto', 'cd-sucursal', 'cd-estado']
+    const hayFiltros = ['cd-ejecutivo', 'cd-buscar-empresa', 'cd-tipo-mora', 'cd-producto', 'cd-sucursal', 'cd-estado']
         .some(id => (document.getElementById(id) || {}).value);
 
     ['CAFSA', 'FINANCIERA', 'ARRENDADORA'].forEach(e => {
@@ -10889,7 +10908,7 @@ function cdBuscarDiferido() {
 }
 
 function cdLimpiarFiltros() {
-    ['cd-anio', 'cd-fecha-desde', 'cd-fecha-hasta', 'cd-ejecutivo', 'cd-buscar-empresa', 'cd-tipo-mora',
+    ['cd-anio', 'cd-mes', 'cd-fecha-desde', 'cd-fecha-hasta', 'cd-ejecutivo', 'cd-buscar-empresa', 'cd-tipo-mora',
         'cd-producto', 'cd-empresa', 'cd-sucursal', 'cd-estado'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.value = ''; }
@@ -10948,7 +10967,8 @@ function cdEjNombre(d) {
 function cdFiltrar(opts) {
     opts = opts || {};
     const g = id => document.getElementById(id);
-    const anioF = g('cd-anio').value, ejF = g('cd-ejecutivo').value, tipoF = g('cd-tipo-mora').value;
+    const anioF = g('cd-anio').value, mesF = parseInt(g('cd-mes').value, 10) || 0;
+    const ejF = g('cd-ejecutivo').value, tipoF = g('cd-tipo-mora').value;
     const prodF = g('cd-producto').value, empF = g('cd-empresa').value, sucF = g('cd-sucursal').value, estF = g('cd-estado').value;
     const q = g('cd-buscar-empresa').value.trim().toUpperCase();
     const fDesde = g('cd-fecha-desde').value ? new Date(g('cd-fecha-desde').value + 'T00:00:00Z') : null;
@@ -10959,9 +10979,13 @@ function cdFiltrar(opts) {
         if (ejF && ej !== ejF) { return; }
         const fRef = d.fechaApertura || d.fecha;
         const anio = d.anio || (fRef ? fRef.getUTCFullYear() : null);
-        if (anioF && String(anio) !== anioF) { return; }
-        if (fDesde && (!fRef || fRef < fDesde)) { return; }
-        if (fHasta && (!fRef || fRef > fHasta)) { return; }
+        if (!opts.ignorarFechas) {
+            if (anioF && String(anio) !== anioF) { return; }
+            const mes = d.mes || (fRef ? fRef.getUTCMonth() + 1 : null);
+            if (mesF && mes !== mesF) { return; }
+            if (fDesde && (!fRef || fRef < fDesde)) { return; }
+            if (fHasta && (!fRef || fRef > fHasta)) { return; }
+        }
         if (sucF && d.sucursal !== sucF) { return; }
         if (prodF && d.producto !== prodF) { return; }
         if (empF && !opts.ignorarEmpresa && !(d.empresa || '').includes(empF)) { return; }
@@ -11007,7 +11031,11 @@ function renderCasosDesembolsados() {
     if (burbuja) {
         const hoy = new Date().toLocaleDateString('es-CR', { timeZone: 'America/Costa_Rica', day: '2-digit', month: '2-digit', year: 'numeric' });
         burbuja.style.display = '';
-        burbuja.querySelector('.val').textContent = `${hoy} 08:00 AM`;
+        const fDatos = cdFechaCorteDate();
+        const txtDatos = fDatos ? cdFechaTxt(fDatos) : '';
+        const desactualizado = !!(fDatos && txtDatos !== hoy);
+        burbuja.querySelector('.val').textContent = `${hoy} 08:00 AM` + (desactualizado ? ` · datos del ${txtDatos}` : '');
+        burbuja.classList.toggle('cd-burbuja-alerta', desactualizado);
         burbuja.title = cdFechaCorteHoja ? `Fecha en la hoja Indicador Completo: ${cdFechaCorteHoja}` : '';
     }
     cdRenderRecuperacion();
