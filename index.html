@@ -2365,6 +2365,7 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
 
     <div id="section-busqueda" class="page-section">
+        <div class="gc-carga" data-carga="busq" role="progressbar" aria-label="Avance de carga" aria-valuemin="0" aria-valuemax="100"></div>
         <div class="brand-logos-banner">
             <img class="brand-logo-cafsa" alt="CAFSA">
             <img class="brand-logo-purdy" alt="Grupo Purdy">
@@ -6025,7 +6026,7 @@ function gcCargaInicio(pct, texto) {
         gcCarga('renov', 100, 'Datos cargados');
         if (gcSeccionActiva('dashboard-renov')) renderDashboardRenovaciones();
     }
-    if (pct < 100) { gcCarga('form', pct, texto); gcCarga('ej', pct, texto); return; }
+    if (pct < 100) { gcCarga('form', pct, texto); gcCarga('ej', pct, texto); gcCarga('busq', pct, texto); return; }
     // Fin: Formalización y Gerencia Comercial necesitan las hojas "Indicador" y "Casos"
     const falta = !cacheIndicador.length ? 'Indicador' : (!cacheCasos || !cacheCasos.length) ? 'Casos' : '';
     ['form', 'ej'].forEach(c => falta
@@ -6035,7 +6036,7 @@ function gcCargaInicio(pct, texto) {
 }
 function gcCargaInicioError(msg) {
     gcInicioFallo = msg || 'error desconocido';
-    ['form', 'ej', 'renov', 'pend'].forEach(c => { if (gcCargaEstado[c]?.activa) gcCargaError(c, 'No se pudo completar la carga: ' + gcInicioFallo); });
+    ['form', 'ej', 'renov', 'pend', 'busq'].forEach(c => { if (gcCargaEstado[c]?.activa) gcCargaError(c, 'No se pudo completar la carga: ' + gcInicioFallo); });
 }
 
 async function onAuthenticated() {
@@ -7299,14 +7300,16 @@ async function cargarTvsD(){
 async function cargarDatosExcel() {
     try {
         document.getElementById("status-text").innerText = "Sincronizando datos...";
+        gcCarga('busq', 10, 'Leyendo la hoja Casos…');
         const res = await graphCall(`/drives/${driveId}/items/${fileId}/workbook/worksheets/${EXCEL_CONFIG.sheetName}/usedRange`);
         cacheCasos = res.values;
         nextRow = cacheCasos.length + 1;
         document.getElementById("status-text").innerText = `Conectado. Total casos: ${cacheCasos.length - 1}`;
         filtrarPrincipal();
         filtrarMIRA();
+        gcCarga('busq', 100, 'Datos cargados');
 
-    } catch (e) { showToast("Error carga: " + e.message, "error"); }
+    } catch (e) { showToast("Error carga: " + e.message, "error"); gcCargaError('busq', 'No se pudo cargar la hoja "Casos". Volvé a intentar con el botón de refrescar.'); }
 }
 
 // ── Vista Desembolsados (hoja DESEMBOLSO2026) ─────────────
@@ -10641,6 +10644,15 @@ function cdNum(v) {
     return parseFloat(s) || 0;
 }
 
+// "Fecha Actualizacion" puede venir como texto ("29/12/2026 08:56 AM") o como fecha de Excel (número de serie).
+// El número se pasa a texto dd/mm/aaaa hh:mm; si no, la fecha real de los datos no se reconocía y se tomaba la de hoy.
+function cdFechaHoraTxt(x) {
+    const s = (x == null ? '' : x).toString().trim();
+    if (!/^\d{5}(\.\d+)?$/.test(s)) { return s; }
+    const f = parseFechaDMY(parseFloat(s)), dd = n => String(n).padStart(2, '0');
+    return `${dd(f.getUTCDate())}/${dd(f.getUTCMonth() + 1)}/${f.getUTCFullYear()} ${dd(f.getUTCHours())}:${dd(f.getUTCMinutes())}`;
+}
+
 function cdMapearFilaCompleto(r, corr) {
     // c = índice según los títulos de la hoja (formato "Indicador"); corr = corrimiento de los datos
     const v = c => r[c >= 10 ? c - corr : c];
@@ -10656,7 +10668,7 @@ function cdMapearFilaCompleto(r, corr) {
         ejecutivo: txt(27), sucursal: txt(28), arregloTarjeta: txt(29).toUpperCase(),
         capitalUsd: cdNum(v(34)), estadoCartera: txt(36), recuperacion: txt(37), diasAtraso: cdNum(v(38)),
         tasa: cdNum(v(39)), productoLargo: txt(41), producto: txt(42) || 'Sin producto', rangoTasa: txt(43),
-        tipoMora: txt(44), plazoCancelacion: txt(45), fechaActualizacion: txt(46), pmp: txt(47)
+        tipoMora: txt(44), plazoCancelacion: txt(45), fechaActualizacion: cdFechaHoraTxt(v(46)), pmp: txt(47)
     };
 }
 
@@ -10867,11 +10879,11 @@ function cdRenderRecuperacion() {
     const corte = cdFechaCorteDate() || new Date();
     const hist = cdHistoricoConPBI();
     const mesTxt = d => MESES_XD[d.getUTCMonth()].toLowerCase();
-    // Cierre anterior = última foto del mes anterior; T-30 = foto más cercana a 30 días antes del corte
+    // Cierre anterior = última foto del mes anterior; T-30 = foto más cercana a 30 días antes del corte (hasta 3 días de diferencia; si no hay, —)
     const ultimoMesAnt = hist.filter(h => h.fecha < new Date(Date.UTC(corte.getUTCFullYear(), corte.getUTCMonth(), 1)))
         .reduce((m, h) => (!m || h.fecha > m) ? h.fecha : m, null);
     const objetivoT30 = new Date(corte.getTime() - 30 * 86400000);
-    const fechaT30 = hist.filter(h => h.fecha <= objetivoT30).reduce((m, h) => (!m || h.fecha > m) ? h.fecha : m, null);
+    const fechaT30 = hist.filter(h => h.fecha <= objetivoT30 && objetivoT30 - h.fecha <= 3 * 86400000).reduce((m, h) => (!m || h.fecha > m) ? h.fecha : m, null);
     const histDe = (fecha, emp) => fecha ? hist.find(h => h.fecha.getTime() === fecha.getTime() && h.emp === emp) : null;
     const hayFiltros = ['cd-ejecutivo', 'cd-buscar-empresa', 'cd-tipo-mora', 'cd-producto', 'cd-sucursal', 'cd-estado']
         .some(id => (document.getElementById(id) || {}).value);
