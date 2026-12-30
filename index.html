@@ -1397,6 +1397,16 @@
         .cotz-tabla-plazos td { border:1px solid #E2E8F0; padding:6px 10px; }
         .cotz-tabla-plazos td.lbl { background:#F1F5F9; font-weight:700; color:#132A54; white-space:nowrap; }
         .cotz-tabla-plazos tr:first-child td.lbl { background:#0B1E3F; color:#fff; text-align:center; }
+        /* Barra de avance de carga de los dashboards (ver gcCarga) */
+        .gc-carga { display:none; background:#fff; border-radius:12px; padding:12px 16px; margin-bottom:16px; box-shadow:0 2px 12px rgba(0,0,0,.06); font-size:12px; font-weight:700; color:var(--brand-dark); text-align:left; }
+        .gc-carga.on { display:block; }
+        .gc-carga-txt { display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; }
+        .gc-carga-riel { height:8px; border-radius:8px; background:#E2E8F0; overflow:hidden; }
+        .gc-carga-riel div { height:100%; width:0; border-radius:8px; background:var(--xd-blue); transition:width .35s ease; }
+        .gc-carga.error .gc-carga-txt { color:var(--brand-red); }
+        .gc-carga.error .gc-carga-riel div { background:var(--brand-red); }
+        @media (prefers-reduced-motion: reduce) { .gc-carga-riel div { transition:none; } }
+        @media print { .gc-carga { display:none !important; } }
     </style>
 </head>
 <body>
@@ -1785,6 +1795,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <div id="pe-vista-pendientes">
+                <div class="gc-carga" data-carga="pend" role="progressbar" aria-label="Avance de carga" aria-valuemin="0" aria-valuemax="100"></div>
                 <div id="pe-dashboard" class="pe-dashboard"></div>
                 <div id="pe-dashboard-formalizador"></div>
 
@@ -1825,6 +1836,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <label style="font-size:12px;font-weight:700;color:var(--brand-dark);">Mes:</label>
                     <select id="pe-rend-filtro-mes" onchange="aplicarFiltroMesRendimiento()" style="font-size:12px;font-weight:600;border-radius:8px;border:1px solid var(--border);padding:7px 12px;background:#fff;"><option value="">-- Todos los meses --</option></select>
                 </div>
+                <div class="gc-carga" data-carga="rend" role="progressbar" aria-label="Avance de carga" aria-valuemin="0" aria-valuemax="100"></div>
                 <div id="pe-rend-status" style="color:var(--brand-gray);font-size:13px;padding:10px 0;"></div>
                 <div class="pe-form-grid" style="grid-template-columns:1fr 1fr;">
                     <div class="xd-card">
@@ -1902,6 +1914,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </button>
                     </div>
                 </div>
+                <div class="gc-carga" data-carga="anal" role="progressbar" aria-label="Avance de carga" aria-valuemin="0" aria-valuemax="100"></div>
                 <div id="pa-status" style="color:var(--brand-gray);font-size:13px;padding:10px 0;"></div>
 
                 <div class="xd-kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
@@ -2927,6 +2940,7 @@ document.addEventListener('DOMContentLoaded', () => {
          AI Capital Actual Dolarizado, AU Fecha Actualización). -->
     <div id="section-casos-desembolsados" class="page-section">
       <div style="padding:16px 20px 0;">
+        <div class="gc-carga" data-carga="desemb" role="progressbar" aria-label="Avance de carga" aria-valuemin="0" aria-valuemax="100"></div>
         <div class="xd-topbar">
             <div class="brand-logos-row" style="margin-right:16px;">
                 <img class="brand-logo-cafsa" alt="CAFSA">
@@ -3132,6 +3146,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <!-- ══════════════ DASHBOARD EJECUTIVOS ══════════════ -->
     <div id="section-dashboard-ej" class="page-section">
       <div style="padding:16px 20px 0;">
+        <div class="gc-carga" data-carga="ej" role="progressbar" aria-label="Avance de carga" aria-valuemin="0" aria-valuemax="100"></div>
         <div class="xd-topbar">
             <div class="brand-logos-row" style="margin-right:16px;">
                 <img class="brand-logo-cafsa" alt="CAFSA">
@@ -3538,6 +3553,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     <!-- ══════════════ DASHBOARD RENOVACIONES ══════════════ -->
     <div id="section-dashboard-renov" class="page-section">
+        <div class="gc-carga" data-carga="renov" role="progressbar" aria-label="Avance de carga" aria-valuemin="0" aria-valuemax="100"></div>
         <div class="xd-topbar">
             <div class="xd-title" id="ren-titulo">Dashboard de Renovaciones</div>
             <div style="font-size:12px;color:var(--brand-gray);margin-right:14px;" id="ren-corte"></div>
@@ -3589,7 +3605,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
 
         <div id="sac-cargando" style="display:none;background:#fff;border-radius:16px;padding:30px;text-align:center;color:var(--brand-gray);box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:16px;">
-            <div class="spinner-lg" style="margin:0 auto 10px;"></div>Leyendo la hoja DASHBOARD de AREA DE TRABAJO V03.xlsx...
+            <div class="gc-carga" style="box-shadow:none;padding:0;margin:0;" data-carga="sac" role="progressbar" aria-label="Avance de carga" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
         <div id="sac-vacio" style="display:none;background:#fff;border-radius:16px;padding:40px;text-align:center;color:var(--brand-gray);box-shadow:0 2px 12px rgba(0,0,0,.06);">
             <i data-lucide="file-x" style="width:34px;height:34px;margin-bottom:10px;"></i>
@@ -3699,6 +3715,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     <!-- ===================== SECCIÓN: DASHBOARD FORMALIZACIÓN ===================== -->
     <div id="section-dashboard-formalizacion" class="page-section">
+        <div class="gc-carga" data-carga="form" role="progressbar" aria-label="Avance de carga" aria-valuemin="0" aria-valuemax="100"></div>
         <div class="brand-logos-banner">
             <img class="brand-logo-cafsa" alt="CAFSA">
             <img class="brand-logo-purdy" alt="Grupo Purdy">
@@ -5964,6 +5981,63 @@ async function renovarTokenSilencioso() {
 async function signIn() { await msalInstance.loginRedirect({ scopes: ["Files.ReadWrite.All", "Sites.ReadWrite.All"] }); }
 async function signOut() { await msalInstance.logoutRedirect(); }
 
+// ═══════════ Barra de avance de carga de los dashboards ═══════════
+// gcCarga(clave, pct, texto): pinta la barra [data-carga=clave]. El % son pasos o filas ya leídos,
+// no un tiempo estimado. No retrocede mientras está activa; con 100 se completa y se oculta sola.
+const gcCargaEstado = {};
+function gcCarga(clave, pct, texto, error) {
+    const e = gcCargaEstado[clave] = gcCargaEstado[clave] || { pct: 0, activa: false };
+    clearTimeout(e.timer);
+    e.pct = Math.round(Math.min(100, e.activa ? Math.max(e.pct, pct) : pct));
+    e.activa = !error && e.pct < 100;
+    document.querySelectorAll(`[data-carga="${clave}"]`).forEach(b => {
+        if (!b.firstChild) b.innerHTML = '<div class="gc-carga-txt"><span></span><span></span></div><div class="gc-carga-riel"><div></div></div>';
+        const [t, p] = b.querySelectorAll('.gc-carga-txt span');
+        t.textContent = texto || 'Cargando datos…';
+        p.textContent = e.pct + '%';
+        b.querySelector('.gc-carga-riel div').style.width = e.pct + '%';
+        b.setAttribute('aria-valuenow', e.pct);
+        b.setAttribute('aria-valuetext', `${e.pct}% ${t.textContent}`);
+        b.classList.toggle('error', !!error);
+        b.classList.add('on');
+    });
+    if (!error && e.pct >= 100) e.timer = setTimeout(() => gcCargaOcultar(clave), 600);
+}
+function gcCargaError(clave, texto) { gcCarga(clave, (gcCargaEstado[clave] || {}).pct || 0, texto, true); }
+function gcCargaOcultar(clave) {
+    if (gcCargaEstado[clave]) gcCargaEstado[clave].activa = false;
+    document.querySelectorAll(`[data-carga="${clave}"]`).forEach(b => b.classList.remove('on'));
+}
+const gcSeccionActiva = id => !!document.getElementById('section-' + id)?.classList.contains('active');
+
+// Carga inicial: la comparten los dashboards que se llenan al iniciar sesión.
+let gcInicioFallo = '';
+function gcCargaInicio(pct, texto) {
+    // Pendientes Ejecutivo solo necesita la lista de hojas (35 %); el resto de su barra lo pone cargarDatosPendientes.
+    if (pct < 35) gcCarga('pend', pct, texto);
+    else if (pct === 35) {
+        if (gcSeccionActiva('pendientes-ejecutivo')) initPendientesEjecutivoUI();
+        if (!gcSeccionActiva('pendientes-ejecutivo') || !(pendState.hojas || []).length) gcCargaOcultar('pend');
+    }
+    // Renovaciones queda lista en el 80 %
+    if (pct < 80) gcCarga('renov', pct / 0.8, texto);
+    else if (pct === 80) {
+        gcCarga('renov', 100, 'Datos cargados');
+        if (gcSeccionActiva('dashboard-renov')) renderDashboardRenovaciones();
+    }
+    if (pct < 100) { gcCarga('form', pct, texto); gcCarga('ej', pct, texto); return; }
+    // Fin: Formalización y Gerencia Comercial necesitan las hojas "Indicador" y "Casos"
+    const falta = !cacheIndicador.length ? 'Indicador' : (!cacheCasos || !cacheCasos.length) ? 'Casos' : '';
+    ['form', 'ej'].forEach(c => falta
+        ? gcCargaError(c, `No se pudo cargar la hoja "${falta}". Recargá la página para volver a intentar.`)
+        : gcCarga(c, 100, 'Datos cargados'));
+    if (!falta && gcSeccionActiva('dashboard-ej')) renderDashboardEj(); // si se abrió antes de que llegara "Casos"
+}
+function gcCargaInicioError(msg) {
+    gcInicioFallo = msg || 'error desconocido';
+    ['form', 'ej', 'renov', 'pend'].forEach(c => { if (gcCargaEstado[c]?.activa) gcCargaError(c, 'No se pudo completar la carga: ' + gcInicioFallo); });
+}
+
 async function onAuthenticated() {
     document.getElementById("login-overlay").style.display = "none";
     try { const lf = document.getElementById('lgFrame'); if (lf) { lf.srcdoc = ''; lf.removeAttribute('data-listo'); } } catch (e) {}
@@ -5983,6 +6057,7 @@ async function onAuthenticated() {
     }
     
     try {
+        gcCargaInicio(3, 'Conectando con SharePoint…');
         const driveRes = await graphCall(EXCEL_CONFIG.driveUrl);
         driveId = driveRes.id;
         const search = await buscarEnDrive(driveId, EXCEL_CONFIG.fileName);
@@ -5998,6 +6073,7 @@ async function onAuthenticated() {
         if (!file) throw new Error(`Archivo "${EXCEL_CONFIG.fileName}" no encontrado. Archivos disponibles: ${search.value.map(f=>f.name).join(', ')}`);
         fileId = file.id;
 
+        gcCargaInicio(10, 'Ubicando los archivos…');
         // Buscar todos los archivos xlsx en el drive de una sola vez
         const allFiles = await buscarEnDrive(driveId, '.xlsx');
         const allXlsx = allFiles?.value || [];
@@ -6058,6 +6134,7 @@ async function onAuthenticated() {
             cargarCatalogoBase().then(ok => { if (ok && typeof cnActualizarEstadoCatalogo === 'function') cnActualizarEstadoCatalogo(); }).catch(() => {});
         }
 
+        gcCargaInicio(20, 'Ubicando los archivos…');
         // "Cotizaci.xlsx" — condiciones/registro de los 4 cotizadores (Usados, Nuevos, Purdy
         // Cuotas, Motos). Se resuelve por su link para compartir (más confiable que la búsqueda
         // por nombre que usaba antes cotzResolverArchivo(), la cual a veces no lo encontraba y
@@ -6155,6 +6232,7 @@ async function onAuthenticated() {
             }
         }
 
+        gcCargaInicio(28, 'Ubicando los archivos…');
         // "Dashboard_Renovaciones_*.xlsx" — vive en el sitio "ComercialCafsa" (mismo sitio que
         // BASE_COTIZADORES_CONFIG, distinto de "RepositoriodeCasos"). Se resuelve por el link
         // directo que dio María y, si eso falla, por nombre en el drive de ese sitio.
@@ -6184,13 +6262,18 @@ async function onAuthenticated() {
         }
 
         try { await initPendientesEjecutivoConfig(); } catch(ePE) { console.warn('No se pudo preparar Pendientes Ejecutivo:', ePE.message); }
+        gcCargaInicio(35, 'Leyendo desembolsos…');
 
         // DESEMBOLSO2026 está en Casos en trámite (fileId principal) — cargar siempre
         await cargarDesembolsos();
+        gcCargaInicio(45, 'Leyendo estados de aprobación…');
         await cargarEstadoAprobacion();
+        gcCargaInicio(55, 'Leyendo la hoja Indicador…');
         await cargarIndicador();
+        gcCargaInicio(70, 'Leyendo solicitudes y renovaciones…');
         try { await cargarSolicitudAnalisis(); } catch(eSolAnalisis) { console.warn('No se pudo cargar "Solicitud de Análisis.xlsx":', eSolAnalisis.message); }
         try { await cargarDashboardRenovaciones(); } catch(eRenov) { console.warn('No se pudo cargar el Dashboard de Renovaciones:', eRenov.message); }
+        gcCargaInicio(80, 'Leyendo metas…');
         // Fila 1: headers (EMPRESA, Enero, Febrero...Diciembre) → cols A:M
         // Fila 2: ARRENDADORA          → meses en cols B:M (índices 1-12)
         // Fila 3: FINANCIERA COLONES   → meses en cols B:M (índices 1-12)
@@ -6288,8 +6371,9 @@ async function onAuthenticated() {
             }
         } catch(eMe){ console.warn('Conso_Meta:', eMe.message); window.cacheMetasEj=[]; }
 
-        cargarDatosExcel();
-    } catch (e) { showToast("Error inicial: " + e.message, "error"); }
+        gcCargaInicio(90, 'Leyendo la hoja Casos…');
+        cargarDatosExcel().then(() => gcCargaInicio(100));
+    } catch (e) { showToast("Error inicial: " + e.message, "error"); gcCargaInicioError(e.message); }
 }
 
 
@@ -6788,6 +6872,7 @@ function renKpiCard(label, value, foot, colorVar) {
 function renderDashboardRenovaciones() {
     const vacio = document.getElementById('ren-vacio');
     const cont = document.getElementById('ren-contenido');
+    if (!cacheRenovaciones && gcCargaEstado.renov?.activa) { if (cont) cont.style.display = 'none'; return; } // aún cargando: se ve la barra
     if (!cacheRenovaciones) {
         if (vacio) {
             vacio.style.display = 'block';
@@ -10590,6 +10675,7 @@ async function cargarIndicadorCompleto() {
             const fin = Math.min(total, ini + CD_BLOQUE_FILAS - 1);
             const el = document.getElementById('cd-info');
             if (el) { el.textContent = `Cargando Indicador Completo… ${Math.round((ini - 2) / Math.max(1, total - 1) * 100)}%`; }
+            gcCarga('desemb', (ini - 2) / Math.max(1, total - 1) * 100, `Leyendo Indicador Completo… ${(ini - 2).toLocaleString('es-CR')} de ${(total - 1).toLocaleString('es-CR')} filas`);
             const res = await graphCall(`${base}/range(address='A${ini}:AV${fin}')?$select=values`);
             (res && res.values ? res.values : []).forEach(r => {
                 if (!r || r[0] === '' || r[0] == null) { return; }
@@ -10630,6 +10716,29 @@ const CD_REC_METAS = { CAFSA: null, FINANCIERA: 0.945, ARRENDADORA: 0.95 };   //
 const CD_REC_MIN = 0.80;                                                       // escala del medidor: 80 %–100 %
 let cdHistorico = null;                // [{fecha: Date, emp, total, alDia, t1, t2, t3, t4, ops}]
 let cdHistGuardado = false;
+// Cartera AL DÍA de Grupo CAFSA por día del mes, copiada del Power BI "Porcentaje de Cartera Al Día"
+// (capturas de María, 30/12/2026): [día, % al día, saldo al día USD]. Cubre los días visibles: 1 al 18 y el 30.
+// Solo se usa para mostrar; no se escribe en "Historico Mora", y una foto guardada del mismo día la reemplaza.
+const CD_HIST_PBI = {
+    '2026-9': [[1,95.53,368679542],[2,95.13,366451696],[3,85.15,327786007],[4,82.40,316844131],[5,82.74,318027081],[6,83.25,319922036],[7,85.22,327565237],[8,86.23,331435512],[9,86.94,334408391],[10,87.57,336841678],[11,87.38,336106215],[12,87.03,334712237],[13,87.18,335250445],[14,88.13,339058115],[15,86.08,331137376],[16,87.37,336200242],[17,87.67,337667116],[18,88.85,342242939],[30,94.68,366379930]],
+    '2026-10': [[1,95.41,368146873],[2,94.83,365223620],[3,83.16,320161117],[4,83.94,323083406],[5,86.89,334098039],[6,83.22,320041589],[7,84.88,326758538],[8,86.82,334433881],[9,87.49,337177942],[10,87.37,336634049],[11,87.47,336964026],[12,88.28,340212749],[13,86.66,334284209],[14,87.08,335723159],[15,87.95,339390504],[16,88.28,340891676],[17,87.78,338909321],[18,87.94,339499421],[30,94.53,368671979]],
+    '2026-11': [[1,95.38,372388656],[2,95.51,372235773],[3,84.20,327903449],[4,80.82,314412284],[5,83.17,323284799],[6,84.40,328362209],[7,84.59,329043645],[8,84.94,330361460],[9,86.30,335643039],[10,85.61,332976961],[11,86.35,335925541],[12,86.78,337737417],[13,87.31,340202737],[14,86.93,338635875],[15,87.12,339350493],[16,88.20,343457671],[17,86.82,338218060],[18,87.40,340946908],[30,94.75,376691617]],
+    '2026-12': [[1,94.97,377183598],[2,95.20,377712945],[3,83.45,331223131],[4,79.44,315393635],[5,79.52,258766334],[6,80.02,260328801],[7,83.04,329328369],[8,84.34,334350144],[9,86.68,341951103],[10,87.72,347617097],[11,87.63,348019442],[12,87.29,346984065],[13,87.49,347703367],[14,88.47,351702336],[15,87.88,349680962],[16,88.05,350793362],[17,88.40,352540528],[18,89.06,356955752]]
+};
+// Fotos guardadas + los días del Power BI que no tienen foto. total = saldo al día ÷ %; los tramos no se conocen.
+function cdHistoricoConPBI() {
+    const hist = cdHistorico || [];
+    const previos = [];
+    Object.entries(CD_HIST_PBI).forEach(([k, dias]) => {
+        const [a, m] = k.split('-').map(Number);
+        dias.forEach(([dia, pct, saldo]) => {
+            const fecha = new Date(Date.UTC(a, m - 1, dia));
+            if (hist.some(h => h.emp === 'CAFSA' && h.fecha.getTime() === fecha.getTime())) { return; }
+            previos.push({ fecha, emp: 'CAFSA', total: saldo / (pct / 100), alDia: saldo, t1: null, t2: null, t3: null, t4: null, ops: null });
+        });
+    });
+    return previos.concat(hist);
+}
 const cdRec = { emp: 'CAFSA', tramo: 'alDia' };
 
 function cdTramo(d) {
@@ -10756,7 +10865,7 @@ function cdRenderRecuperacion() {
     const lista = cdFiltrar({ ignorarEmpresa: true, ignorarFechas: true }).casos;
     const foto = cdFotoMora(lista);
     const corte = cdFechaCorteDate() || new Date();
-    const hist = cdHistorico || [];
+    const hist = cdHistoricoConPBI();
     const mesTxt = d => MESES_XD[d.getUTCMonth()].toLowerCase();
     // Cierre anterior = última foto del mes anterior; T-30 = foto más cercana a 30 días antes del corte
     const ultimoMesAnt = hist.filter(h => h.fecha < new Date(Date.UTC(corte.getUTCFullYear(), corte.getUTCMonth(), 1)))
@@ -10800,33 +10909,35 @@ function cdRenderRecuperacion() {
         const f = foto[e], p = k => f.total ? (f[k] / f.total * 100).toFixed(1) + '%' : '—';
         return `<tr><td>${nombres[e]}</td><td class="num"><b>${p('alDia')}</b></td><td class="num">${p('t1')}</td><td class="num">${p('t2')}</td><td class="num">${p('t3')}</td><td class="num">${p('t4')}</td></tr>`;
     }).join('');
-    const dias = [...new Set(hist.map(h => h.fecha.getTime()))].length;
+    const dias = [...new Set((cdHistorico || []).map(h => h.fecha.getTime()))].length;
     document.getElementById('cd-rec-hist-nota').textContent = dias
         ? `Histórico guardado: ${dias} ${dias === 1 ? 'día' : 'días'} de corte (hoja "${CD_HOJA_HIST}").` + (hayFiltros ? ' Con filtros, cierre anterior y T-30 no se comparan (el histórico es de toda la cartera).' : '')
-        : `Todavía no hay histórico: cierre anterior, T-30 y la tendencia diaria se llenan a medida que se guarda un corte por día (hoja "${CD_HOJA_HIST}").`;
+        : `La app todavía no guardó cortes propios: Financiera, Arrendadora y los demás tramos se llenan a medida que se guarda un corte por día (hoja "${CD_HOJA_HIST}").`;
+    document.getElementById('cd-rec-hist-nota').textContent += ' Setiembre a diciembre 2026, Grupo CAFSA al día: cifras del Power BI (días 1 al 18 y 30).';
 
     // Tendencia por día del mes: últimos 4 meses del histórico + el corte actual
     const emp = cdRec.emp, tramo = cdRec.tramo;
-    const puntos = hist.filter(h => h.emp === emp).map(h => ({ fecha: h.fecha, v: h.total ? h[tramo] / h.total * 100 : null }));
+    const puntos = hist.filter(h => h.emp === emp && h[tramo] != null).map(h => ({ fecha: h.fecha, v: h.total ? h[tramo] / h.total * 100 : null, saldo: h[tramo] }));
     const fAct = hayFiltros ? null : foto[emp];
     if (fAct && fAct.total && !puntos.some(p => p.fecha.getTime() === corte.getTime())) {
-        puntos.push({ fecha: corte, v: fAct[tramo] / fAct.total * 100 });
+        puntos.push({ fecha: corte, v: fAct[tramo] / fAct.total * 100, saldo: fAct[tramo] });
     }
     const claveMes = d => d.getUTCFullYear() * 12 + d.getUTCMonth();
     const meses = [...new Set(puntos.map(p => claveMes(p.fecha)))].sort((a, b) => a - b).slice(-4);
     const estilos = ['#CBD5E1', '#94A3B8', '#475569', '#111827'];
     const datasets = meses.map((km, i) => {
-        const data = Array(31).fill(null);
-        puntos.filter(p => claveMes(p.fecha) === km).forEach(p => { data[p.fecha.getUTCDate() - 1] = p.v == null ? null : +p.v.toFixed(2); });
+        const data = Array(31).fill(null), saldos = Array(31).fill(null);
+        puntos.filter(p => claveMes(p.fecha) === km).forEach(p => { data[p.fecha.getUTCDate() - 1] = p.v == null ? null : +p.v.toFixed(2); saldos[p.fecha.getUTCDate() - 1] = p.saldo; });
         const actual = i === meses.length - 1;
-        return { label: MESES_XD[km % 12] + ' ' + Math.floor(km / 12), data, spanGaps: true, borderColor: estilos[estilos.length - meses.length + i],
+        return { label: MESES_XD[km % 12] + ' ' + Math.floor(km / 12), data, saldos, spanGaps: true, borderColor: estilos[estilos.length - meses.length + i],
             backgroundColor: estilos[estilos.length - meses.length + i], borderDash: actual ? [] : [4, 4], borderWidth: actual ? 2.5 : 1.5,
             pointRadius: actual ? 4 : 0, tension: .25 };
     });
     mkChart('cd-chart-rec-tend', { type: 'line', data: { labels: Array.from({ length: 31 }, (_, i) => String(i + 1)), datasets },
         options: { responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
             plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 14 } },
-                tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw}%` } }, datalabels: { display: false } },
+                tooltip: { callbacks: { title: its => its.length ? 'Día ' + its[0].label : '', label: ctx => `${ctx.dataset.label}: ${ctx.raw.toFixed(2)}% · Saldo $${Math.round(ctx.dataset.saldos[ctx.dataIndex] || 0).toLocaleString('es-CR')}` } }, datalabels: { display: false } },
             scales: { x: { grid: { display: false }, ticks: { font: { size: 9 } } },
                 y: { ticks: { font: { size: 9 }, callback: v => v + '%' }, grid: { color: '#F1F5F9' } } } } });
 }
@@ -11007,12 +11118,20 @@ function renderCasosDesembolsados() {
     if (!sec) { return; }
     if (!cacheIndicadorCompleto) {
         const info = document.getElementById('cd-info');
+        if (!fileId) { // se abrió antes de ubicar el Excel: esperar en vez de fallar
+            if (gcInicioFallo) { gcCargaError('desemb', 'No se pudo completar la carga: ' + gcInicioFallo); return; }
+            gcCarga('desemb', 0, 'Conectando con SharePoint…');
+            setTimeout(renderCasosDesembolsados, 600);
+            return;
+        }
         if (info) { info.textContent = 'Cargando Indicador Completo…'; }
+        gcCarga('desemb', 0, 'Abriendo Indicador Completo…');
         Promise.all([cargarIndicadorCompleto(), cdCargarHistorico()])
-            .then(() => { renderCasosDesembolsados(); return cdGuardarFotoSiFalta(); })
+            .then(() => { gcCarga('desemb', 100, 'Datos cargados'); renderCasosDesembolsados(); return cdGuardarFotoSiFalta(); })
             .then(() => { if (document.getElementById('cd-rec-CAFSA')) { cdRenderRecuperacion(); } })
             .catch(e => {
                 console.error('Indicador Completo:', e);
+                if (!cacheIndicadorCompleto) { gcCargaError('desemb', 'No se pudo cargar la hoja Indicador Completo.'); }
                 if (info) { info.textContent = 'No se pudo cargar la hoja Indicador Completo. Volvé a intentar.'; }
                 if (typeof mostrarToast === 'function') { mostrarToast('No se pudo cargar la hoja Indicador Completo', 'error'); }
             });
@@ -12461,7 +12580,9 @@ async function cargarDatosPendientes() {
     }
     try {
         if (cont) cont.innerHTML = '<p style="padding:20px;color:var(--brand-gray);">Cargando...</p>';
+        gcCarga('pend', 40, `Leyendo la hoja ${pendState.hoja}…`);
         pendState.filas = await cargarFilasHojaPendiente(cfg, pendState.hoja);
+        gcCarga('pend', 75, 'Leyendo el checklist…');
 
         console.log(`✓ Pendientes Ejecutivo [${pendState.empresa} / ${pendState.hoja}]: ${pendState.filas.length} filas`);
         renderFiltrosPendientes();
@@ -12473,7 +12594,9 @@ async function cargarDatosPendientes() {
             await cargarChecklistDetalle(pendState.empresa);
             renderPendientesTabla();
         }
+        gcCarga('pend', 100, 'Datos cargados');
     } catch (e) {
+        gcCargaError('pend', `No se pudo cargar la hoja "${pendState.hoja}".`);
         console.warn('Error cargando hoja de Pendientes Ejecutivo:', e.message);
         if (cont) cont.innerHTML = `<p style="padding:20px;color:var(--brand-red);">No se pudo cargar la hoja "${pendState.hoja}": ${e.message}</p>`;
         pendState.filas = [];
@@ -12610,7 +12733,8 @@ async function cargarRendimientoPendientes() {
     const hojasValidas = (pendHojasCache[pendState.empresa] || []).filter(h => MESES_NOMBRE_XD.includes(h.toString().toUpperCase().trim()));
     if (!hojasValidas.length) { if (status) status.textContent = 'No hay hojas de meses disponibles para calcular rendimiento.'; return; }
 
-    if (status) status.textContent = `Cargando ${hojasValidas.length} meses...`;
+    let mesesListos = 0;
+    gcCarga('rend', 3, `Leyendo ${hojasValidas.length} meses…`);
     try {
         const porMes = await Promise.all(hojasValidas.map(async (hoja) => {
             try {
@@ -12619,7 +12743,7 @@ async function cargarRendimientoPendientes() {
             } catch (e) {
                 console.warn(`No se pudo cargar la hoja ${hoja} para Rendimiento:`, e.message);
                 return { mes: hoja.toString().toUpperCase().trim(), filas: [] };
-            }
+            } finally { mesesListos++; gcCarga('rend', mesesListos / hojasValidas.length * 95, `Leyendo meses… ${mesesListos} de ${hojasValidas.length}`); }
         }));
         // Ordenar cronológicamente (ENERO..DICIEMBRE), no alfabéticamente.
         porMes.sort((a, b) => MESES_NOMBRE_XD.indexOf(a.mes) - MESES_NOMBRE_XD.indexOf(b.mes));
@@ -12627,7 +12751,9 @@ async function cargarRendimientoPendientes() {
         pendRendimientoCache[pendState.empresa] = porMes;
         if (status) status.textContent = '';
         renderGraficosRendimiento(porMes);
+        gcCarga('rend', 100, 'Datos cargados');
     } catch (e) {
+        gcCargaOcultar('rend');
         console.warn('Error cargando Gráficos de Rendimiento:', e.message);
         if (status) status.textContent = 'Error al calcular el rendimiento: ' + e.message;
     }
@@ -12984,18 +13110,23 @@ function renderEnviadosArchivar(enviados) {
 
 async function cargarPanelAnalisis(forzar) {
     const status = document.getElementById('pa-status');
-    if (status) status.textContent = `Cargando "${ARCHIVO_CONFIG.nombreArchivo}" (hoja ${ARCHIVO_CONFIG.sheetName}) y EXPEDIENTES PARA ARCHIVAR...`;
+    let archivosListos = 0;
+    const paso = v => { archivosListos++; gcCarga('anal', archivosListos * 45, `Leyendo archivos… ${archivosListos} de 2`); return v; };
+    if (status) status.textContent = '';
+    gcCarga('anal', 5, `Leyendo "${ARCHIVO_CONFIG.nombreArchivo}" y EXPEDIENTES PARA ARCHIVAR…`);
     try {
         const [filas, enviados] = await Promise.all([
-            cargarDatosArchivo(forzar),
-            cargarEnviadosArchivar(forzar)
+            cargarDatosArchivo(forzar).then(paso),
+            cargarEnviadosArchivar(forzar).then(paso)
         ]);
         if (status) status.textContent = '';
         poblarFiltroMesAnalisis(filas);
         poblarFiltrosEjecutivoFormalizadorAnalisis(filas);
         aplicarFiltrosAnalisis();
         renderEnviadosArchivar(enviados);
+        gcCarga('anal', 100, 'Datos cargados');
     } catch (e) {
+        gcCargaOcultar('anal');
         console.warn('Error cargando Panel de Análisis:', e.message);
         if (status) status.textContent = 'Error al cargar el archivo de Gestión de Archivos: ' + e.message;
     }
@@ -20042,12 +20173,16 @@ async function sacCargar(forzar) {
     if (sacCargando) return;
     sacCargando = true; sacError = '';
     try {
+        gcCarga('sac', 10, 'Ubicando el archivo…');
         await sacResolverArchivo();
+        gcCarga('sac', 45, 'Leyendo la hoja DASHBOARD de AREA DE TRABAJO V03.xlsx…');
         const base = `/drives/${SAC_CONFIG.fileDriveId}/items/${SAC_CONFIG.fileId}/workbook/worksheets/${encodeURIComponent(SAC_CONFIG.hoja)}`;
         const u = await graphCall(`${base}/usedRange(valuesOnly=true)?$select=address,values`);
         sacDatos = sacParse(u.values || [], u.address);
         sacDatos.leido = new Date();
+        gcCarga('sac', 100, 'Datos cargados');
     } catch (e) {
+        gcCargaOcultar('sac');
         sacDatos = null;
         sacError = e.message || String(e);
         console.warn('Servicio al Cliente:', sacError);
