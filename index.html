@@ -4329,7 +4329,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div class="cotz-row c4">
                             <div class="cotz-field"><label>Agencia</label><select id="cn_agencia"><option value="Purdy Motor">Purdy Motor</option><option value="Automotriz">Automotriz</option></select></div>
-                            <div class="cotz-field"><label>Tipo de cambio (¢ por $)</label><input type="number" id="cn_tc" value="495" onchange="cnGuardarTC(); cnRenderResumenCondicion();"></div>
+                            <div class="cotz-field"><label>Tipo de cambio (¢ por $)</label><input type="number" id="cn_tc" value="495" onchange="cnGuardarTC(); cnOnTCChange();"></div>
                             <div class="cotz-field"><label>Categoría de depósito (solo AOFF)</label>
                                 <select id="cn_categoriaDeposito">
                                     <option value="preferencial">Preferencial (Asalariado/Prof.Indep./Cliente CAFSA)</option>
@@ -6048,6 +6048,7 @@ async function onAuthenticated() {
     document.getElementById("status-bar").style.display = "flex";
     applyExecDashAccess();
     gpAplicarAcceso();
+    try { productosBloquearSinPromo(); } catch (e) { console.warn(e); } // ya se sabe quién entró: habilita o bloquea productos
     // Asesores externos de Grupo Purdy: NO se carga nada de CAFSA (casos, dashboards, expedientes,
     // otros Excel) — solo se resuelve el Excel de ASESORES GP y se abre directo esa sección.
     if (gpEsSoloAsesor()) {
@@ -18131,6 +18132,23 @@ function cnSaveStorageLocal() {
 function cnGuardarTC() {
     localStorage.setItem(gpKey('cn_tc'), document.getElementById('cn_tc').value);
 }
+// Al cambiar el tipo de cambio: vuelve a pasar a colones el precio y el seguro de la lista del
+// vehículo elegido. Lo que el ejecutivo haya digitado a mano (precio o seguro) se respeta.
+let cnPrecioListaAplicado = null;
+function cnOnTCChange() {
+    const prod = CN_PRODUCTOS[document.getElementById('cn_producto').value];
+    if (cnVehiculoSel && prod && prod.moneda === 'CRC') {
+        const cPrecio = document.getElementById('cn_precio'), cSeguro = document.getElementById('cn_seguroVehiculo'), cMoneda = document.getElementById('cn_monedaSeguro');
+        const precioManual = cnPrecioListaAplicado !== null && parseFloat(cPrecio.value) !== cnPrecioListaAplicado ? cPrecio.value : null;
+        const seguroManual = !cSeguro.disabled && (parseFloat(cSeguro.value) !== cnSeguroCatalogoValor || (cMoneda && cMoneda.value !== 'MISMA')) ? cSeguro.value : null;
+        const monedaManual = cMoneda ? cMoneda.value : null;
+        cnAplicarVehiculoSeleccionado();
+        if (precioManual !== null) cPrecio.value = precioManual;
+        if (seguroManual !== null) { cSeguro.value = seguroManual; if (cMoneda) cMoneda.value = monedaManual; }
+    }
+    cnRenderResumenCondicion();
+    if (cnUltimaCotizacion) cnCalcular();
+}
 async function cnRestaurarCondiciones() {
     if (!confirm('¿Restaurar los valores originales de condiciones? Se perderán los cambios manuales que hayas guardado.')) return;
     CN_COND = JSON.parse(JSON.stringify(CN_COND_SEED));
@@ -18352,7 +18370,7 @@ function cnRenderResumenCondicion() {
         ])}
         ${sec('Depósito', [
             ['Depósito de esta cotización', pct(pctDep)],
-            fam === 'AOFF' ? ['Categorías', `Normal ${pct(cond.depositoNormal)} · Preferencial ${pct(cond.depositoPreferencial)} · Especial ${pct(cond.depositoEspecial)}`] : ['Depósito sugerido', pct(cond.depositoNormal)],
+            fam === 'AOFF' ? ['Categorías', `Normal ${pct(cond.depositoNormal)} · Preferencial ${pct(cond.depositoPreferencial)} · Especial ${pct(cond.depositoEspecial)}`] : ['Depósito sugerido', pct((v && esAOP && cnEsModeloDep30(v, fam)) ? Math.max(cond.depositoNormal || 0, 0.30) : cond.depositoNormal)],
             (v && (fam === 'AOFF' || esAOP) && cnEsModeloDep30(v, fam)) ? ['Regla 30%', '<span style="color:#C8102E;font-weight:700;">Este vehículo lleva depósito de 30%</span>'] : null,
             esAOP ? ['Valor residual', res] : (fam === 'AOFF' ? ['Valor residual', 'Igual al % de depósito (opción de compra)'] : null)
         ])}
@@ -18443,6 +18461,7 @@ function cnAplicarVehiculoSeleccionado() {
     let precio = num(v.precioUSD);
     if (prod.moneda === 'CRC') precio = precio * tc;
     document.getElementById('cn_precio').value = Math.round(precio);
+    cnPrecioListaAplicado = Math.round(precio);
 
     const alertaSeguro = document.getElementById('cn-alerta-seguro-prendario');
     if (alertaSeguro) alertaSeguro.innerHTML = '';
@@ -19838,6 +19857,7 @@ let ofertasPublicadas = [], ofertasCargadas = false;
 // los productos que no llevan la promoción, mientras la campaña esté vigente. Al terminar la
 // vigencia vuelven a habilitarse solos.
 function productoBloqueadoPorCampana(productoId) {
+    if (gpEsAdmin()) return null; // administradores (GP_ADMINS): pueden cotizar todos los productos durante la campaña
     const c = Object.values(OFERTAS_COTIZADOR).find(o => o.soloProductosCampana && o.activa !== 'NO' && ofertaVigente(o));
     return c && !c.productos.includes(productoId) && !(c.permitidosSinPromo || []).includes(productoId) ? c : null;
 }
