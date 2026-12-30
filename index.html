@@ -4337,7 +4337,9 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <option value="especial">Casos especiales</option>
                                 </select>
                             </div>
-                            <div class="cotz-field"><label>% Depósito (editable)</label><input type="number" id="cn_pctDeposito" value="20" onchange="cnRenderResumenCondicion()"></div>
+                            <div class="cotz-field"><label>% Depósito / Prima</label><input type="number" id="cn_pctDeposito" value="20" step="any" oninput="cn_depositoFuente = 'pct'; cnDepositoSincronizar()" onchange="cnRenderResumenCondicion()"></div>
+                            <div class="cotz-field"><label id="cn-lbl-montoDeposito">Monto Depósito / Prima</label><input type="number" id="cn_montoDeposito" value="0" min="0" step="any" oninput="cn_depositoFuente = 'monto'; cnDepositoSincronizar()" onchange="cnRenderResumenCondicion()"></div>
+                            <div class="cotz-field" id="cn-campo-sobrante" style="display:none;"><label>¿Se devuelve el sobrante del depósito?</label><select id="cn_devuelveSobrante" title="El depósito supera el valor residual en algún plazo. Sí: el sobrante se devuelve al cliente al final (pago final negativo). No: el pago final queda en 0 en esos plazos." onchange="if (cnUltimaCotizacion) cnCalcular(); else cnRenderResumenCondicion();"><option value="SI">Sí</option><option value="NO">No</option></select></div>
                         </div>
                     </div>
 
@@ -4378,7 +4380,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <div id="cn-vehiculo-lista" class="cn-vehiculo-lista"></div>
                                 <div id="cn-catalogo-estado" style="margin-top:4px;font-size:11px;color:var(--brand-gray);"></div>
                             </div>
-                                <div class="cotz-field"><label>Precio del vehículo (editable)</label><input type="number" id="cn_precio" value="0"></div>
+                                <div class="cotz-field"><label>Precio del vehículo (editable)</label><input type="number" id="cn_precio" value="0" oninput="cnDepositoSincronizar()"></div>
                             </div>
                             <div id="cn-vehiculo-seleccionado" style="margin-top:8px;font-size:12px;"></div>
                         </div>
@@ -4413,8 +4415,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <div class="cotz-field"><label>Exonerado</label><select id="cn_exonerado"><option value="NO">NO</option><option value="SI">SI</option></select></div>
                                 <div class="cotz-field"><label>¿Es camión / vehículo pesado?</label><select id="cn_esCamion" onchange="cnActualizarCamion()"><option value="no">No</option><option value="si">Sí</option></select></div>
                                 <div class="cotz-field" id="cn-campo-carroceria" style="display:none;"><label>Carrocería (solo camiones)</label><label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--brand-dark);padding:9px 0;cursor:pointer;text-transform:none;letter-spacing:0;"><input type="checkbox" id="cn_carroceria" onchange="camionToggleCarroceria('cn'); if (cnUltimaCotizacion) cnCalcular();" style="width:16px;height:16px;"> Lleva carrocería / furgón y extras</label></div>
-                                <div class="cotz-field" id="cn-campo-monto-carroceria" style="display:none;"><label>Monto carrocería / furgón y extras (moneda del producto)</label><input type="number" id="cn_montoCarroceria" value="0" min="0" step="any" onchange="if (cnUltimaCotizacion) cnCalcular();"></div>
-                                <div class="cotz-field" id="cn-campo-monto-refrigerado" style="display:none;"><label>Equipo refrigerado (moneda del producto)</label><input type="number" id="cn_montoRefrigerado" value="0" min="0" step="any" onchange="if (cnUltimaCotizacion) cnCalcular();"></div>
+                                <div class="cotz-field" id="cn-campo-monto-carroceria" style="display:none;"><label>Monto carrocería / furgón y extras (moneda del producto)</label><input type="number" id="cn_montoCarroceria" value="0" min="0" step="any" oninput="cnDepositoSincronizar()" onchange="if (cnUltimaCotizacion) cnCalcular();"></div>
+                                <div class="cotz-field" id="cn-campo-monto-refrigerado" style="display:none;"><label>Equipo refrigerado (moneda del producto)</label><input type="number" id="cn_montoRefrigerado" value="0" min="0" step="any" oninput="cnDepositoSincronizar()" onchange="if (cnUltimaCotizacion) cnCalcular();"></div>
                             </div>
                         </div>
                         <div id="cn-alerta-seguro-prendario" style="margin-top:6px;font-size:12px;"></div>
@@ -16530,7 +16532,7 @@ function cotzRenderDesglose(d) {
         ['Extras', () => f(d.extras), 'Monto de extras digitado en el formulario.'],
         ['Monto total', () => f(d.montoTotal), `<b>Valor del vehículo + Extras</b><code>${f(d.precio)} + ${f(d.extras)} = ${f(d.montoTotal)}</code>`],
         ['% depósito', () => czPct(d.pctDeposito).replace(',00', ''), '% de depósito en garantía digitado.'],
-        ['Monto del depósito', () => f(d.montoDeposito), `<b>Monto total × % depósito</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
+        ['Monto del depósito', () => f(d.montoDeposito), d.depositoDigitado ? `Monto digitado por el ejecutivo.<code>% = ${f(d.montoDeposito)} ÷ ${f(d.montoTotal)} = ${czPct(d.pctDeposito)}</code>` : `<b>Monto total × % depósito</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
         ...((!esAOP && c0.abonoExtra > 0) ? [
             ['Depósito garantía (tope 30 %)', c => f(c.depositoGarantia), `<b>Mínimo entre el depósito y Monto total × 30 %</b><code>${f(d.montoTotal)} × 30% = ${f(c0.depositoGarantia)}</code>`],
             ['Abono extraordinario', c => f(c.abonoExtra), `<b>Depósito − Depósito garantía</b> — lo que pasa del 30 %; baja el arrendamiento y no forma parte de la opción de compra.<code>${f(d.montoDeposito)} − ${f(c0.depositoGarantia)} = ${f(c0.abonoExtra)} (${czPct(c0.abonoExtra / d.montoTotal)})</code>`]
@@ -16603,7 +16605,7 @@ function desgRenderCredito(wrap, d, cols, o) {
         ...(o.gastosLegales ? [['Gastos legales', () => f(o.gastosLegales), 'Gastos legales (solo Prendario $).']] : []),
         ['Monto total', () => f(d.montoTotal), `<b>Valor${o.extras ? ' + Extras' : ''}${o.gastosLegales ? ' + Gastos legales' : ''}</b><code>${f(d.montoTotal)}</code>`],
         ['% prima', () => czPct(d.pctDeposito).replace(',00', ''), '% de prima aportada digitado.'],
-        ['Monto de la prima', () => f(d.montoDeposito), `<b>Monto total × % prima</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
+        ['Monto de la prima', () => f(d.montoDeposito), d.depositoDigitado ? `Monto digitado por el ejecutivo.<code>% = ${f(d.montoDeposito)} ÷ ${f(d.montoTotal)} = ${czPct(d.pctDeposito)}</code>` : `<b>Monto total × % prima</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
         ['Saldo a financiar', () => f(saldo), `<b>Monto total − Prima</b><code>${f(d.montoTotal)} − ${f(d.montoDeposito)} = ${f(saldo)}</code>`],
         ['Seguro 1er mes + adelantado', () => f(sv * 2), `<b>Seguro del vehículo × 2</b> — se financian el primer mes y un mes adelantado.<code>${f(sv)} × 2 = ${f(sv * 2)}</code>`],
         ...(cubT ? [[`${o.oferta ? o.oferta.nombre : 'Meses cubiertos'}`, () => f(cubT), `<b>${cubS} × seguro del vehículo (completa los ${cubN} meses junto con el seguro adelantado)</b> — se suman al monto financiado; el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}). Prendario no lleva dispositivo.<code>${cubN} × ${f(sv)} = ${f(cubT)}</code>`]] : []),
@@ -16649,7 +16651,7 @@ function cnRenderDesglose(d, wrapId) {
         ['Plazo', c => `<b>${plazoTxt(c.plazo, c.cubierto)}</b>`, `Plazos estándar ${esAOP ? 'AOP (72 a 36)' : 'AOFF (96 a 36)'}.${oferta && oferta.mesesExonerados ? ` <b>Oferta ${oferta.nombre}:</b> el PAGO usa ${oferta.mesesExonerados} meses menos (ej. ${c0.plazo} → ${c0.nCalc}).` : ''}`],
         ['Valor del vehículo', () => f(d.montoTotal), d.montoCarroceria ? `<b>Precio + carrocería / furgón y extras</b><code>${f(d.precioVehiculo)} + ${f(d.montoCarroceria)} = ${f(d.montoTotal)}</code>` : 'Precio de la lista de precios (convertido con el TC si el producto es en colones).'],
         ['% depósito', () => czPct(d.pctDeposito).replace(',00', ''), '% de depósito digitado.'],
-        ['Monto del depósito', () => f(d.montoDeposito), `<b>REDONDEAR.MAS(Valor × % depósito; 0)</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
+        ['Monto del depósito', () => f(d.montoDeposito), d.depositoDigitado ? `Monto digitado por el ejecutivo.<code>% = ${f(d.montoDeposito)} ÷ ${f(d.montoTotal)} = ${czPct(d.pctDeposito)}</code>` : `<b>REDONDEAR.MAS(Valor × % depósito; 0)</b><code>${f(d.montoTotal)} × ${czPct(d.pctDeposito)} = ${f(d.montoDeposito)}</code>`],
         ['Monto dispositivo seguridad', c => f(c.dispositivoUnico), `<b>Dispositivo único ($)${tcTxt}</b>, se cobra una vez dentro del arrendamiento.<code>$${cond.dispositivoUnico}${tcTxt} = ${f(c0.dispositivoUnico)}</code>`],
         ...(esAOP ? [] : [['Comisión', c => f(c.comision), `<b>(Valor − Depósito) × % comisión</b><code>${f(saldo)} × ${czPct(cond.comision)} = ${f(c0.comision)}</code>`]]),
         ...(cubT ? [[`${oferta.nombre}`, c => f(c.cubierto.total), `<b>${cubS} × seguro del vehículo (completa los ${cubN} meses junto con el seguro adelantado)${c0.seguroCarroceria ? ' (+ carrocería)' : ''}</b> — se suman al monto del arrendamiento (el dispositivo no se incluye); el plazo se mantiene, pero la cuota se calcula con ${cubN} meses menos (ej. 96 → ${96 - cubN}).<code>${cubN} × ${f(d.seguroVehiculo + (c0.seguroCarroceria || 0))} = ${f(cubT)}</code>`]] : []),
@@ -16658,7 +16660,7 @@ function cnRenderDesglose(d, wrapId) {
         ['Tasa interés', c => czPct(c.tasaUsada || cond.tasa), (c0.tasaUsada && c0.tasaUsada !== cond.tasa) ? `Tasa comercial para camiones del producto ${d.prod.nombre} (Mantenimiento: "Tasa comercial camiones").` : `Tasa anual de la condición ${d.prod.nombre}.`],
         [esAOP ? 'Valor Residual CHASIS' : 'Valor Residual', c => czPct(c.residualPct).replace(',00', ''), esAOP ? 'Residual (chasis) según plazo, tabla "Valor Residual AOP" de Mantenimiento.' : 'En AOFF el valor residual es igual al % de depósito.'],
         esAOP
-            ? ['Pago final', c => f(c.fvPago), `<b>(Valor × Residual chasis) + (Furgón/Extras + Refrigerado × Residual carrocería) − Depósito</b>, igual que la fila "Pago final" del Excel. AOP no tiene opción de compra.<code>(${f(d.montoTotal - (d.montoCarroceria || 0))} × ${czPct(c0.residualPct)}) + (${f(d.montoCarroceria || 0)} × ${czPct((CN_AOP_RESIDUAL.find(r => r.plazo === c0.plazo) || {}).carroceria || 0)}) − ${f(d.montoDeposito)} = ${f(c0.fvPago)}</code>`]
+            ? ['Pago final', c => f(c.fvPago), `<b>(Valor × Residual chasis) + (Furgón/Extras + Refrigerado × Residual carrocería) − Depósito</b>, igual que la fila "Pago final" del Excel. AOP no tiene opción de compra.${d.devuelveSobrante === false ? ' <b>El sobrante del depósito no se devuelve:</b> en los plazos donde da negativo se usa 0.' : ''}<code>(${f(d.montoTotal - (d.montoCarroceria || 0))} × ${czPct(c0.residualPct)}) + (${f(d.montoCarroceria || 0)} × ${czPct((CN_AOP_RESIDUAL.find(r => r.plazo === c0.plazo) || {}).carroceria || 0)}) − ${f(d.montoDeposito)} = ${f(c0.opcionCompra - d.montoDeposito)}${d.devuelveSobrante === false && c0.opcionCompra < d.montoDeposito ? ' → ' + f(c0.fvPago) : ''}</code>`]
             : ['Opción de Compra', c => f(c.opcionCompra), `<b>Valor × Valor residual</b><code>${f(d.montoTotal)} × ${czPct(c0.residualPct)} = ${f(c0.opcionCompra)}</code>`],
         [esAOP ? 'Cuota neta' : 'Cuota FINANCIERA', c => `<b>${f(c.cuotaSinSeguros)}</b>`, `<b>=PAGO(tasa/12; plazo; −arrendamiento; ${esAOP ? 'pago final' : 'valor residual'}; 0)</b>. ${esAOP ? 'Valor futuro del PAGO = Pago final' : 'Valor residual del PAGO = Opción de compra − Depósito (en AOFF = 0)'}.<code>PAGO(${czPct(cond.tasa)}/12; ${c0.nCalc}; −${f(c0.montoArrendamiento)}; ${f(c0.fvPago)}; 0) = ${f(c0.cuotaSinSeguros)}</code>`, 'tot'],
         ['Pesos y dimensiones', c => f(c.pesosDimensiones), `Solo camiones: $${CN_PESO_DIM_MENSUAL_USD}/mes${tcTxt}.`],
@@ -17868,7 +17870,7 @@ function cnPlazosVehiculo(prodId, v, opciones) {
     const cod = ((v && v.codigo) || '').toUpperCase();
     if (CN_PRODUCTOS[prodId] && CN_PRODUCTOS[prodId].familia === 'AOP' && v) {
         if (CN_AOP_MOD60.includes(cod)) opciones = opciones.filter(p => p <= 60);
-        if (CN_AOP_MOD44.includes(cod)) opciones = opciones.map(p => p === 48 ? 44 : p);
+        if (CN_AOP_MOD44.includes(cod)) opciones = opciones.filter(p => p <= 48).map(p => p === 48 ? 44 : p); // Excel OPERATIVO: solo 44 y 36
         return opciones;
     }
     return cnEsModeloMax84(v, prodId) ? opciones.filter(p => p <= 84) : opciones;
@@ -17961,9 +17963,12 @@ const CN_CATEGORIAS_EXCLUIDAS = ['NO SE COTIZA', 'SERVICIOS ESPECIALES'];
 // AG MAPFRE Particular $, AH INS Particular (¢), AI INS Comercial (¢).
 // Columnas de Qualitas en la hoja BASE, ubicadas por encabezado (por si se insertan/mueven columnas).
 // Por defecto: W (22) Qualitas mensual $ y Y (24) Qualitas mensual ¢; taxi Z/AB como antes.
-const CN_COL_BASE_DEF = { qualitasUsd: 22, qualitasCol: 24, qualitasTaxiUsd: 25, qualitasTaxiCol: 27 };
+// El resto (AOP, AOFF, categoría, MAPFRE, INS) son las posiciones de la hoja anterior a dic 2026.
+const CN_COL_BASE_FIJAS = { precio: 6, aop: 8, aoffUsdPart: 12, aoffUsdCom: 14, aoffColPart: 16, aoffColCom: 17, categoria: 19,
+    mapfreComCol: 29, mapfrePartCol: 30, mapfreComUsd: 31, mapfrePartUsd: 32, insPart: 33, insCom: 35 };
+const CN_COL_BASE_DEF = { ...CN_COL_BASE_FIJAS, qualitasUsd: 22, qualitasCol: 24, qualitasTaxiUsd: 25, qualitasTaxiCol: 27 };
 // Motos (BASEMOTS) conserva el mapeo anterior hasta revisar esa hoja.
-const MT_COL_BASE = { qualitasUsd: 21, qualitasCol: 23, qualitasTaxiUsd: 25, qualitasTaxiCol: 27 };
+const MT_COL_BASE = { ...CN_COL_BASE_FIJAS, qualitasUsd: 21, qualitasCol: 23, qualitasTaxiUsd: 25, qualitasTaxiCol: 27 };
 let CN_COL_BASE = { ...CN_COL_BASE_DEF };
 function cnUbicarColumnasBase(filas) {
     CN_COL_BASE = { ...CN_COL_BASE_DEF };
@@ -17972,12 +17977,25 @@ function cnUbicarColumnasBase(filas) {
         const h = (fila || []).map(norm);
         if (!h.some(x => x.includes('QUALITAS'))) continue;
         const buscar = (re, no) => h.findIndex(x => re.test(x) && !(no && no.test(x)));
-        const iUsd = buscar(/QUALITAS.*MENSUAL.*DOLAR/, /TAXI/), iCol = buscar(/QUALITAS.*MENSUAL.*COLON/, /TAXI/);
+        const iUsd = buscar(/QUALITAS.*MENSUAL.*DOLAR/, /TAXI/), iCol = buscar(/QUALITAS.*(MENSUAL.*COLON|COLON.*MENSUAL)/, /TAXI/);
         const tUsd = buscar(/TAXI.*MENSUAL.*DOLAR/), tCol = buscar(/TAXI.*MENSUAL.*COLON/);
         if (iUsd >= 0) CN_COL_BASE.qualitasUsd = iUsd;
         if (iCol >= 0) CN_COL_BASE.qualitasCol = iCol;
         if (tUsd >= 0) CN_COL_BASE.qualitasTaxiUsd = tUsd;
         if (tCol >= 0) CN_COL_BASE.qualitasTaxiCol = tCol;
+        // Dic 2026: a la hoja le agregaron y quitaron columnas ("AOP ANTERIOR", "Seguros Alta Gama"…), así que
+        // todas las tarifas se ubican por su encabezado y no por posición fija.
+        const enc = {
+            precio: /^PRECIO$/, aop: /^AOP$/, aoffUsdPart: /^AOFF PARTICULAR$/, aoffUsdCom: /^AOFF COMERCIAL$/,
+            aoffColPart: /^AOFF ¢.*PARTICULAR MENSUAL$/, aoffColCom: /^COMERCIAL MENSUAL$/, categoria: /^CATEGORIA$/,
+            mapfreComUsd: /^MAPFRE DOLARES$/, mapfrePartUsd: /^MAPFRE DOLARES$/, mapfreComCol: /^MAPFRE COLONES$/, mapfrePartCol: /^MAPFRE COLONES$/,
+            insPart: /^INS PARTICULAR$/, insCom: /^INS COMERCIAL$/
+        };
+        const hallado = { qualitasUsd: iUsd, qualitasCol: iCol, qualitasTaxiUsd: tUsd, qualitasTaxiCol: tCol };
+        Object.keys(enc).forEach(k => { hallado[k] = buscar(enc[k]); if (hallado[k] >= 0) CN_COL_BASE[k] = hallado[k]; });
+        // Si la hoja está corrida, una columna sin encabezado reconocido queda sin dato (-1) en vez de leer otra tarifa.
+        const corrida = ['aoffUsdPart', 'categoria'].some(k => hallado[k] >= 0 && hallado[k] !== CN_COL_BASE_DEF[k]);
+        if (corrida) Object.keys(hallado).forEach(k => { if (hallado[k] < 0) { CN_COL_BASE[k] = -1; console.warn('BASE: no se encontró la columna', k); } });
         break;
     }
     return CN_COL_BASE;
@@ -17989,25 +18007,25 @@ function parseFilaCatalogoBase(f, col) {
     const marca = txt(f[0]);
     const codigo = txt(f[2]);
     if (!marca || !codigo) return null;
-    const categoriaSinEspacios = txt(f[19]).toUpperCase().replace(/\s+/g, '');
+    const categoriaSinEspacios = txt(f[col.categoria]).toUpperCase().replace(/\s+/g, '');
     if (CN_CATEGORIAS_EXCLUIDAS.some(c => categoriaSinEspacios === c.replace(/\s+/g, ''))) return null;
     return {
-        marca, anio: f[1], codigo, ncod: txt(f[4]), desc: txt(f[5]), precioUSD: num(f[6]),
-        categoria: txt(f[19]) || 'Normal',
-        qMensAOP: f[8] === '' || f[8] == null ? 'n/a' : num(f[8]),
-        aoffUsdPart: num(f[12]), aoffUsdCom: num(f[14]),
-        aoffColPart: num(f[16]), aoffColCom: num(f[17]),
+        marca, anio: f[1], codigo, ncod: txt(f[4]), desc: txt(f[5]), precioUSD: num(f[col.precio]),
+        categoria: txt(f[col.categoria]) || 'Normal',
+        qMensAOP: f[col.aop] === '' || f[col.aop] == null ? 'n/a' : num(f[col.aop]),
+        aoffUsdPart: num(f[col.aoffUsdPart]), aoffUsdCom: num(f[col.aoffUsdCom]),
+        aoffColPart: num(f[col.aoffColPart]), aoffColCom: num(f[col.aoffColCom]),
         // Prendario — 3 aseguradoras posibles; QUALITAS es la predeterminada (V/X), MAPFRE y
         // INS son alternativas que el ejecutivo puede elegir en el formulario.
         // Qualitas Prendario mensual (dic 2026): W = dólares, Y = colones. Si la hoja trae los
         // encabezados "QUALITAS Mensual DOLARES/COLONES" se ubican por nombre (cnUbicarColumnasBase).
         qualitasUsd: num(f[col.qualitasUsd]), qualitasCol: num(f[col.qualitasCol]),
         qualitasTaxiUsd: num(f[col.qualitasTaxiUsd]), qualitasTaxiCol: num(f[col.qualitasTaxiCol]),
-        mapfreComCol: num(f[29]), mapfrePartCol: num(f[30]), mapfreComUsd: num(f[31]), mapfrePartUsd: num(f[32]),
+        mapfreComCol: num(f[col.mapfreComCol]), mapfrePartCol: num(f[col.mapfrePartCol]), mapfreComUsd: num(f[col.mapfreComUsd]), mapfrePartUsd: num(f[col.mapfrePartUsd]),
         // INS Particular está en AH (índice 33); entre AH y AJ hay una columna oculta (AI, índice
         // 34) que no es INS Comercial — INS Comercial real está en AJ (índice 35). Antes se leía
         // f[34] (la columna oculta, vacía/incorrecta) en vez de f[35].
-        insPart: num(f[33]), insCom: num(f[35])
+        insPart: num(f[col.insPart]), insCom: num(f[col.insCom])
     };
 }
 
@@ -18190,9 +18208,13 @@ function cnActualizarPlazos() {
     const familia = CN_PRODUCTOS[prodId].familia;
     const opciones = cnPlazosVehiculo(prodId, cnVehiculoSel, familia === 'AOP' ? CN_PLAZOS_AOP : CN_PLAZOS_AOFF);
     const sel = document.getElementById('cn_plazo');
-    const actual = parseInt(sel.value) || 0;
+    let actual = parseInt(sel.value) || 0;
+    // Modelos de 44 meses: se propone 44 y, al cambiar de vehículo, vuelve el plazo que estaba antes.
+    if (sel.dataset.plazoPrevio && actual === 44) actual = parseInt(sel.dataset.plazoPrevio) || 0;
+    delete sel.dataset.plazoPrevio;
     sel.innerHTML = opciones.map(p => `<option value="${p}">${p} meses</option>`).join('');
-    sel.value = opciones.includes(actual) ? actual : opciones[1] || opciones[0];
+    if (opciones.includes(44) && !opciones.includes(actual)) { sel.value = 44; sel.dataset.plazoPrevio = actual; }
+    else sel.value = opciones.includes(actual) ? actual : opciones[1] || opciones[0];
 }
 
 // Rellena el <select> de Oferta según el producto elegido (solo muestra las que aplican).
@@ -18263,6 +18285,30 @@ function cnActualizarSeguroVehiculoLock() {
     }
 }
 
+// Depósito / prima en % o en monto (igual que Usados): manda el último que digitó el ejecutivo y el
+// otro se calcula. Si digitó el MONTO se usa exacto y el % sale de él sin redondear.
+let cn_depositoFuente = 'pct';
+function cnDepositoActual() {
+    const n = id => parseFloat(document.getElementById(id)?.value) || 0;
+    const prod = CN_PRODUCTOS[document.getElementById('cn_producto')?.value];
+    const conCarr = document.getElementById('cn_esCamion')?.value === 'si' && !!document.getElementById('cn_carroceria')?.checked;
+    const total = n('cn_precio') + (conCarr ? n('cn_montoCarroceria') + n('cn_montoRefrigerado') : 0);
+    if (cn_depositoFuente === 'monto') {
+        const monto = n('cn_montoDeposito');
+        return { total, monto, pct: total > 0 ? monto / total : 0 };
+    }
+    const pct = n('cn_pctDeposito') / 100, bruto = total * pct;
+    return { total, pct, monto: prod && prod.familia === 'CREDITO' ? bruto : Math.ceil(Math.round(bruto * 1e6) / 1e6) };
+}
+function cnDepositoSincronizar() {
+    const cPct = document.getElementById('cn_pctDeposito'), cMonto = document.getElementById('cn_montoDeposito');
+    if (!cPct || !cMonto) return;
+    const d = cnDepositoActual();
+    if (cn_depositoFuente === 'monto') cPct.value = +(d.pct * 100).toFixed(2); else cMonto.value = +d.monto.toFixed(2);
+    const lbl = document.getElementById('cn-lbl-montoDeposito'), prod = CN_PRODUCTOS[document.getElementById('cn_producto')?.value];
+    if (lbl) lbl.textContent = `Monto Depósito / Prima${prod ? (prod.moneda === 'USD' ? ' ($)' : ' (¢)') : ''}`;
+}
+
 // Sugiere el % de depósito vigente según producto + categoría de cliente elegida (solo aplica
 // tiers en AOFF/AOFF SBD; AOP usa un único % editable).
 function cnSugerirDeposito() {
@@ -18274,6 +18320,7 @@ function cnSugerirDeposito() {
     // Excel AOFF: "Modelos al 30%" y vehículos 2022/2023 → depósito 30%.
     const famDep = CN_PRODUCTOS[prodId] && CN_PRODUCTOS[prodId].familia;
     if ((famDep === 'AOFF' || famDep === 'AOP') && cnEsModeloDep30(cnVehiculoSel, famDep)) pct = Math.max(pct || 0, 0.30);
+    cn_depositoFuente = 'pct';
     document.getElementById('cn_pctDeposito').value = Math.round(pct * 100);
     if (typeof cnRenderResumenCondicion === 'function') cnRenderResumenCondicion();
 }
@@ -18327,7 +18374,34 @@ function cnSegurosVehiculoHTML(v) {
 // Igual que la card de Usados, pero con las condiciones de Nuevos (Mantenimiento de condiciones +
 // lista de precios): se actualiza al cambiar producto, vehículo, tipo de cliente, depósito, camión
 // u oferta. Cerrado muestra los datos clave en etiquetas; abierto, el detalle completo.
+// AOP: plazos en los que el depósito supera el valor residual (queda un "sobrante"). Muestra u oculta
+// la pregunta "¿Se devuelve el sobrante del depósito?"; oculta vuelve a "Sí" (cálculo del Excel).
+function cnActualizarSobranteAOP() {
+    const g = id => document.getElementById(id);
+    const campo = g('cn-campo-sobrante'), sel = g('cn_devuelveSobrante');
+    if (!campo || !sel) return [];
+    const prodId = g('cn_producto')?.value, prod = CN_PRODUCTOS[prodId];
+    let plazos = [];
+    if (cnVehiculoSel && prod && prod.familia === 'AOP') {
+        const conCarr = g('cn_esCamion')?.value === 'si' && !!g('cn_carroceria')?.checked;
+        const extras = conCarr ? (parseFloat(g('cn_montoCarroceria')?.value) || 0) + (parseFloat(g('cn_montoRefrigerado')?.value) || 0) : 0;
+        const precio = parseFloat(g('cn_precio')?.value) || 0;
+        const deposito = (precio + extras) * cnDepositoActual().pct;
+        plazos = cnPlazosVehiculo(prodId, cnVehiculoSel, CN_PLAZOS_AOP).filter(p => {
+            const res = cnResidualAOP(p);
+            return deposito - (precio * res.chasis + extras * (res.carroceria || 0)) >= 1;
+        });
+    }
+    campo.style.display = plazos.length ? '' : 'none';
+    if (!plazos.length) sel.value = 'SI';
+    return plazos;
+}
+function cnResidualAOP(plazo) {
+    return CN_AOP_RESIDUAL.find(r => r.plazo === plazo) || CN_AOP_RESIDUAL.reduce((a, b) => Math.abs(b.plazo - plazo) < Math.abs(a.plazo - plazo) ? b : a);
+}
 function cnRenderResumenCondicion() {
+    cnDepositoSincronizar();
+    const plazosSobrante = cnActualizarSobranteAOP();
     const cont = document.getElementById('cn-resumen-condicion'), chips = document.getElementById('cn-resumen-chips');
     if (!cont) return;
     const g = id => document.getElementById(id);
@@ -18339,7 +18413,7 @@ function cnRenderResumenCondicion() {
     const fUSD = x => m === 'USD' ? x : x * tc;
     const pct = x => ((x || 0) * 100).toFixed(2).replace(/\.00$/, '') + '%';
     const tipoCliente = g('cn_tipoCliente')?.value || '';
-    const pctDep = (parseFloat(g('cn_pctDeposito')?.value) || 0) / 100;
+    const pctDep = cnDepositoActual().pct;
     const esCamion = g('cn_esCamion')?.value === 'si';
     const conCarr = esCamion && !!g('cn_carroceria')?.checked;
     const fam = prod.familia, esAOP = fam === 'AOP', esCred = fam === 'CREDITO';
@@ -18372,6 +18446,7 @@ function cnRenderResumenCondicion() {
             ['Depósito de esta cotización', pct(pctDep)],
             fam === 'AOFF' ? ['Categorías', `Normal ${pct(cond.depositoNormal)} · Preferencial ${pct(cond.depositoPreferencial)} · Especial ${pct(cond.depositoEspecial)}`] : ['Depósito sugerido', pct((v && esAOP && cnEsModeloDep30(v, fam)) ? Math.max(cond.depositoNormal || 0, 0.30) : cond.depositoNormal)],
             (v && (fam === 'AOFF' || esAOP) && cnEsModeloDep30(v, fam)) ? ['Regla 30%', '<span style="color:#C8102E;font-weight:700;">Este vehículo lleva depósito de 30%</span>'] : null,
+            plazosSobrante.length ? ['Sobrante del depósito', `${g('cn_devuelveSobrante').value === 'NO' ? 'No se devuelve: pago final en 0' : 'Se devuelve al cliente al final'} (${plazosSobrante.map(p => p + ' m').join(' · ')})`] : null,
             esAOP ? ['Valor residual', res] : (fam === 'AOFF' ? ['Valor residual', 'Igual al % de depósito (opción de compra)'] : null)
         ])}
         ${sec('Seguros y cargos', [
@@ -18402,6 +18477,7 @@ function cnRenderResumenCondicion() {
     ].join('');
 }
 function cnSeleccionarVehiculo(idx) {
+    { const s = document.getElementById('cn_devuelveSobrante'); if (s) s.value = 'SI'; }
     cnVehiculoSel = CN_CATALOGO[idx];
     document.getElementById('cn_buscarVehiculo').value = `${cnVehiculoSel.marca} ${cnVehiculoSel.codigo} — ${cnVehiculoSel.desc} (${cnVehiculoSel.anio})`;
     document.getElementById('cn-vehiculo-lista').classList.remove('show');
@@ -18476,6 +18552,7 @@ function cnAplicarVehiculoSeleccionado() {
     // vuelva a convertir si el selector había quedado en CRC/USD de una cotización anterior.
     const selMonedaSeg = document.getElementById('cn_monedaSeguro');
     if (selMonedaSeg) selMonedaSeg.value = 'MISMA';
+    cnDepositoSincronizar();
 }
 
 // Seguro mensual del vehículo según producto, tomado del catálogo (misma regla que siempre usó
@@ -18538,6 +18615,13 @@ function cnLimpiar() {
     document.getElementById('cn_buscarVehiculo').value = '';
     cnUltimaCotizacion = null;
     cnVehiculoSel = null;
+    cn_depositoFuente = 'pct';
+    // La carrocería es del vehículo anterior: no debe sumarse a la cotización siguiente.
+    document.getElementById('cn_carroceria').checked = false;
+    document.getElementById('cn_montoCarroceria').value = 0;
+    document.getElementById('cn_montoRefrigerado').value = 0;
+    camionToggleCarroceria('cn');
+    cnActualizarSobranteAOP();
     ['cn_cliente','cn_telefono'].forEach(id => document.getElementById(id).value = '');
     const selMonedaSeg = document.getElementById('cn_monedaSeguro');
     if (selMonedaSeg) selMonedaSeg.value = 'MISMA';
@@ -18851,12 +18935,14 @@ function cnMotor(base, plazo) {
         // Cotizador OPERATIVO (AOP $ y ¢), validado contra los Excel:
         // Monto arrendamiento = Monto total − depósito + Purdy Connect (sin comisión en AOP).
         montoArrendamiento = montoTotal - montoDeposito + dispositivoUnico + extraFinanciado;
-        const res = CN_AOP_RESIDUAL.find(r => r.plazo === plazo) || CN_AOP_RESIDUAL.reduce((a, b) => Math.abs(b.plazo - plazo) < Math.abs(a.plazo - plazo) ? b : a);
+        const res = cnResidualAOP(plazo);
         // Furgón/extras + equipo refrigerado (camiones) llevan el residual de "Carrocería y Equipo";
         // el resto del valor, el residual del chasis. Pago final = chasis×Res + extras×ResCarr − depósito.
         const extrasAOP = montoCarroceria || 0;
         opcionCompra = (montoTotal - extrasAOP) * res.chasis + extrasAOP * (res.carroceria || 0);
-        const pagoFinal = opcionCompra - montoDeposito;
+        // Depósito mayor que el residual: por defecto el sobrante se devuelve (pago final negativo, igual al
+        // Excel). Con devuelveSobrante === false (campo del formulario de Nuevos) el pago final queda en 0.
+        const pagoFinal = base.devuelveSobrante === false ? Math.max(0, opcionCompra - montoDeposito) : opcionCompra - montoDeposito;
         residualPct = res.chasis; fvPago = pagoFinal;
         // Tasa comercial para camiones (lista "comercial" del Excel = camiones); vacío → tasa normal.
         tasaUsada = (esCamion && cond.tasaComercial) ? cond.tasaComercial : cond.tasa;
@@ -18931,6 +19017,12 @@ function cnCalcular() {
     // AOP y AOFF: el Excel usa ROUNDUP(Monto total × % depósito; 0). Prendario sin cambio.
     const redondearDep = v => prod.familia === 'CREDITO' ? v : Math.ceil(Math.round(v * 1e6) / 1e6);
     let montoDeposito = redondearDep(montoTotal * pctDeposito);
+    let depositoDigitado = cn_depositoFuente === 'monto';
+    if (depositoDigitado) {
+        const dep = cnDepositoActual();
+        if (dep.monto < 0 || dep.monto > montoTotal) { showToast(`El monto del depósito / prima (${cotzFmtMoneda(dep.monto, prod.moneda)}) no puede ser mayor al valor del vehículo (${cotzFmtMoneda(montoTotal, prod.moneda)}) ni negativo. Revisá la moneda.`, 'error'); return; }
+        montoDeposito = dep.monto; pctDeposito = dep.pct;
+    }
     // Excel AOFF: "Modelos al 30%" (y años 2022/2023) llevan depósito de 30%.
     if ((prod.familia === 'AOFF' || prod.familia === 'AOP') && cnEsModeloDep30(cnVehiculoSel, prod.familia) && pctDeposito + 1e-9 < 0.30) {
         alerta.innerHTML += ` <span class="cotz-badge warn">Este vehículo lleva depósito de 30% según el cotizador ${prod.familia} ("Modelos al 30%" o año ${prod.familia === 'AOP' ? '2023' : '2022/2023'}); está en ${(pctDeposito * 100).toFixed(1).replace('.0', '')}%.</span>`;
@@ -18948,6 +19040,7 @@ function cnCalcular() {
     const ajusteDep = ofertaAjustarDeposito(oferta, { precio, moneda: prod.moneda, tc, pctDeposito, prima: prod.familia === 'CREDITO' }, 'cn_pctDeposito');
     if (ajusteDep) {
         pctDeposito = ajusteDep.pct; montoDeposito = redondearDep(montoTotal * pctDeposito);
+        cn_depositoFuente = 'pct'; depositoDigitado = false; cnDepositoSincronizar();
         alerta.innerHTML += ` <span class="cotz-badge warn">${ajusteDep.aviso}</span>`;
     }
     // Requisitos de la oferta (vigencia): si no cumple, se cotiza sin ella.
@@ -18970,7 +19063,8 @@ function cnCalcular() {
     const llevaCarroceria = esCamion && !!(g('cn_carroceria') && g('cn_carroceria').checked);
     // "Pague hasta en 3 meses": el motor suma N meses de seguro + dispositivo al principal.
     const mesesCubiertos = (oferta && oferta.productos.includes(productoId) && oferta.mesesCubiertos) || 0;
-    const base = { productoId, prod, cond, montoTotal, montoDeposito, seguroVehiculo, tipoCliente, tc, montoVida, montoDeducible, esCamion, llevaCarroceria, montoCarroceria, precioLista, mesesCubiertos };
+    const devuelveSobrante = !(cnActualizarSobranteAOP().length && g('cn_devuelveSobrante').value === 'NO');
+    const base = { productoId, prod, cond, montoTotal, montoDeposito, seguroVehiculo, tipoCliente, tc, montoVida, montoDeducible, esCamion, llevaCarroceria, montoCarroceria, precioLista, mesesCubiertos, devuelveSobrante };
     const plazoCalculo = ofertaPlazoCalculo(plazo, ofertaId);
     const principal = cnMotor(base, plazoCalculo);
     principal.plazo = plazo;
@@ -18996,7 +19090,7 @@ function cnCalcular() {
         // visual (SBD vs Prendarios) de forma independiente de esta bandera de cálculo.
         tasaVariable: prod.familia === 'CREDITO' && !cond.periodoFijoMeses,
         temaOferta: prod.temaOferta || '',
-        esCamion, llevaCarroceria, montoCarroceria, precioVehiculo: precio, precioLista
+        esCamion, llevaCarroceria, montoCarroceria, precioVehiculo: precio, precioLista, devuelveSobrante, depositoDigitado
     });
 
     cnRenderResultado(cnUltimaCotizacion);
