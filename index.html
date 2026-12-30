@@ -880,6 +880,47 @@
         .xd-com-label { font-size:10px; font-weight:800; letter-spacing:1.2px; color:var(--brand-gray); text-transform:uppercase; text-align:center; margin:4px 0 10px; }
         .xd-com-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:16px; }
         .xd-com-row.moneda { grid-template-columns:repeat(4,1fr); }
+        /* Casos Desembolsados */
+        .cd-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:16px; }
+        .cd-kpi-sub { font-size:10.5px; color:var(--brand-gray); margin-top:4px; line-height:1.3; }
+        .cd-kpi-mora { border-left:4px solid #ED1D30; }
+        .cd-kpi-mora .xd-kpi-value { color:#ED1D30; }
+        .cd-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+        .cd-grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:14px; }
+        .cd-grid1 { display:grid; grid-template-columns:1fr; gap:14px; margin-bottom:14px; }
+        .cd-grid1 > *, .cd-grid2 > *, .cd-grid3 > * { min-width:0; }
+        #section-casos-desembolsados .xd-card > div[style*="overflow:auto"] { max-width:100%; }
+        .cd-sub { font-size:11px; font-weight:700; color:var(--brand-gray); margin-bottom:6px; }
+        .cd-tabla { width:100%; border-collapse:collapse; font-size:12px; }
+        .cd-tabla th { padding:8px 10px; text-align:left; border-bottom:2px solid #F1F5F9; color:var(--brand-gray); white-space:nowrap; background:#fff; }
+        .cd-tabla td { padding:7px 10px; border-bottom:1px solid #F8FAFC; white-space:nowrap; }
+        .cd-tabla .num { text-align:right; font-variant-numeric:tabular-nums; }
+        .cd-tabla td.cd-cli { max-width:240px; overflow:hidden; text-overflow:ellipsis; }
+        .cd-cli-filtros { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+        .cd-cli-filtros select { border:1px solid #E2E8F0; border-radius:10px; padding:7px 10px; font-size:12px; font-weight:600; background:#fff; color:var(--brand-dark); outline:none; }
+        .cd-cli-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+        .cd-cli-kpis > div { background:#F8FAFC; border-radius:12px; padding:10px 14px; }
+        .cd-cli-kpis span { display:block; font-size:20px; font-weight:800; color:var(--brand-dark); }
+        .cd-cli-kpis .mora span { color:#ED1D30; }
+        .cd-cli-kpis small { font-size:10.5px; color:var(--brand-gray); font-weight:600; }
+        .cd-cli-fila { cursor:pointer; }
+        .cd-cli-fila:hover td { background:#F8FAFC; }
+        .cd-cli-fila.abierto td { background:#EEF2FF; }
+        .cd-cli-flecha { color:var(--brand-gray); font-size:12px; }
+        .cd-cli-det > td { background:#FAFBFF; padding:4px 10px 12px !important; }
+        .cd-cli-det .cd-tabla { font-size:11px; }
+        .cd-tabla-sticky th { position:sticky; top:0; z-index:1; }
+        .cd-tabla tr.cd-total td { font-weight:800; border-top:2px solid #E2E8F0; }
+        .cd-vacio { text-align:center !important; color:var(--brand-gray); padding:18px !important; }
+        .cd-chip { display:inline-block; padding:2px 9px; border-radius:20px; font-size:10.5px; font-weight:700; }
+        .cd-chip.mora { background:#FEE2E2; color:#B91C1C; }
+        .cd-chip.ok { background:#DCFCE7; color:#15803D; }
+        .cd-input { border:1px solid #E2E8F0; border-radius:10px; padding:7px 12px; font-size:12px; min-width:220px; outline:none; }
+        .cd-input:focus { border-color:var(--xd-blue); }
+        .cd-btn { display:inline-flex; align-items:center; gap:6px; border:none; background:var(--brand-dark); color:#fff; font-weight:700; font-size:12px; padding:8px 14px; border-radius:10px; cursor:pointer; }
+        .cd-btn svg { width:14px; height:14px; }
+        .cd-nota { font-size:11px; color:var(--brand-gray); background:#fff; border-radius:12px; padding:10px 14px; margin:-4px 0 14px; box-shadow:0 2px 8px rgba(0,0,0,.06); line-height:1.45; }
+        @media(max-width:900px){ .cd-grid2, .cd-grid3 { grid-template-columns:1fr; } .cd-input { min-width:140px; } }
         .xd-com-card { background:#fff; border-radius:20px; padding:18px 20px; border-left:4px solid var(--brand-gray); box-shadow:0 2px 12px rgba(0,0,0,.06); }
         .xd-com-card.arr { border-left-color:var(--xd-blue); }
         .xd-com-card.fin { border-left-color:var(--xd-blue-sky); }
@@ -1351,6 +1392,7 @@
         <a href="#" onclick="showSection('cotizador-motos'); requestAnimationFrame(initMTUI);" class="menu-link" id="link-cotizador-motos"><i data-lucide="bike"></i> Cotizador Motos</a>
         <a href="#" onclick="showSection('preformalizar'); requestAnimationFrame(pfCargarDatos);" class="menu-link" id="link-preformalizar"><i data-lucide="clipboard-list"></i> Preformalizar (MIRA)</a>
         <a href="#" onclick="showSection('dashboard-ej'); requestAnimationFrame(renderDashboardEj);" class="menu-link" id="link-dashboard-ej"><i data-lucide="gauge"></i> Dashboard Gerencia Comercial</a>
+        <a href="#" onclick="showSection('casos-desembolsados'); requestAnimationFrame(renderCasosDesembolsados);" class="menu-link" id="link-casos-desembolsados"><i data-lucide="badge-dollar-sign"></i> Casos Desembolsados</a>
         <a href="#" onclick="showSection('dashboard-renov'); requestAnimationFrame(renderDashboardRenovaciones);" class="menu-link" id="link-dashboard-renov"><i data-lucide="refresh-cw"></i> Dashboard Renovaciones</a>
         <a href="#" onclick="showSection('servicio-cliente'); requestAnimationFrame(() => initServicioClienteUI());" class="menu-link" id="link-servicio-cliente"><i data-lucide="headset"></i> Servicio al Cliente</a>
         <a href="#" onclick="showSection('para-ejecutivo')" class="menu-link" id="link-para-ejecutivo"><i data-lucide="users"></i> Para el Ejecutivo</a>
@@ -1571,6 +1613,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="inicio-card-icon"><i data-lucide="gauge"></i></div>
                     <div class="inicio-card-title">Dashboard Gerencia Comercial</div>
                     <div class="inicio-card-desc">Cumplimiento de metas, sucursales y ejecutivos.</div>
+                </a>
+                <a href="#" class="inicio-card" onclick="showSection('casos-desembolsados'); requestAnimationFrame(renderCasosDesembolsados);">
+                    <div class="inicio-card-icon"><i data-lucide="badge-dollar-sign"></i></div>
+                    <div class="inicio-card-title">Casos Desembolsados</div>
+                    <div class="inicio-card-desc">Desembolsos del año y mora de la cartera colocada, por ejecutivo, sucursal y producto.</div>
                 </a>
                 <a href="#" class="inicio-card" onclick="showSection('dashboard-renov'); requestAnimationFrame(renderDashboardRenovaciones);">
                     <div class="inicio-card-icon"><i data-lucide="refresh-cw"></i></div>
@@ -2837,6 +2884,284 @@ document.addEventListener('DOMContentLoaded', () => {
                 <tbody id="tbl-desembolsados-body"></tbody>
             </table>
         </div>
+    </div>
+
+    <!-- ══════════════ CASOS DESEMBOLSADOS (desembolsos + mora, hoja "Indicador") ══════════════
+         Módulo pedido por María el 29/12/2026: replica los gráficos de desembolso del Dashboard
+         Gerencia Comercial y agrega los de MORA. Fuente: hoja "Indicador" de "Casos en trámite.xlsx"
+         (AS Tipo Mora, AM Ac = días de atraso, AK Código Estado Cartera, AL Recuperación,
+         AI Capital Actual Dolarizado, AU Fecha Actualización). -->
+    <div id="section-casos-desembolsados" class="page-section">
+      <div style="padding:16px 20px 0;">
+        <div class="xd-topbar">
+            <div class="brand-logos-row" style="margin-right:16px;">
+                <img class="brand-logo-cafsa" alt="CAFSA">
+                <img class="brand-logo-purdy" alt="Grupo Purdy">
+            </div>
+            <div class="xd-title" style="display:flex;align-items:center;gap:8px;"><i data-lucide="badge-dollar-sign" style="width:20px;height:20px;stroke-width:2;"></i>Casos Desembolsados</div>
+            <div id="cd-actualizado-burbuja" class="xd-burbuja-actualizado" style="display:none;">
+                <i data-lucide="clock"></i>
+                <span>Corte: <span class="val">—</span></span>
+            </div>
+            <div class="xd-filters">
+                <select id="cd-ejecutivo" onchange="renderCasosDesembolsados()"><option value="">Todos los Ejecutivos</option></select>
+                <select id="cd-sucursal" onchange="renderCasosDesembolsados()"><option value="">Todas las Sucursales</option></select>
+                <select id="cd-producto" onchange="renderCasosDesembolsados()"><option value="">Todos los Productos</option></select>
+                <select id="cd-empresa" onchange="renderCasosDesembolsados()">
+                    <option value="">Arrendadora y Financiera</option>
+                    <option value="ARRENDADORA">Arrendadora</option>
+                    <option value="FINANCIERA">Financiera</option>
+                </select>
+                <select id="cd-tipo" onchange="renderCasosDesembolsados()">
+                    <option value="">Nuevos y Usados</option>
+                    <option value="NUEVO">Nuevos</option>
+                    <option value="USADO">Usados</option>
+                </select>
+                <select id="cd-estado" onchange="renderCasosDesembolsados()">
+                    <option value="">Todos los Estados</option>
+                    <option value="ACTIVO">Activo</option>
+                    <option value="INACTIVO">Inactivo</option>
+                </select>
+                <select id="cd-mes" onchange="renderCasosDesembolsados()">
+                    <option value="0">Año Completo</option>
+                    <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+                    <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+                    <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+                    <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+                </select>
+                <div style="display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:6px 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);">
+                    <span style="font-size:13px;font-weight:800;color:var(--brand-gray);">₡/$</span>
+                    <input id="cd-tc" type="number" value="457.17" step="0.01" min="1" onchange="renderCasosDesembolsados()"
+                        style="width:100px;border:none;font-size:16px;font-weight:800;color:var(--brand-dark);outline:none;">
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 16px;">
+            <div style="display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:7px 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);">
+                <span style="font-size:11px;font-weight:700;color:var(--brand-gray);">Desembolsado del</span>
+                <input id="cd-fecha-desde" type="date" onchange="renderCasosDesembolsados()" style="border:none;font-size:12px;font-weight:600;color:var(--brand-dark);outline:none;">
+                <span style="font-size:11px;font-weight:700;color:var(--brand-gray);">al</span>
+                <input id="cd-fecha-hasta" type="date" onchange="renderCasosDesembolsados()" style="border:none;font-size:12px;font-weight:600;color:var(--brand-dark);outline:none;">
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;font-size:12px;font-weight:700;color:var(--brand-dark);">
+                <input id="cd-excluir-atc" type="checkbox" onchange="renderCasosDesembolsados()" style="width:16px;height:16px;accent-color:var(--xd-blue);">
+                Excluir Arreglos por tarjeta (ATC)
+            </label>
+            <span id="cd-info" style="font-size:12px;font-weight:700;color:var(--brand-gray);"></span>
+        </div>
+
+        <div class="xd-tabs" id="cd-tabs">
+            <button type="button" class="xd-tab active" data-tab="desemb" onclick="cdMostrarTab('desemb')"><i data-lucide="layout-dashboard"></i>Desembolsos</button>
+            <button type="button" class="xd-tab" data-tab="mora" onclick="cdMostrarTab('mora')"><i data-lucide="alarm-clock"></i>Mora</button>
+        </div>
+
+        <!-- ─────────── PESTAÑA DESEMBOLSOS (réplica del Dashboard Gerencia Comercial) ─────────── -->
+        <div id="cd-panel-desemb">
+            <div class="xd-com-label">— Desembolsado —</div>
+            <div class="xd-com-row">
+                <div class="xd-com-card arr">
+                    <div class="xd-com-label-top">Arrendadora (USD)</div>
+                    <div class="xd-com-value" id="cd-com-arr">$0</div>
+                    <div class="xd-com-foot"><span id="cd-com-arr-ops">0</span> ops · <span id="cd-com-arr-unid">0</span> unid</div>
+                </div>
+                <div class="xd-com-card fin">
+                    <div class="xd-com-label-top">Financiera (USD)</div>
+                    <div class="xd-com-value" id="cd-com-fin">$0</div>
+                    <div class="xd-com-foot"><span id="cd-com-fin-ops">0</span> ops · <span id="cd-com-fin-unid">0</span> unid</div>
+                </div>
+                <div class="xd-com-card tot">
+                    <div class="xd-com-label-top">Total desembolsado (USD)</div>
+                    <div class="xd-com-value" id="cd-com-tot">$0</div>
+                    <div class="xd-com-foot"><span id="cd-com-tot-ops">0</span> ops · <span id="cd-com-tot-unid">0</span> unid</div>
+                </div>
+            </div>
+
+            <div class="xd-com-label">— Desglose por Moneda —</div>
+            <div class="xd-com-row moneda" style="margin-bottom:16px;">
+                <div class="xd-com-card arr"><div class="xd-com-label-top">Arrendadora — Colones</div><div class="xd-com-value" id="cd-com-arr-col" style="font-size:17px;">₡0</div><div class="xd-com-foot"><span id="cd-com-arr-col-ops">0</span> ops · <span id="cd-com-arr-col-unid">0</span> unid</div></div>
+                <div class="xd-com-card arr"><div class="xd-com-label-top">Arrendadora — Dólares</div><div class="xd-com-value" id="cd-com-arr-usd" style="font-size:17px;">$0</div><div class="xd-com-foot"><span id="cd-com-arr-usd-ops">0</span> ops · <span id="cd-com-arr-usd-unid">0</span> unid</div></div>
+                <div class="xd-com-card fin"><div class="xd-com-label-top">Financiera — Colones</div><div class="xd-com-value" id="cd-com-fin-col" style="font-size:17px;">₡0</div><div class="xd-com-foot"><span id="cd-com-fin-col-ops">0</span> ops · <span id="cd-com-fin-col-unid">0</span> unid</div></div>
+                <div class="xd-com-card fin"><div class="xd-com-label-top">Financiera — Dólares</div><div class="xd-com-value" id="cd-com-fin-usd" style="font-size:17px;">$0</div><div class="xd-com-foot"><span id="cd-com-fin-usd-ops">0</span> ops · <span id="cd-com-fin-usd-unid">0</span> unid</div></div>
+            </div>
+
+            <div class="cd-kpis">
+                <div class="xd-kpi-card xd-kpi-red"><div class="xd-kpi-label">Desembolsado (USD)</div><div class="xd-kpi-value" id="cd-kpi-desemb">$0</div></div>
+                <div class="xd-kpi-card"><div class="xd-kpi-label">Operaciones</div><div class="xd-kpi-value" id="cd-kpi-ops">0</div></div>
+                <div class="xd-kpi-card"><div class="xd-kpi-label">Unidades Colocadas</div><div class="xd-kpi-value" id="cd-kpi-unid">0</div></div>
+                <div class="xd-kpi-card"><div class="xd-kpi-label">Nuevos / Usados</div>
+                    <div style="display:flex;gap:14px;margin-top:4px;">
+                        <div><div class="xd-kpi-value" style="font-size:18px;" id="cd-kpi-nuevos">0</div><div style="font-size:10px;color:var(--brand-gray);">Nuevos</div></div>
+                        <div><div class="xd-kpi-value" style="font-size:18px;" id="cd-kpi-usados">0</div><div style="font-size:10px;color:var(--brand-gray);">Usados</div></div>
+                    </div>
+                </div>
+                <div class="xd-kpi-card"><div class="xd-kpi-label">Ticket promedio</div><div class="xd-kpi-value" id="cd-kpi-ticket">$0</div></div>
+                <div class="xd-kpi-card"><div class="xd-kpi-label">Ejecutivos / Sucursales</div><div class="xd-kpi-value" id="cd-kpi-ejsuc">0 / 0</div></div>
+            </div>
+
+            <div class="cd-grid2">
+                <div class="xd-card">
+                    <div class="xd-card-hdr">Resumen por Empresa (Arrendadora / Financiera)</div>
+                    <table class="cd-tabla"><thead><tr><th>Empresa</th><th class="num">Conteo Op.</th><th class="num">Unidades</th><th class="num">Monto (USD)</th></tr></thead>
+                        <tbody id="cd-tabla-empresa"></tbody></table>
+                </div>
+                <div class="xd-card">
+                    <div class="xd-card-hdr">Nuevos vs. Usados</div>
+                    <div style="position:relative;height:200px;"><canvas id="cd-chart-nu"></canvas></div>
+                </div>
+            </div>
+
+            <div class="cd-grid1">
+                <div class="xd-card">
+                    <div class="xd-card-hdr" style="color:var(--xd-blue);">Resumen por Producto — Arrendadora</div>
+                    <div style="overflow:auto;max-height:300px;"><table class="cd-tabla cd-tabla-sticky"><thead><tr>
+                        <th>Producto</th><th class="num">Conteo Op.</th><th class="num">Nuevos ₡</th><th class="num">Usados ₡</th><th class="num">Unid. ₡</th><th class="num">Monto ₡</th><th class="num">Nuevos $</th><th class="num">Usados $</th><th class="num">Unid. $</th><th class="num">Monto $</th>
+                    </tr></thead><tbody id="cd-tabla-producto-arr"></tbody></table></div>
+                </div>
+                <div class="xd-card">
+                    <div class="xd-card-hdr" style="color:var(--xd-blue-sky);">Resumen por Producto — Financiera</div>
+                    <div style="overflow:auto;max-height:300px;"><table class="cd-tabla cd-tabla-sticky"><thead><tr>
+                        <th>Producto</th><th class="num">Conteo Op.</th><th class="num">Nuevos ₡</th><th class="num">Usados ₡</th><th class="num">Unid. ₡</th><th class="num">Monto ₡</th><th class="num">Nuevos $</th><th class="num">Usados $</th><th class="num">Unid. $</th><th class="num">Monto $</th>
+                    </tr></thead><tbody id="cd-tabla-producto-fin"></tbody></table></div>
+                </div>
+            </div>
+
+            <div class="cd-grid2">
+                <div class="xd-hist-card"><div class="xd-hist-hdr">Histórico de Desembolso — Arrendadora · <span class="cd-anio">2026</span></div><div style="position:relative;height:240px;"><canvas id="cd-chart-hist-arr"></canvas></div></div>
+                <div class="xd-hist-card"><div class="xd-hist-hdr">Histórico de Desembolso — Financiera · <span class="cd-anio">2026</span></div><div style="position:relative;height:240px;"><canvas id="cd-chart-hist-fin"></canvas></div></div>
+            </div>
+
+            <div class="xd-card" style="margin-bottom:14px;">
+                <div class="xd-card-hdr"><span>Concentración del desembolso</span><span id="cd-conc-resumen" style="font-size:11px;color:var(--brand-gray);font-weight:600;"></span></div>
+                <div class="cd-grid2" style="margin:0;">
+                    <div><div class="cd-sub">Por ejecutivo</div><div id="cd-conc-ej-wrap" style="position:relative;height:240px;"><canvas id="cd-chart-conc-ej"></canvas></div></div>
+                    <div><div class="cd-sub">Por sucursal</div><div id="cd-conc-suc-wrap" style="position:relative;height:240px;"><canvas id="cd-chart-conc-suc"></canvas></div></div>
+                </div>
+            </div>
+
+            <div class="xd-card" style="margin-bottom:14px;">
+                <div class="xd-card-hdr">Top Sucursales — Desembolsado y Unidades</div>
+                <div style="position:relative;height:280px;"><canvas id="cd-chart-sucursal"></canvas></div>
+            </div>
+
+            <div class="xd-card" style="margin-bottom:14px;">
+                <div class="xd-card-hdr">Desembolsado por Ejecutivo y Producto</div>
+                <div style="position:relative;height:320px;"><canvas id="cd-chart-ejprod"></canvas></div>
+            </div>
+
+            <div class="xd-card" style="margin-bottom:20px;">
+                <div class="xd-card-hdr">
+                    <span>Casos desembolsados <span id="cd-tabla-info" style="font-size:11px;color:var(--brand-gray);font-weight:600;"></span></span>
+                    <span style="display:flex;gap:8px;align-items:center;">
+                        <input id="cd-buscar" type="search" placeholder="Operación, cliente, ejecutivo..." oninput="cdPintarTablaCasos()" class="cd-input">
+                        <button type="button" class="cd-btn" onclick="cdExportarCSV('casos')"><i data-lucide="download"></i>CSV</button>
+                    </span>
+                </div>
+                <div style="overflow:auto;max-height:460px;"><table class="cd-tabla cd-tabla-sticky"><thead><tr>
+                    <th>Operación</th><th>Cliente</th><th>Apertura</th><th>Empresa</th><th>Producto</th><th>N/U</th><th>Ejecutivo</th><th>Sucursal</th><th>Moneda</th><th class="num">Monto</th><th class="num">Monto USD</th><th class="num">Unid.</th><th>Estado</th><th>Mora</th>
+                </tr></thead><tbody id="cd-tabla-casos"></tbody></table></div>
+            </div>
+        </div>
+
+        <!-- ─────────────────────────── PESTAÑA MORA ─────────────────────────── -->
+        <div id="cd-panel-mora" style="display:none;">
+            <div class="cd-nota">Saldo = Capital Actual Dolarizado (col. AI). En mora = Tipo Mora (col. AS) distinto de "0. Al Día". Días de atraso = col. AM (Ac). Categoría = Código Estado Cartera (col. AK). Corte según Fecha Actualización (col. AU). Los filtros de arriba aplican; "Mes" es el mes de desembolso.</div>
+            <div class="cd-kpis">
+                <div class="xd-kpi-card"><div class="xd-kpi-label">Saldo cartera (USD)</div><div class="xd-kpi-value" id="cd-m-saldo">$0</div><div class="cd-kpi-sub" id="cd-m-saldo-sub"></div></div>
+                <div class="xd-kpi-card cd-kpi-mora"><div class="xd-kpi-label">Saldo en mora (USD)</div><div class="xd-kpi-value" id="cd-m-saldo-mora">$0</div><div class="cd-kpi-sub" id="cd-m-saldo-mora-sub"></div></div>
+                <div class="xd-kpi-card cd-kpi-mora"><div class="xd-kpi-label">Índice de mora</div><div class="xd-kpi-value" id="cd-m-indice">0%</div><div class="cd-kpi-sub">Saldo en mora ÷ saldo cartera</div></div>
+                <div class="xd-kpi-card"><div class="xd-kpi-label">Operaciones en mora</div><div class="xd-kpi-value" id="cd-m-ops">0</div><div class="cd-kpi-sub" id="cd-m-ops-sub"></div></div>
+                <div class="xd-kpi-card"><div class="xd-kpi-label">Días de atraso</div><div class="xd-kpi-value" id="cd-m-dias">0</div><div class="cd-kpi-sub" id="cd-m-dias-sub"></div></div>
+                <div class="xd-kpi-card"><div class="xd-kpi-label">Al día</div><div class="xd-kpi-value" id="cd-m-aldia">0%</div><div class="cd-kpi-sub" id="cd-m-aldia-sub"></div></div>
+            </div>
+
+            <div class="cd-grid3">
+                <div class="xd-card"><div class="xd-card-hdr">Distribución por Tipo de Mora (saldo)</div><div style="position:relative;height:230px;"><canvas id="cd-chart-m-tipo"></canvas></div></div>
+                <div class="xd-card"><div class="xd-card-hdr">Operaciones por días de atraso</div><div style="position:relative;height:230px;"><canvas id="cd-chart-m-dias"></canvas></div></div>
+                <div class="xd-card"><div class="xd-card-hdr">Saldo por categoría de riesgo (Estado Cartera)</div><div style="position:relative;height:230px;"><canvas id="cd-chart-m-cat"></canvas></div></div>
+            </div>
+
+            <div class="xd-hist-card" style="margin-bottom:14px;">
+                <div class="xd-hist-hdr">Mora por mes de desembolso (cosecha) · <span class="cd-anio">2026</span></div>
+                <div style="position:relative;height:260px;"><canvas id="cd-chart-m-cosecha"></canvas></div>
+            </div>
+
+            <div class="cd-grid2">
+                <div class="xd-card"><div class="xd-card-hdr">Índice de mora por ejecutivo</div><div id="cd-m-ej-wrap" style="position:relative;height:260px;"><canvas id="cd-chart-m-ej"></canvas></div></div>
+                <div class="xd-card"><div class="xd-card-hdr">Índice de mora por sucursal</div><div id="cd-m-suc-wrap" style="position:relative;height:260px;"><canvas id="cd-chart-m-suc"></canvas></div></div>
+            </div>
+
+            <div class="cd-grid2">
+                <div class="xd-card"><div class="xd-card-hdr">Índice de mora por producto</div><div id="cd-m-prod-wrap" style="position:relative;height:260px;"><canvas id="cd-chart-m-prod"></canvas></div></div>
+                <div class="xd-card"><div class="xd-card-hdr">Mora por empresa y tipo de unidad</div><div style="position:relative;height:260px;"><canvas id="cd-chart-m-emp"></canvas></div></div>
+            </div>
+
+            <div class="xd-card" style="margin-bottom:14px;">
+                <div class="xd-card-hdr">Mora por rango de tasa</div>
+                <div style="position:relative;height:240px;"><canvas id="cd-chart-m-tasa"></canvas></div>
+            </div>
+
+            <!-- Card: Clientes en mora (lista por cliente con gráficos y filtros propios), 30/12/2026 -->
+            <div class="xd-card" id="cd-cli-card" style="margin-bottom:14px;">
+                <div class="xd-card-hdr">
+                    <span>Clientes — ejecutivo y mora <span id="cd-cli-info" style="font-size:11px;color:var(--brand-gray);font-weight:600;"></span></span>
+                    <button type="button" class="cd-btn" onclick="cdCliExportarCSV()"><i data-lucide="download"></i>CSV</button>
+                </div>
+                <div class="cd-cli-filtros">
+                    <input id="cd-cli-buscar" type="search" placeholder="Buscar cliente u operación..." oninput="cdRenderClientes()" class="cd-input">
+                    <select id="cd-cli-ej" onchange="cdRenderClientes()"><option value="">Todos los ejecutivos</option></select>
+                    <select id="cd-cli-situacion" onchange="cdRenderClientes()">
+                        <option value="mora">Solo clientes en mora</option>
+                        <option value="">Todos los clientes</option>
+                        <option value="aldia">Solo clientes al día</option>
+                    </select>
+                    <select id="cd-cli-tipo" onchange="cdRenderClientes()"><option value="">Todos los tipos de mora</option></select>
+                    <select id="cd-cli-dias" onchange="cdRenderClientes()">
+                        <option value="">Cualquier atraso</option>
+                        <option value="1-30">1–30 días</option><option value="31-60">31–60 días</option>
+                        <option value="61-90">61–90 días</option><option value="91-120">91–120 días</option><option value="121-99999">+120 días</option>
+                    </select>
+                    <select id="cd-cli-cat" onchange="cdRenderClientes()"><option value="">Todas las categorías</option></select>
+                    <select id="cd-cli-orden" onchange="cdRenderClientes()">
+                        <option value="saldoMora">Ordenar: saldo en mora</option>
+                        <option value="dias">Ordenar: días de atraso</option>
+                        <option value="saldo">Ordenar: saldo total</option>
+                        <option value="ops">Ordenar: operaciones</option>
+                        <option value="nombre">Ordenar: cliente (A–Z)</option>
+                    </select>
+                </div>
+                <div class="cd-cli-kpis">
+                    <div><span id="cd-cli-k-clientes">0</span><small>Clientes</small></div>
+                    <div class="mora"><span id="cd-cli-k-mora">0</span><small>Clientes en mora</small></div>
+                    <div class="mora"><span id="cd-cli-k-saldo">$0</span><small>Saldo en mora</small></div>
+                    <div><span id="cd-cli-k-dias">0</span><small>Máx. días de atraso</small></div>
+                    <div><span id="cd-cli-k-ej">0</span><small>Ejecutivos con clientes en mora</small></div>
+                </div>
+                <div class="cd-grid2" style="margin:10px 0 14px;">
+                    <div><div class="cd-sub">Top 10 clientes por saldo en mora</div><div id="cd-cli-top-wrap" style="position:relative;height:280px;"><canvas id="cd-chart-cli-top"></canvas></div></div>
+                    <div><div class="cd-sub">Clientes en mora por ejecutivo</div><div id="cd-cli-ej-wrap" style="position:relative;height:280px;"><canvas id="cd-chart-cli-ej"></canvas></div></div>
+                </div>
+                <div style="overflow:auto;max-height:520px;"><table class="cd-tabla cd-tabla-sticky" id="cd-cli-tabla"><thead><tr>
+                    <th style="width:28px;"></th><th>Cliente</th><th>Ejecutivo</th><th>Sucursal</th><th class="num">Ops</th><th class="num">En mora</th>
+                    <th class="num">Saldo USD</th><th class="num">Saldo en mora</th><th class="num">Índice</th><th class="num">Máx. días</th><th>Tipo de mora</th><th>Categoría</th>
+                </tr></thead><tbody id="cd-cli-body"></tbody></table></div>
+                <div style="font-size:10.5px;color:var(--brand-gray);margin-top:8px;">Clic en un cliente para ver sus operaciones. Los filtros de arriba del módulo también aplican. Tipo de mora y categoría muestran la peor de sus operaciones.</div>
+            </div>
+
+            <div class="xd-card" style="margin-bottom:20px;">
+                <div class="xd-card-hdr">
+                    <span>Operaciones en mora <span id="cd-mora-info" style="font-size:11px;color:var(--brand-gray);font-weight:600;"></span></span>
+                    <span style="display:flex;gap:8px;align-items:center;">
+                        <input id="cd-buscar-mora" type="search" placeholder="Operación, cliente, ejecutivo..." oninput="cdPintarTablaMora()" class="cd-input">
+                        <button type="button" class="cd-btn" onclick="cdExportarCSV('mora')"><i data-lucide="download"></i>CSV</button>
+                    </span>
+                </div>
+                <div style="overflow:auto;max-height:460px;"><table class="cd-tabla cd-tabla-sticky"><thead><tr>
+                    <th>Operación</th><th>Cliente</th><th>Apertura</th><th>Empresa</th><th>Producto</th><th>Ejecutivo</th><th>Sucursal</th><th>Tipo Mora</th><th class="num">Días atraso</th><th>Categoría</th><th class="num">Saldo USD</th><th class="num">Desembolso USD</th>
+                </tr></thead><tbody id="cd-tabla-mora"></tbody></table></div>
+            </div>
+        </div>
+      </div>
     </div>
 
     <!-- ══════════════ DASHBOARD EJECUTIVOS ══════════════ -->
@@ -6160,6 +6485,22 @@ function parseFechaIndicador(v){
     return isNaN(d) ? null : d;
 }
 
+// Fecha de Excel que puede venir como serial o como texto dd/mm/aaaa (con o sin hora).
+function parseFechaDMY(v){
+    if(v===undefined || v===null || v==='') return null;
+    if(typeof v === 'number'){
+        const d = new Date(Math.round((v-25569)*86400*1000));
+        return isNaN(d) ? null : d;
+    }
+    const m = v.toString().trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if(m){
+        const d = new Date(Date.UTC(+m[3], +m[2]-1, +m[1]));
+        return isNaN(d) ? null : d;
+    }
+    const d = new Date(v.toString());
+    return isNaN(d) ? null : d;
+}
+
 // "Solicitud de Análisis.xlsx" (hoja "Casos en Análisis") — fuente real de la tarjeta "En
 // Análisis" del Dashboard de Comercial. Se guarda en cacheSolicitudAnalisis (un objeto por fila,
 // campos ver SOLICITUD_ANALISIS_CAMPOS) para que renderDashboardEj() solo tenga que filtrar/cruzar,
@@ -6650,6 +6991,17 @@ async function cargarIndicador() {
                     estado:    (r[14]||'').toString().trim(),   // O (Activo/Inactivo)
                     tasa:      parseFloat(r[39])||0,            // AN Tasa Total (%) — Rentabilidad por producto
                     capitalUsd:parseFloat(r[34])||0,            // AI Capital Actual Dolarizado — Rentabilidad por producto
+                    cedula:    (r[12]||'').toString().trim(),   // M Cédula (solo para agrupar por cliente; no se muestra)
+                    // Campos para el módulo Casos Desembolsados (mora), 29/12/2026
+                    anio:      parseInt(r[8],10)||null,         // I Año
+                    fechaApertura: parseFechaDMY(r[6]),         // G Fecha Apertura (dd/mm/aaaa o serial)
+                    estadoCartera:(r[36]||'').toString().trim(),// AK Código Estado Cartera (A, B, C...)
+                    recuperacion:(r[37]||'').toString().trim(), // AL Recuperación (Al Día / Mora)
+                    diasAtraso:parseFloat(r[38])||0,            // AM Ac (días de atraso)
+                    rangoTasa: (r[43]||'').toString().trim(),   // AR Rango Tasa
+                    tipoMora:  (r[44]||'').toString().trim(),   // AS Tipo Mora ("0. Al Día", "1. Mora 30"...)
+                    plazoCancelacion:(r[45]||'').toString().trim(), // AT Plazo Cancelación
+                    pmp:       (r[47]||'').toString().trim(),   // AV Pmp
                     monto                                       // W
                 };
             });
@@ -6665,7 +7017,13 @@ async function cargarIndicador() {
                 if(rows[k] && rows[k][48] !== undefined && rows[k][48] !== ''){ awRaw = rows[k][48]; break; }
             }
         }
-        console.log('AW (hora de actualización) crudo:', awRaw);
+        // Desde dic-2026 la hoja trae la "Fecha Actualizacion" en AU (índice 46) y AW quedó vacía.
+        if(awRaw === null){
+            for(let k=0; k<Math.min(rows.length,5); k++){
+                if(rows[k] && rows[k][46] !== undefined && rows[k][46] !== ''){ awRaw = rows[k][46]; break; }
+            }
+        }
+        console.log('AW/AU (hora de actualización) crudo:', awRaw);
         window.horaActualizacionIndicador = formatearFechaHoraExcel(awRaw);
         pintarBurbujaActualizacion();
     } catch(e) { console.warn("No se pudo cargar hoja Indicador:", e.message); }
@@ -6680,7 +7038,7 @@ function formatearFechaHoraExcel(v){
     } else {
         d = new Date(v.toString());
     }
-    if(!d || isNaN(d)) return v ? v.toString() : null;
+    if(!d || isNaN(d)) return v ? v.toString() : null; // p. ej. "28/12/2026 08:52 AM" se muestra tal cual
     const fecha = d.toLocaleDateString('es-CR', {timeZone:'UTC'});
     const hora  = d.toLocaleTimeString('es-CR', {timeZone:'UTC', hour:'2-digit', minute:'2-digit'});
     return `${fecha} ${hora}`;
@@ -10211,6 +10569,697 @@ function xdDiariaPintarDetalle() {
         <div style="overflow:auto;max-height:340px;"><table><thead><tr><th>Ejecutivo</th><th>Cliente</th><th>Empresa</th><th>Producto</th><th>Estado</th><th class="r">Monto</th><th class="r">Monto USD</th><th class="r">Cantidad</th><th>Formalizador</th></tr></thead><tbody>
         ${casos.map(c => `<tr><td>${c.ejecutivo || '—'}</td><td><b>${c.cliente || '—'}</b></td><td>${c.empresa}</td><td>${c.producto || '—'}</td><td>${c.estado}</td><td class="r">${fOrig(c)}</td><td class="r"><b>${fmtM(c.montoUsd)}</b></td><td class="r">${Math.round(c.unid).toLocaleString('es-CR')}</td><td>${c.formalizador || '<span style="color:#94A3B8;">Sin asignar</span>'}</td></tr>`).join('')}
         </tbody></table></div></div>`;
+}
+
+// ═══════════════════════ CASOS DESEMBOLSADOS (desembolsos + mora) ═══════════════════════
+// Pedido de María (29/12/2026): módulo nuevo que replica los gráficos de desembolso del
+// Dashboard Gerencia Comercial y agrega gráficos de MORA. Fuente: hoja "Indicador" completa
+// (cacheIndicador, la misma que usa el Dashboard Gerencia Comercial, cargada en cargarIndicador()).
+//   Monto desembolsado = W (Valor Desembolsos) en su moneda (E); se pasa a USD con el TC del filtro,
+//                        igual que en el Dashboard Gerencia Comercial, para que los totales cuadren.
+//   Saldo              = AI Capital Actual Dolarizado (ya viene en USD; no usa el TC).
+//   En mora            = AS Tipo Mora distinto de "0. Al Día" (si viene vacío: AM Ac > 0).
+//   Días de atraso     = AM (Ac).  Categoría de riesgo = AK Código Estado Cartera.
+//   Corte de la mora   = AU Fecha Actualización.
+const CD_RANGOS_DIAS = [
+    { lbl: '1–30',   min: 1,   max: 30 },
+    { lbl: '31–60',  min: 31,  max: 60 },
+    { lbl: '61–90',  min: 61,  max: 90 },
+    { lbl: '91–120', min: 91,  max: 120 },
+    { lbl: '+120',   min: 121, max: Infinity }
+];
+const CD_COLOR_ARR = '#2323FF', CD_COLOR_FIN = '#0583F2', CD_COLOR_MORA = '#ED1D30', CD_COLOR_ALDIA = '#10B981';
+const CD_PALETA_MORA = ['#10B981', '#F59E0B', '#F97316', '#ED1D30', '#B91C1C', '#7F1D1D', '#64748B'];
+const CD_MAX_FILAS_TABLA = 500;
+let cdTabActiva = 'desemb';
+let cdCasos = [];      // casos que pasan los filtros (para tablas y CSV)
+let cdFiltrosListos = false;
+
+function cdEnMora(d) {
+    const t = (d.tipoMora || '').trim();
+    if (t) {
+        return !/^0\b|^0\.|al d[ií]a/i.test(t);
+    }
+    return (d.diasAtraso || 0) > 0;
+}
+
+function cdEsColones(moneda) {
+    const m = (moneda || '').toUpperCase();
+    return m.includes('COLON') || m === '₡' || m === 'CRC';
+}
+
+function cdFmtCol(v) {
+    return '₡' + Math.round(v).toLocaleString('es-CR');
+}
+
+function cdPct(v) {
+    return (isFinite(v) ? (v * 100).toFixed(v * 100 >= 10 ? 1 : 2) : '0') + '%';
+}
+
+function cdEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function cdFechaTxt(f) {
+    if (!f || isNaN(f)) {
+        return '';
+    }
+    return f.toLocaleDateString('es-CR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function cdMostrarTab(tab) {
+    cdTabActiva = tab;
+    document.querySelectorAll('#cd-tabs .xd-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.getElementById('cd-panel-desemb').style.display = (tab === 'desemb') ? '' : 'none';
+    document.getElementById('cd-panel-mora').style.display = (tab === 'mora') ? '' : 'none';
+    renderCasosDesembolsados(); // los gráficos ocultos se dibujan al mostrarse
+}
+
+function cdInitFiltros() {
+    if (cdFiltrosListos) {
+        return;
+    }
+    const llenar = (id, valores) => {
+        const sel = document.getElementById(id);
+        if (!sel) {
+            return;
+        }
+        const actual = sel.value;
+        const primero = sel.options[0] ? sel.options[0].outerHTML : '';
+        sel.innerHTML = primero + valores.map(v => `<option value="${cdEsc(v)}">${cdEsc(v)}</option>`).join('');
+        sel.value = actual;
+    };
+    const ejs = new Set(), sucs = new Set(), prods = new Set();
+    cacheIndicador.forEach(d => {
+        const ej = ejNombre(d.ejecutivo);
+        if (ej) { ejs.add(ej); }
+        if (d.sucursal) { sucs.add(d.sucursal); }
+        if (d.producto) { prods.add(d.producto); }
+    });
+    const orden = (a, b) => a.localeCompare(b, 'es');
+    llenar('cd-ejecutivo', [...ejs].sort(orden));
+    llenar('cd-sucursal', [...sucs].sort(orden));
+    llenar('cd-producto', [...prods].sort(orden));
+    const tcXd = document.getElementById('xd-tc');
+    if (tcXd && tcXd.value) {
+        document.getElementById('cd-tc').value = tcXd.value;
+    }
+    cdFiltrosListos = true;
+}
+
+// Aplica los filtros del módulo. ignorarMes = true para los gráficos que siempre muestran los 12 meses.
+function cdFiltrar(ignorarMes) {
+    const g = id => document.getElementById(id);
+    const ejF = g('cd-ejecutivo').value, sucF = g('cd-sucursal').value, prodF = g('cd-producto').value;
+    const empF = g('cd-empresa').value, tipoF = g('cd-tipo').value, estF = g('cd-estado').value;
+    const mi = parseInt(g('cd-mes').value, 10) || 0;
+    const tc = parseFloat(g('cd-tc').value) || 457.17;
+    const fDesde = g('cd-fecha-desde').value ? new Date(g('cd-fecha-desde').value + 'T00:00:00Z') : null;
+    const fHasta = g('cd-fecha-hasta').value ? new Date(g('cd-fecha-hasta').value + 'T23:59:59Z') : null;
+    const excluirAtc = g('cd-excluir-atc').checked;
+    const out = [];
+    cacheIndicador.forEach(d => {
+        const ej = ejNombre(d.ejecutivo);
+        if (!ej) { return; }
+        if (ejF && ej !== ejF) { return; }
+        if (sucF && d.sucursal !== sucF) { return; }
+        if (prodF && d.producto !== prodF) { return; }
+        if (empF && !(d.empresa || '').includes(empF)) { return; }
+        if (tipoF && !(d.tipoUnidad || '').includes(tipoF)) { return; }
+        if (estF && (d.estado || '').trim().toUpperCase() !== estF) { return; }
+        if (!ignorarMes && mi > 0 && d.mes !== mi) { return; }
+        if (excluirAtc && d.arregloTarjeta === 'ATC') { return; }
+        const fRef = d.fechaApertura || d.fecha;
+        if ((fDesde || fHasta) && fRef) {
+            if (fDesde && fRef < fDesde) { return; }
+            if (fHasta && fRef > fHasta) { return; }
+        }
+        const esCol = cdEsColones(d.moneda);
+        out.push(Object.assign({}, d, {
+            ej, esCol,
+            montoUsd: esCol ? (d.monto / tc) : d.monto,
+            enMora: cdEnMora(d),
+            saldoUsd: d.capitalUsd || 0
+        }));
+    });
+    return { casos: out, mi, tc };
+}
+
+function renderCasosDesembolsados() {
+    const sec = document.getElementById('section-casos-desembolsados');
+    if (!sec) { return; }
+    if (!cacheIndicador || !cacheIndicador.length) {
+        setTimeout(renderCasosDesembolsados, 600);
+        return;
+    }
+    cdInitFiltros();
+    const { casos, mi } = cdFiltrar(false);
+    cdCasos = casos;
+    const anio = (cacheIndicador.find(d => d.anio) || {}).anio || 2026;
+    document.querySelectorAll('#section-casos-desembolsados .cd-anio').forEach(el => { el.textContent = anio; });
+    document.getElementById('cd-info').textContent = (mi === 0 ? `Año completo ${anio}` : MESES_XD[mi - 1]) + ` · ${casos.length} operaciones`;
+    const burbuja = document.getElementById('cd-actualizado-burbuja');
+    const corte = window.horaActualizacionIndicador;
+    if (burbuja) {
+        burbuja.style.display = corte ? '' : 'none';
+        if (corte) { burbuja.querySelector('.val').textContent = corte; }
+    }
+    try {
+        if (cdTabActiva === 'mora') {
+            cdRenderMora(casos);
+        } else {
+            cdRenderDesembolsos(casos);
+        }
+    } catch (e) {
+        console.error('Casos Desembolsados:', e);
+        throw e;
+    }
+    if (window.lucide) { lucide.createIcons(); }
+}
+
+// ─────────────────────────────── DESEMBOLSOS ───────────────────────────────
+function cdRenderDesembolsos(casos) {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) { el.textContent = v; } };
+    const unidTxt = v => Math.round(v).toLocaleString('es-CR');
+    const acc = () => ({ usd: 0, ops: 0, unid: 0, col: 0, colOps: 0, colUnid: 0, nat: 0, natOps: 0, natUnid: 0 });
+    const emp = { ARR: acc(), FIN: acc(), OTRA: acc() };
+    let nuevos = 0, usados = 0, totUsd = 0, totUnid = 0;
+    const ejs = new Set(), sucs = new Set();
+    casos.forEach(c => {
+        const k = (c.empresa || '').includes('ARRENDADORA') ? 'ARR' : ((c.empresa || '').includes('FINANCIERA') ? 'FIN' : 'OTRA');
+        const e = emp[k];
+        e.usd += c.montoUsd; e.ops++; e.unid += c.unidades || 0;
+        if (c.esCol) { e.col += c.monto; e.colOps++; e.colUnid += c.unidades || 0; }
+        else { e.nat += c.monto; e.natOps++; e.natUnid += c.unidades || 0; }
+        totUsd += c.montoUsd; totUnid += c.unidades || 0;
+        if ((c.tipoUnidad || '').includes('NUEVO')) { nuevos++; } else if ((c.tipoUnidad || '').includes('USADO')) { usados++; }
+        ejs.add(c.ej); if (c.sucursal) { sucs.add(c.sucursal); }
+    });
+    set('cd-com-arr', fmtM(emp.ARR.usd)); set('cd-com-arr-ops', emp.ARR.ops); set('cd-com-arr-unid', unidTxt(emp.ARR.unid));
+    set('cd-com-fin', fmtM(emp.FIN.usd)); set('cd-com-fin-ops', emp.FIN.ops); set('cd-com-fin-unid', unidTxt(emp.FIN.unid));
+    set('cd-com-tot', fmtM(totUsd)); set('cd-com-tot-ops', casos.length); set('cd-com-tot-unid', unidTxt(totUnid));
+    set('cd-com-arr-col', cdFmtCol(emp.ARR.col)); set('cd-com-arr-col-ops', emp.ARR.colOps); set('cd-com-arr-col-unid', unidTxt(emp.ARR.colUnid));
+    set('cd-com-arr-usd', fmtM(emp.ARR.nat)); set('cd-com-arr-usd-ops', emp.ARR.natOps); set('cd-com-arr-usd-unid', unidTxt(emp.ARR.natUnid));
+    set('cd-com-fin-col', cdFmtCol(emp.FIN.col)); set('cd-com-fin-col-ops', emp.FIN.colOps); set('cd-com-fin-col-unid', unidTxt(emp.FIN.colUnid));
+    set('cd-com-fin-usd', fmtM(emp.FIN.nat)); set('cd-com-fin-usd-ops', emp.FIN.natOps); set('cd-com-fin-usd-unid', unidTxt(emp.FIN.natUnid));
+    set('cd-kpi-desemb', fmtM(totUsd)); set('cd-kpi-ops', casos.length.toLocaleString('es-CR'));
+    set('cd-kpi-unid', unidTxt(totUnid)); set('cd-kpi-nuevos', nuevos); set('cd-kpi-usados', usados);
+    set('cd-kpi-ticket', fmtM(casos.length ? totUsd / casos.length : 0));
+    set('cd-kpi-ejsuc', `${ejs.size} / ${sucs.size}`);
+
+    // Resumen por empresa
+    const filaEmp = (n, e) => `<tr><td>${n}</td><td class="num">${e.ops}</td><td class="num">${unidTxt(e.unid)}</td><td class="num">${fmtM(e.usd)}</td></tr>`;
+    document.getElementById('cd-tabla-empresa').innerHTML =
+        filaEmp('Arrendadora', emp.ARR) + filaEmp('Financiera', emp.FIN) +
+        (emp.OTRA.ops ? filaEmp('Otra', emp.OTRA) : '') +
+        `<tr class="cd-total"><td>Total</td><td class="num">${casos.length}</td><td class="num">${unidTxt(totUnid)}</td><td class="num">${fmtM(totUsd)}</td></tr>`;
+
+    // Resumen por producto (Arrendadora / Financiera), en la moneda original como en Gerencia Comercial
+    const porProd = (clave) => {
+        const m = {};
+        casos.filter(c => (c.empresa || '').includes(clave)).forEach(c => {
+            const p = c.producto || 'Sin producto';
+            const r = m[p] = m[p] || { ops: 0, nCol: 0, uCol: 0, unCol: 0, mCol: 0, nUsd: 0, uUsd: 0, unUsd: 0, mUsd: 0 };
+            r.ops++;
+            const nuevo = (c.tipoUnidad || '').includes('NUEVO');
+            if (c.esCol) { r[nuevo ? 'nCol' : 'uCol']++; r.unCol += c.unidades || 0; r.mCol += c.monto; }
+            else { r[nuevo ? 'nUsd' : 'uUsd']++; r.unUsd += c.unidades || 0; r.mUsd += c.monto; }
+        });
+        const filas = Object.entries(m).sort((a, b) => (b[1].mUsd + b[1].mCol / 500) - (a[1].mUsd + a[1].mCol / 500));
+        if (!filas.length) { return '<tr><td colspan="10" class="cd-vacio">Sin operaciones con estos filtros</td></tr>'; }
+        return filas.map(([p, r]) => `<tr><td>${cdEsc(p)}</td><td class="num">${r.ops}</td><td class="num">${r.nCol}</td><td class="num">${r.uCol}</td><td class="num">${unidTxt(r.unCol)}</td><td class="num">${cdFmtCol(r.mCol)}</td><td class="num">${r.nUsd}</td><td class="num">${r.uUsd}</td><td class="num">${unidTxt(r.unUsd)}</td><td class="num">${fmtM(r.mUsd)}</td></tr>`).join('');
+    };
+    document.getElementById('cd-tabla-producto-arr').innerHTML = porProd('ARRENDADORA');
+    document.getElementById('cd-tabla-producto-fin').innerHTML = porProd('FINANCIERA');
+
+    // Nuevos vs Usados
+    mkChart('cd-chart-nu', { type: 'doughnut', data: { labels: ['Nuevos', 'Usados'],
+        datasets: [{ data: [nuevos, usados], backgroundColor: [CD_COLOR_ARR, '#F59E0B'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+            plugins: { legend: { position: 'right', labels: { font: { size: 11 }, boxWidth: 12 } },
+                datalabels: { display: true, color: '#fff', font: { size: 11, weight: '700' },
+                    formatter: (v, ctx) => { const t = ctx.dataset.data.reduce((a, b) => a + b, 0); return (v && t) ? `${v} (${Math.round(v / t * 100)}%)` : ''; } } } } });
+
+    // Histórico mensual (siempre 12 meses; respeta los demás filtros)
+    const hist = cdFiltrar(true).casos;
+    const hArr = Array(12).fill(0), hFin = Array(12).fill(0);
+    hist.forEach(c => {
+        if (!(c.mes >= 1 && c.mes <= 12)) { return; }
+        if ((c.empresa || '').includes('ARRENDADORA')) { hArr[c.mes - 1] += c.montoUsd; }
+        else if ((c.empresa || '').includes('FINANCIERA')) { hFin[c.mes - 1] += c.montoUsd; }
+    });
+    const mesesCortos = MESES_XD.map(m => m.slice(0, 3));
+    const maxH = Math.max(1, ...hArr, ...hFin) * 1.18;
+    const histOpts = {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false },
+            tooltip: { callbacks: { label: ctx => fmtM(ctx.raw) } },
+            datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, anchor: 'end', align: 'top', color: '#E2E8F0',
+                font: { size: 8, weight: '700' }, formatter: v => '$' + (v / 1000000).toFixed(2) + 'M' } },
+        scales: { x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 9 } } },
+            y: { beginAtZero: true, suggestedMax: maxH, ticks: { color: '#94A3B8', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,.06)' } } }
+    };
+    mkChart('cd-chart-hist-arr', { type: 'bar', data: { labels: mesesCortos, datasets: [{ label: 'Desembolsado', data: hArr.map(Math.round), backgroundColor: CD_COLOR_ARR, borderRadius: 5, maxBarThickness: 38 }] }, options: histOpts });
+    mkChart('cd-chart-hist-fin', { type: 'bar', data: { labels: mesesCortos, datasets: [{ label: 'Desembolsado', data: hFin.map(Math.round), backgroundColor: CD_COLOR_FIN, borderRadius: 5, maxBarThickness: 38 }] }, options: histOpts });
+
+    // Concentración por ejecutivo y por sucursal
+    const porEj = {}, porSuc = {};
+    casos.forEach(c => {
+        const kS = c.sucursal || 'Sin sucursal';
+        (porEj[c.ej] = porEj[c.ej] || { m: 0, u: 0 }); porEj[c.ej].m += c.montoUsd; porEj[c.ej].u += c.unidades || 0;
+        (porSuc[kS] = porSuc[kS] || { m: 0, u: 0 }); porSuc[kS].m += c.montoUsd; porSuc[kS].u += c.unidades || 0;
+    });
+    document.getElementById('cd-conc-resumen').textContent = `Total: ${unidTxt(totUnid)} unid · ${casos.length} ops · ${fmtM(totUsd)}`;
+    const pintarConc = (canvasId, wrapId, mapa, color) => {
+        const keys = Object.keys(mapa).sort((a, b) => mapa[b].m - mapa[a].m);
+        document.getElementById(wrapId).style.height = Math.max(200, keys.length * 24 + 40) + 'px';
+        mkChart(canvasId, { type: 'bar', data: { labels: keys,
+            datasets: [{ label: 'Desembolsado (USD)', data: keys.map(k => Math.round(mapa[k].m)), backgroundColor: color, borderRadius: 4 }] },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 120 } },
+                plugins: { legend: { display: false },
+                    tooltip: { callbacks: { label: ctx => `${fmtM(ctx.raw)} · ${Math.round(mapa[keys[ctx.dataIndex]].u)} unid` } },
+                    datalabels: { display: true, anchor: 'end', align: 'right', clamp: true, color: '#1A1C1E', font: { size: 9, weight: '700' },
+                        formatter: (v, ctx) => `${fmtM(v)} · ${Math.round(mapa[keys[ctx.dataIndex]].u)} unid` } },
+                scales: { x: { beginAtZero: true, ticks: { font: { size: 9 } }, grid: { color: '#F1F5F9' } }, y: { grid: { display: false }, ticks: { font: { size: 9 } } } } } });
+    };
+    pintarConc('cd-chart-conc-ej', 'cd-conc-ej-wrap', porEj, CD_COLOR_ARR);
+    pintarConc('cd-chart-conc-suc', 'cd-conc-suc-wrap', porSuc, '#F59E0B');
+
+    // Top sucursales: desembolsado (barras) + unidades (línea)
+    const topSucs = Object.keys(porSuc).sort((a, b) => porSuc[b].m - porSuc[a].m).slice(0, 10);
+    mkChart('cd-chart-sucursal', { type: 'bar', data: { labels: topSucs, datasets: [
+        { type: 'bar', label: 'Desembolsado (USD)', data: topSucs.map(s => Math.round(porSuc[s].m)), backgroundColor: CD_COLOR_ARR, borderRadius: 6, yAxisID: 'y' },
+        { type: 'line', label: 'Unidades', data: topSucs.map(s => Math.round(porSuc[s].u)), borderColor: '#F59E0B', backgroundColor: '#F59E0B', tension: .3, pointRadius: 4, yAxisID: 'y1' }
+    ] }, options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 10 } },
+            datalabels: { display: ctx => ctx.dataset.type === 'bar', anchor: 'end', align: 'top', color: '#1A1C1E', font: { size: 9, weight: '700' }, formatter: v => fmtM(v) } },
+        scales: { x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+            y: { beginAtZero: true, ticks: { font: { size: 9 } }, grid: { color: '#F1F5F9' } },
+            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { size: 9 } } } } } });
+
+    // Desembolsado por ejecutivo y producto (barras apiladas), mismos colores que Gerencia Comercial
+    const ejProd = {}, totProd = {}, totEj = {};
+    casos.forEach(c => {
+        (ejProd[c.ej] = ejProd[c.ej] || {});
+        ejProd[c.ej][c.producto] = (ejProd[c.ej][c.producto] || 0) + c.montoUsd;
+        totProd[c.producto] = (totProd[c.producto] || 0) + c.montoUsd;
+        totEj[c.ej] = (totEj[c.ej] || 0) + c.montoUsd;
+    });
+    const topProds = Object.keys(totProd).sort((a, b) => totProd[b] - totProd[a]).slice(0, 6);
+    ['Purdy Cuotas', 'Motos'].forEach(p => { if (totProd[p] && !topProds.includes(p)) { topProds.push(p); } });
+    const COLOR_PROD_FIJO = { 'Purdy Cuotas': '#F59E0B', 'Motos': '#10B981' };
+    const PALETA_PROD = ['#2323FF', '#0554F2', '#0583F2', '#040DBF', '#020873', '#7DA6F7', '#020659'];
+    const ejsChart = Object.keys(totEj).sort((a, b) => totEj[b] - totEj[a]).slice(0, 15);
+    mkChart('cd-chart-ejprod', { type: 'bar', data: {
+        labels: ejsChart.map(e => { const p = e.split(' '); return p[0] + ' ' + p[p.length - 1]; }),
+        datasets: topProds.map((prod, i) => ({ label: prod, data: ejsChart.map(e => Math.round((ejProd[e] && ejProd[e][prod]) || 0)),
+            backgroundColor: COLOR_PROD_FIJO[prod] || PALETA_PROD[i % PALETA_PROD.length], borderRadius: 4 })) },
+        options: { responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 10 } },
+                datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, color: '#fff', font: { size: 8, weight: '700' }, formatter: v => v ? fmtM(v) : '' } },
+            scales: { x: { stacked: true, grid: { display: false }, ticks: { font: { size: 9 } } },
+                y: { stacked: true, beginAtZero: true, ticks: { font: { size: 9 } }, grid: { color: '#F1F5F9' } } } } });
+
+    cdPintarTablaCasos();
+}
+
+function cdFiltrarBusqueda(lista, inputId) {
+    const q = ((document.getElementById(inputId) || {}).value || '').trim().toUpperCase();
+    if (!q) { return lista; }
+    return lista.filter(c => [c.op, c.nombre, c.ej, c.sucursal, c.producto, c.productoLargo].some(v => (v || '').toString().toUpperCase().includes(q)));
+}
+
+function cdPintarTablaCasos() {
+    const lista = cdFiltrarBusqueda(cdCasos, 'cd-buscar').slice().sort((a, b) => (b.fechaApertura || 0) - (a.fechaApertura || 0));
+    const mostrar = lista.slice(0, CD_MAX_FILAS_TABLA);
+    document.getElementById('cd-tabla-info').textContent = `· ${lista.length} operaciones` + (lista.length > mostrar.length ? ` (se muestran ${mostrar.length}; el CSV trae todas)` : '');
+    document.getElementById('cd-tabla-casos').innerHTML = mostrar.length ? mostrar.map(c => `<tr>
+        <td>${cdEsc(c.op)}</td><td class="cd-cli" title="${cdEsc(c.nombre)}">${cdEsc(c.nombre)}</td><td>${cdFechaTxt(c.fechaApertura || c.fecha)}</td><td>${cdEsc(c.empresa)}</td>
+        <td title="${cdEsc(c.productoLargo)}">${cdEsc(c.producto)}</td><td>${(c.tipoUnidad || '').includes('NUEVO') ? 'N' : ((c.tipoUnidad || '').includes('USADO') ? 'U' : '')}</td>
+        <td>${cdEsc(c.ej)}</td><td>${cdEsc(c.sucursal)}</td><td>${c.esCol ? '₡' : '$'}</td>
+        <td class="num">${c.esCol ? cdFmtCol(c.monto) : fmtM(c.monto)}</td><td class="num">${fmtM(c.montoUsd)}</td><td class="num">${Math.round(c.unidades || 0)}</td>
+        <td>${cdEsc(c.estado)}</td><td>${c.enMora ? `<span class="cd-chip mora">${cdEsc(c.tipoMora || 'Mora')}</span>` : '<span class="cd-chip ok">Al día</span>'}</td></tr>`).join('')
+        : '<tr><td colspan="14" class="cd-vacio">Sin operaciones con estos filtros</td></tr>';
+}
+
+// ─────────────── Card "Clientes — ejecutivo y mora" (30/12/2026) ───────────────
+// Agrupa las operaciones filtradas por cliente (cédula; si falta, nombre) y permite filtrar
+// por ejecutivo, situación, tipo de mora, días de atraso y categoría.
+let cdCliLista = [];
+const cdCliAbiertos = new Set();
+
+function cdCliAgrupar(casos) {
+    const m = new Map();
+    casos.forEach(c => {
+        const k = (c.cedula || '').trim() || ('N:' + (c.nombre || '').trim().toUpperCase());
+        let g = m.get(k);
+        if (!g) {
+            g = { clave: k, nombre: c.nombre || '(sin nombre)', ejs: new Set(), sucs: new Set(), ops: [],
+                saldo: 0, saldoMora: 0, nMora: 0, dias: 0, peorTipo: '', peorTipoN: -1, peorCat: '' };
+            m.set(k, g);
+        }
+        g.ops.push(c);
+        g.ejs.add(c.ej);
+        if (c.sucursal) { g.sucs.add(c.sucursal); }
+        g.saldo += c.saldoUsd;
+        if (c.enMora) {
+            g.saldoMora += c.saldoUsd;
+            g.nMora++;
+            g.dias = Math.max(g.dias, c.diasAtraso || 0);
+            const n = parseFloat(c.tipoMora);
+            const nTipo = isNaN(n) ? 0.5 : n;
+            if (nTipo > g.peorTipoN) { g.peorTipoN = nTipo; g.peorTipo = c.tipoMora || 'Mora'; }
+        }
+        const cat = (c.estadoCartera || '').toString().trim();
+        if (cat && cat > g.peorCat) { g.peorCat = cat; }
+    });
+    return [...m.values()].map(g => Object.assign(g, { ej: [...g.ejs].join(', '), suc: [...g.sucs].join(', ') }));
+}
+
+function cdCliLlenarSelect(id, valores, etiquetaTodos) {
+    const sel = document.getElementById(id);
+    const actual = sel.value;
+    sel.innerHTML = `<option value="">${etiquetaTodos}</option>` + valores.map(v => `<option value="${cdEsc(v)}">${cdEsc(v)}</option>`).join('');
+    sel.value = valores.includes(actual) ? actual : '';
+}
+
+function cdRenderClientes() {
+    if (!document.getElementById('cd-cli-card')) { return; }
+    const base = cdCasos || [];
+    const orden = (a, b) => a.localeCompare(b, 'es');
+    const numTipo = x => { const n = parseFloat(x); return isNaN(n) ? 99 : n; };
+    cdCliLlenarSelect('cd-cli-ej', [...new Set(base.map(c => c.ej))].sort(orden), 'Todos los ejecutivos');
+    cdCliLlenarSelect('cd-cli-tipo', [...new Set(base.filter(c => c.enMora).map(c => c.tipoMora || 'Mora'))].sort((a, b) => numTipo(a) - numTipo(b)), 'Todos los tipos de mora');
+    cdCliLlenarSelect('cd-cli-cat', [...new Set(base.map(c => (c.estadoCartera || '').toString().trim()).filter(Boolean))].sort(orden), 'Todas las categorías');
+
+    const g = id => document.getElementById(id).value;
+    const ejF = g('cd-cli-ej'), sitF = g('cd-cli-situacion'), tipoF = g('cd-cli-tipo'), diasF = g('cd-cli-dias'), catF = g('cd-cli-cat');
+    const q = g('cd-cli-buscar').trim().toUpperCase();
+    const [dMin, dMax] = diasF ? diasF.split('-').map(Number) : [null, null];
+
+    // Filtros a nivel de operación (ejecutivo, tipo, días, categoría) y luego a nivel de cliente (situación, búsqueda)
+    const ops = base.filter(c => {
+        if (ejF && c.ej !== ejF) { return false; }
+        if (tipoF && !(c.enMora && (c.tipoMora || 'Mora') === tipoF)) { return false; }
+        if (diasF && !(c.enMora && (c.diasAtraso || 0) >= dMin && (c.diasAtraso || 0) <= dMax)) { return false; }
+        if (catF && (c.estadoCartera || '').toString().trim() !== catF) { return false; }
+        return true;
+    });
+    let clientes = cdCliAgrupar(ops).filter(cl => {
+        if (sitF === 'mora' && !cl.nMora) { return false; }
+        if (sitF === 'aldia' && cl.nMora) { return false; }
+        if (q && !(cl.nombre.toUpperCase().includes(q) || cl.ops.some(o => String(o.op).includes(q)))) { return false; }
+        return true;
+    });
+    const ord = g('cd-cli-orden');
+    const cmp = {
+        saldoMora: (a, b) => b.saldoMora - a.saldoMora || b.dias - a.dias,
+        dias: (a, b) => b.dias - a.dias || b.saldoMora - a.saldoMora,
+        saldo: (a, b) => b.saldo - a.saldo,
+        ops: (a, b) => b.ops.length - a.ops.length || b.saldo - a.saldo,
+        nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es')
+    }[ord] || ((a, b) => b.saldoMora - a.saldoMora);
+    clientes.sort(cmp);
+    cdCliLista = clientes;
+
+    // KPIs
+    const enMora = clientes.filter(c => c.nMora);
+    const set = (id, v) => { document.getElementById(id).textContent = v; };
+    set('cd-cli-k-clientes', clientes.length.toLocaleString('es-CR'));
+    set('cd-cli-k-mora', enMora.length.toLocaleString('es-CR'));
+    set('cd-cli-k-saldo', fmtM(enMora.reduce((a, c) => a + c.saldoMora, 0)));
+    set('cd-cli-k-dias', enMora.length ? Math.max(...enMora.map(c => c.dias)) : 0);
+    set('cd-cli-k-ej', new Set(enMora.flatMap(c => [...c.ejs])).size);
+    set('cd-cli-info', `· ${clientes.length} ${clientes.length === 1 ? 'cliente' : 'clientes'}`);
+
+    // Gráfico: top 10 clientes por saldo en mora (color según el tipo de mora más grave)
+    const top = enMora.slice().sort((a, b) => b.saldoMora - a.saldoMora).slice(0, 10);
+    const corto = s => s.length > 28 ? s.slice(0, 27) + '…' : s;
+    mkChart('cd-chart-cli-top', { type: 'bar', data: { labels: top.map(c => corto(c.nombre)),
+        datasets: [{ label: 'Saldo en mora', data: top.map(c => Math.round(c.saldoMora)),
+            backgroundColor: top.map(c => CD_PALETA_MORA[Math.min(Math.max(1, Math.round(c.peorTipoN)), CD_PALETA_MORA.length - 1)]), borderRadius: 4 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 110 } },
+            plugins: { legend: { display: false },
+                tooltip: { callbacks: { title: items => top[items[0].dataIndex].nombre,
+                    label: ctx => { const c = top[ctx.dataIndex]; return [`Saldo en mora: ${fmtM(c.saldoMora)}`, `${c.peorTipo} · ${c.dias} días`, `Ejecutivo: ${c.ej}`]; } } },
+                datalabels: { display: true, anchor: 'end', align: 'right', clamp: true, color: '#1A1C1E', font: { size: 9, weight: '700' },
+                    formatter: (v, ctx) => `${fmtM(v)} · ${top[ctx.dataIndex].dias} d` } },
+            scales: { x: { beginAtZero: true, ticks: { font: { size: 9 } }, grid: { color: '#F1F5F9' } }, y: { grid: { display: false }, ticks: { font: { size: 9 } } } } } });
+
+    // Gráfico: clientes en mora por ejecutivo (cantidad) + saldo en mora
+    const porEj = {};
+    enMora.forEach(c => c.ejs.forEach(e => {
+        (porEj[e] = porEj[e] || { n: 0, s: 0 });
+        porEj[e].n++;
+        porEj[e].s += c.ops.filter(o => o.enMora && o.ej === e).reduce((a, o) => a + o.saldoUsd, 0);
+    }));
+    const ejs = Object.keys(porEj).sort((a, b) => porEj[b].s - porEj[a].s);
+    document.getElementById('cd-cli-ej-wrap').style.height = Math.max(220, ejs.length * 26 + 50) + 'px';
+    mkChart('cd-chart-cli-ej', { type: 'bar', data: { labels: ejs,
+        datasets: [{ label: 'Saldo en mora', data: ejs.map(e => Math.round(porEj[e].s)), backgroundColor: CD_COLOR_MORA, borderRadius: 4 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 120 } },
+            onClick: (evt, els) => { if (els.length) { const sel = document.getElementById('cd-cli-ej'); sel.value = (sel.value === ejs[els[0].index]) ? '' : ejs[els[0].index]; cdRenderClientes(); } },
+            plugins: { legend: { display: false },
+                tooltip: { callbacks: { label: ctx => { const n = porEj[ejs[ctx.dataIndex]].n; return `${n} ${n === 1 ? 'cliente' : 'clientes'} · ${fmtM(ctx.raw)}`; }, footer: () => 'Clic para filtrar por este ejecutivo' } },
+                datalabels: { display: true, anchor: 'end', align: 'right', clamp: true, color: '#1A1C1E', font: { size: 9, weight: '700' },
+                    formatter: (v, ctx) => { const n = porEj[ejs[ctx.dataIndex]].n; return `${n} ${n === 1 ? 'cliente' : 'clientes'} · ${fmtM(v)}`; } } },
+            scales: { x: { beginAtZero: true, ticks: { font: { size: 9 } }, grid: { color: '#F1F5F9' } }, y: { grid: { display: false }, ticks: { font: { size: 9 } } } } } });
+
+    cdCliPintarTabla();
+}
+
+function cdCliPintarTabla() {
+    const body = document.getElementById('cd-cli-body');
+    if (!cdCliLista.length) {
+        body.innerHTML = '<tr><td colspan="12" class="cd-vacio">No hay clientes con estos filtros</td></tr>';
+        return;
+    }
+    body.innerHTML = cdCliLista.slice(0, CD_MAX_FILAS_TABLA).map((c, i) => {
+        const abierto = cdCliAbiertos.has(c.clave);
+        const fila = `<tr class="cd-cli-fila${abierto ? ' abierto' : ''}" onclick="cdCliToggle(${i})">
+            <td><span class="cd-cli-flecha">${abierto ? '▾' : '▸'}</span></td>
+            <td class="cd-cli" title="${cdEsc(c.nombre)}"><b>${cdEsc(c.nombre)}</b></td><td>${cdEsc(c.ej)}</td><td class="cd-cli" title="${cdEsc(c.suc)}">${cdEsc(c.suc)}</td>
+            <td class="num">${c.ops.length}</td><td class="num">${c.nMora}</td>
+            <td class="num">${fmtM(c.saldo)}</td><td class="num">${c.saldoMora ? '<b style="color:#B91C1C;">' + fmtM(c.saldoMora) + '</b>' : '$0'}</td>
+            <td class="num">${cdPct(c.saldo ? c.saldoMora / c.saldo : 0)}</td><td class="num">${c.nMora ? c.dias : '—'}</td>
+            <td>${c.nMora ? `<span class="cd-chip mora">${cdEsc(c.peorTipo)}</span>` : '<span class="cd-chip ok">Al día</span>'}</td><td>${cdEsc(c.peorCat)}</td></tr>`;
+        if (!abierto) { return fila; }
+        const det = c.ops.slice().sort((a, b) => (b.diasAtraso || 0) - (a.diasAtraso || 0)).map(o => `<tr>
+            <td>${cdEsc(o.op)}</td><td>${cdFechaTxt(o.fechaApertura || o.fecha)}</td><td>${cdEsc(o.empresa)}</td><td title="${cdEsc(o.productoLargo)}">${cdEsc(o.producto)}</td>
+            <td>${cdEsc(o.ej)}</td><td>${cdEsc(o.sucursal)}</td><td class="num">${fmtM(o.saldoUsd)}</td><td class="num">${Math.round(o.diasAtraso || 0)}</td>
+            <td>${o.enMora ? `<span class="cd-chip mora">${cdEsc(o.tipoMora || 'Mora')}</span>` : '<span class="cd-chip ok">Al día</span>'}</td><td>${cdEsc(o.estadoCartera)}</td></tr>`).join('');
+        return fila + `<tr class="cd-cli-det"><td></td><td colspan="11"><table class="cd-tabla"><thead><tr>
+            <th>Operación</th><th>Apertura</th><th>Empresa</th><th>Producto</th><th>Ejecutivo</th><th>Sucursal</th><th class="num">Saldo USD</th><th class="num">Días</th><th>Tipo de mora</th><th>Categoría</th>
+            </tr></thead><tbody>${det}</tbody></table></td></tr>`;
+    }).join('');
+}
+
+function cdCliToggle(i) {
+    const c = cdCliLista[i];
+    if (!c) { return; }
+    if (cdCliAbiertos.has(c.clave)) { cdCliAbiertos.delete(c.clave); } else { cdCliAbiertos.add(c.clave); }
+    cdCliPintarTabla();
+}
+
+function cdCliExportarCSV() {
+    const q = v => { const s = (v == null ? '' : String(v)); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const cab = ['Cliente', 'Ejecutivo', 'Sucursal', 'Operaciones', 'Operaciones en mora', 'Saldo USD', 'Saldo en mora USD', 'Índice de mora', 'Máx. días de atraso', 'Tipo de mora', 'Categoría', 'Operaciones (números)'];
+    const filas = cdCliLista.map(c => [c.nombre, c.ej, c.suc, c.ops.length, c.nMora, c.saldo.toFixed(2), c.saldoMora.toFixed(2),
+        (c.saldo ? c.saldoMora / c.saldo * 100 : 0).toFixed(2) + '%', c.dias, c.nMora ? c.peorTipo : 'Al día', c.peorCat, c.ops.map(o => o.op).join(' ')]);
+    const csv = '\uFEFF' + cab.join(';') + '\n' + filas.map(f => f.map(q).join(';')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'Clientes_mora_' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+// ─────────────────────────────────── MORA ───────────────────────────────────
+function cdRenderMora(casos) {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) { el.textContent = v; } };
+    const activos = casos.filter(c => (c.estado || '').trim().toUpperCase() !== 'INACTIVO');
+    const enMora = casos.filter(c => c.enMora);
+    const saldo = casos.reduce((a, c) => a + c.saldoUsd, 0);
+    const saldoMora = enMora.reduce((a, c) => a + c.saldoUsd, 0);
+    const diasMora = enMora.map(c => c.diasAtraso || 0);
+    const diasProm = diasMora.length ? diasMora.reduce((a, b) => a + b, 0) / diasMora.length : 0;
+    const diasMax = diasMora.length ? Math.max(...diasMora) : 0;
+    const opsAlDia = activos.filter(c => !c.enMora).length;
+    set('cd-m-saldo', fmtM(saldo)); set('cd-m-saldo-sub', `${activos.length} operaciones activas`);
+    set('cd-m-saldo-mora', fmtM(saldoMora)); set('cd-m-saldo-mora-sub', `${enMora.length} operaciones`);
+    set('cd-m-indice', cdPct(saldo ? saldoMora / saldo : 0));
+    set('cd-m-ops', enMora.length.toLocaleString('es-CR'));
+    set('cd-m-ops-sub', `${cdPct(activos.length ? enMora.length / activos.length : 0)} de las activas`);
+    set('cd-m-dias', Math.round(diasProm)); set('cd-m-dias-sub', `Promedio en mora · máximo ${diasMax}`);
+    set('cd-m-aldia', cdPct(activos.length ? opsAlDia / activos.length : 0)); set('cd-m-aldia-sub', `${opsAlDia} operaciones al día`);
+
+    // Distribución por Tipo de Mora (saldo), ordenado por el número inicial ("0. Al Día", "1. Mora 30"...)
+    const porTipo = {};
+    casos.forEach(c => {
+        const t = (c.tipoMora || '').trim() || (c.enMora ? 'Mora (sin tipo)' : '0. Al Día');
+        (porTipo[t] = porTipo[t] || { s: 0, n: 0 }); porTipo[t].s += c.saldoUsd; porTipo[t].n++;
+    });
+    const numTipo = x => { const n = parseFloat(x); return isNaN(n) ? 99 : n; };
+    const tipos = Object.keys(porTipo).sort((a, b) => numTipo(a) - numTipo(b) || a.localeCompare(b, 'es'));
+    mkChart('cd-chart-m-tipo', { type: 'doughnut', data: { labels: tipos,
+        datasets: [{ data: tipos.map(t => Math.round(porTipo[t].s)), backgroundColor: tipos.map(t => CD_PALETA_MORA[Math.min(numTipo(t), CD_PALETA_MORA.length - 1)]), borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '58%',
+            plugins: { legend: { position: 'right', labels: { font: { size: 10 }, boxWidth: 10 } },
+                tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtM(ctx.raw)} · ${porTipo[tipos[ctx.dataIndex]].n} ops` } },
+                datalabels: { display: ctx => { const t = ctx.dataset.data.reduce((a, b) => a + b, 0); return t && ctx.raw / t >= 0.04; },
+                    color: '#fff', font: { size: 10, weight: '700' },
+                    formatter: (v, ctx) => { const t = ctx.dataset.data.reduce((a, b) => a + b, 0); return t ? Math.round(v / t * 100) + '%' : ''; } } } } });
+
+    // Operaciones por rango de días de atraso
+    const rangos = CD_RANGOS_DIAS.map(r => ({ lbl: r.lbl, n: 0, s: 0 }));
+    enMora.forEach(c => {
+        const d = c.diasAtraso || 0;
+        const i = CD_RANGOS_DIAS.findIndex(r => d >= r.min && d <= r.max);
+        const k = (i < 0) ? 0 : i;
+        rangos[k].n++; rangos[k].s += c.saldoUsd;
+    });
+    mkChart('cd-chart-m-dias', { type: 'bar', data: { labels: rangos.map(r => r.lbl + ' días'),
+        datasets: [{ label: 'Operaciones', data: rangos.map(r => r.n), backgroundColor: ['#F59E0B', '#F97316', '#ED1D30', '#B91C1C', '#7F1D1D'], borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.raw} ops · ${fmtM(rangos[ctx.dataIndex].s)}` } },
+                datalabels: { display: ctx => ctx.raw > 0, anchor: 'end', align: 'top', color: '#1A1C1E', font: { size: 10, weight: '700' } } },
+            scales: { x: { grid: { display: false }, ticks: { font: { size: 9 } } }, y: { beginAtZero: true, ticks: { precision: 0, font: { size: 9 } }, grid: { color: '#F1F5F9' } } } } });
+
+    // Saldo por categoría de riesgo (Código Estado Cartera), al día vs en mora
+    const porCat = {};
+    casos.forEach(c => {
+        const k = (c.estadoCartera || 'Sin dato').toString().trim() || 'Sin dato';
+        (porCat[k] = porCat[k] || { ok: 0, mora: 0, n: 0 });
+        porCat[k][c.enMora ? 'mora' : 'ok'] += c.saldoUsd; porCat[k].n++;
+    });
+    const cats = Object.keys(porCat).sort((a, b) => a.localeCompare(b, 'es'));
+    mkChart('cd-chart-m-cat', { type: 'bar', data: { labels: cats, datasets: [
+        { label: 'Al día', data: cats.map(k => Math.round(porCat[k].ok)), backgroundColor: CD_COLOR_ALDIA, borderRadius: 4 },
+        { label: 'En mora', data: cats.map(k => Math.round(porCat[k].mora)), backgroundColor: CD_COLOR_MORA, borderRadius: 4 }
+    ] }, options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 10 } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtM(ctx.raw)}`, footer: items => `${porCat[cats[items[0].dataIndex]].n} ops` } } },
+        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { font: { size: 9 } }, grid: { color: '#F1F5F9' } } } } });
+
+    // Cosecha: por mes de desembolso (12 meses, ignora el filtro de mes)
+    const todos = cdFiltrar(true).casos;
+    const cos = Array.from({ length: 12 }, () => ({ s: 0, sm: 0, n: 0, nm: 0 }));
+    todos.forEach(c => {
+        if (!(c.mes >= 1 && c.mes <= 12)) { return; }
+        const r = cos[c.mes - 1];
+        r.s += c.saldoUsd; r.n++;
+        if (c.enMora) { r.sm += c.saldoUsd; r.nm++; }
+    });
+    mkChart('cd-chart-m-cosecha', { type: 'bar', data: { labels: MESES_XD.map(m => m.slice(0, 3)), datasets: [
+        { type: 'bar', label: 'Saldo al día (USD)', data: cos.map(r => Math.round(r.s - r.sm)), backgroundColor: '#334155', borderRadius: 4, stack: 's', yAxisID: 'y', order: 1 },
+        { type: 'bar', label: 'Saldo en mora (USD)', data: cos.map(r => Math.round(r.sm)), backgroundColor: CD_COLOR_MORA, borderRadius: 4, stack: 's', yAxisID: 'y', order: 1 },
+        { type: 'line', label: 'Índice de mora', data: cos.map(r => r.s ? +(r.sm / r.s * 100).toFixed(2) : 0), borderColor: '#F59E0B', backgroundColor: '#F59E0B', tension: .3, pointRadius: 4, yAxisID: 'y1', order: 0 }
+    ] }, options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { color: '#E2E8F0', font: { size: 10 }, boxWidth: 10 } },
+            tooltip: { callbacks: { label: ctx => ctx.dataset.yAxisID === 'y1' ? `Índice: ${ctx.raw}% · ${cos[ctx.dataIndex].nm}/${cos[ctx.dataIndex].n} ops` : `${ctx.dataset.label}: ${fmtM(ctx.raw)}` } },
+            datalabels: { display: ctx => ctx.dataset.yAxisID === 'y1' && ctx.raw > 0, align: 'top', color: '#FCD34D', font: { size: 9, weight: '700' }, formatter: v => v + '%' } },
+        scales: { x: { stacked: true, grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 9 } } },
+            y: { stacked: true, beginAtZero: true, ticks: { color: '#94A3B8', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,.06)' } },
+            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { color: '#FCD34D', font: { size: 9 }, callback: v => v + '%' } } } } });
+
+    // Índice de mora por ejecutivo / sucursal / producto (barras horizontales, de mayor a menor índice)
+    const indicePor = (campo) => {
+        const m = {};
+        casos.forEach(c => {
+            const k = c[campo] || 'Sin dato';
+            (m[k] = m[k] || { s: 0, sm: 0, n: 0, nm: 0 });
+            m[k].s += c.saldoUsd; m[k].n++;
+            if (c.enMora) { m[k].sm += c.saldoUsd; m[k].nm++; }
+        });
+        return m;
+    };
+    const pintarIndice = (canvasId, wrapId, mapa) => {
+        const keys = Object.keys(mapa).filter(k => mapa[k].s > 0)
+            .sort((a, b) => (mapa[b].sm / mapa[b].s) - (mapa[a].sm / mapa[a].s) || mapa[b].s - mapa[a].s);
+        document.getElementById(wrapId).style.height = Math.max(200, keys.length * 24 + 50) + 'px';
+        mkChart(canvasId, { type: 'bar', data: { labels: keys, datasets: [{ label: 'Índice de mora',
+            data: keys.map(k => +(mapa[k].sm / mapa[k].s * 100).toFixed(2)),
+            backgroundColor: keys.map(k => mapa[k].sm > 0 ? CD_COLOR_MORA : '#CBD5E1'), borderRadius: 4 }] },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 150 } },
+                plugins: { legend: { display: false },
+                    tooltip: { callbacks: { label: ctx => { const r = mapa[keys[ctx.dataIndex]]; return `${ctx.raw}% · mora ${fmtM(r.sm)} de ${fmtM(r.s)} · ${r.nm}/${r.n} ops`; } } },
+                    datalabels: { display: true, anchor: 'end', align: 'right', clamp: true, color: '#1A1C1E', font: { size: 9, weight: '700' },
+                        formatter: (v, ctx) => { const r = mapa[keys[ctx.dataIndex]]; return `${v}% · ${fmtM(r.sm)} · ${r.nm}/${r.n} ops`; } } },
+                scales: { x: { beginAtZero: true, ticks: { font: { size: 9 }, callback: v => v + '%' }, grid: { color: '#F1F5F9' } }, y: { grid: { display: false }, ticks: { font: { size: 9 } } } } } });
+    };
+    pintarIndice('cd-chart-m-ej', 'cd-m-ej-wrap', indicePor('ej'));
+    pintarIndice('cd-chart-m-suc', 'cd-m-suc-wrap', indicePor('sucursal'));
+    pintarIndice('cd-chart-m-prod', 'cd-m-prod-wrap', indicePor('producto'));
+
+    // Mora por empresa y tipo de unidad (saldo en mora + índice)
+    const grupos = [['ARRENDADORA', 'NUEVO'], ['ARRENDADORA', 'USADO'], ['FINANCIERA', 'NUEVO'], ['FINANCIERA', 'USADO']];
+    const gData = grupos.map(([e, t]) => {
+        const l = casos.filter(c => (c.empresa || '').includes(e) && (c.tipoUnidad || '').includes(t));
+        const s = l.reduce((a, c) => a + c.saldoUsd, 0), sm = l.filter(c => c.enMora).reduce((a, c) => a + c.saldoUsd, 0);
+        return { s, sm, n: l.length, nm: l.filter(c => c.enMora).length };
+    });
+    mkChart('cd-chart-m-emp', { type: 'bar', data: { labels: grupos.map(([e, t]) => `${e === 'ARRENDADORA' ? 'Arrendadora' : 'Financiera'} · ${t === 'NUEVO' ? 'Nuevos' : 'Usados'}`), datasets: [
+        { type: 'bar', label: 'Saldo en mora (USD)', data: gData.map(r => Math.round(r.sm)), backgroundColor: CD_COLOR_MORA, borderRadius: 6, yAxisID: 'y', order: 1 },
+        { type: 'line', label: 'Índice de mora', data: gData.map(r => r.s ? +(r.sm / r.s * 100).toFixed(2) : 0), borderColor: '#0B1220', backgroundColor: '#0B1220', pointRadius: 5, showLine: false, yAxisID: 'y1', order: 0 }
+    ] }, options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 10 } },
+            tooltip: { callbacks: { label: ctx => ctx.dataset.yAxisID === 'y1' ? `Índice: ${ctx.raw}% · ${gData[ctx.dataIndex].nm}/${gData[ctx.dataIndex].n} ops` : `Mora: ${fmtM(ctx.raw)}` } },
+            datalabels: { display: ctx => ctx.dataset.yAxisID === 'y1', align: 'top', color: '#0B1220', font: { size: 10, weight: '700' }, formatter: v => v + '%' } },
+        scales: { x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+            y: { beginAtZero: true, ticks: { font: { size: 9 } }, grid: { color: '#F1F5F9' } },
+            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { size: 9 }, callback: v => v + '%' } } } } });
+
+    // Mora por rango de tasa
+    const porTasa = indicePor('rangoTasa');
+    const tasas = Object.keys(porTasa).sort((a, b) => a.localeCompare(b, 'es'));
+    mkChart('cd-chart-m-tasa', { type: 'bar', data: { labels: tasas, datasets: [
+        { type: 'bar', label: 'Saldo al día (USD)', data: tasas.map(k => Math.round(porTasa[k].s - porTasa[k].sm)), backgroundColor: CD_COLOR_ALDIA, borderRadius: 4, stack: 's', yAxisID: 'y', order: 1 },
+        { type: 'bar', label: 'Saldo en mora (USD)', data: tasas.map(k => Math.round(porTasa[k].sm)), backgroundColor: CD_COLOR_MORA, borderRadius: 4, stack: 's', yAxisID: 'y', order: 1 },
+        { type: 'line', label: 'Índice de mora', data: tasas.map(k => porTasa[k].s ? +(porTasa[k].sm / porTasa[k].s * 100).toFixed(2) : 0), borderColor: '#0B1220', backgroundColor: '#0B1220', pointRadius: 5, showLine: false, yAxisID: 'y1', order: 0 }
+    ] }, options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 10 } },
+            tooltip: { callbacks: { label: ctx => ctx.dataset.yAxisID === 'y1' ? `Índice: ${ctx.raw}% · ${porTasa[tasas[ctx.dataIndex]].nm}/${porTasa[tasas[ctx.dataIndex]].n} ops` : `${ctx.dataset.label}: ${fmtM(ctx.raw)}` } },
+            datalabels: { display: ctx => ctx.dataset.yAxisID === 'y1', align: 'top', color: '#0B1220', font: { size: 10, weight: '700' }, formatter: v => v + '%' } },
+        scales: { x: { stacked: true, grid: { display: false }, ticks: { font: { size: 9 } } },
+            y: { stacked: true, beginAtZero: true, ticks: { font: { size: 9 } }, grid: { color: '#F1F5F9' } },
+            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { size: 9 }, callback: v => v + '%' } } } } });
+
+    cdPintarTablaMora();
+    cdRenderClientes();
+}
+
+function cdPintarTablaMora() {
+    const lista = cdFiltrarBusqueda(cdCasos.filter(c => c.enMora), 'cd-buscar-mora')
+        .sort((a, b) => (b.diasAtraso || 0) - (a.diasAtraso || 0) || b.saldoUsd - a.saldoUsd);
+    const saldo = lista.reduce((a, c) => a + c.saldoUsd, 0);
+    document.getElementById('cd-mora-info').textContent = `· ${lista.length} operaciones · ${fmtM(saldo)}`;
+    document.getElementById('cd-tabla-mora').innerHTML = lista.length ? lista.slice(0, CD_MAX_FILAS_TABLA).map(c => `<tr>
+        <td>${cdEsc(c.op)}</td><td class="cd-cli" title="${cdEsc(c.nombre)}">${cdEsc(c.nombre)}</td><td>${cdFechaTxt(c.fechaApertura || c.fecha)}</td><td>${cdEsc(c.empresa)}</td>
+        <td title="${cdEsc(c.productoLargo)}">${cdEsc(c.producto)}</td><td>${cdEsc(c.ej)}</td><td>${cdEsc(c.sucursal)}</td>
+        <td><span class="cd-chip mora">${cdEsc(c.tipoMora || 'Mora')}</span></td><td class="num">${Math.round(c.diasAtraso || 0)}</td>
+        <td>${cdEsc(c.estadoCartera)}</td><td class="num">${fmtM(c.saldoUsd)}</td><td class="num">${fmtM(c.montoUsd)}</td></tr>`).join('')
+        : '<tr><td colspan="12" class="cd-vacio">No hay operaciones en mora con estos filtros</td></tr>';
+}
+
+function cdExportarCSV(tipo) {
+    const lista = (tipo === 'mora')
+        ? cdFiltrarBusqueda(cdCasos.filter(c => c.enMora), 'cd-buscar-mora')
+        : cdFiltrarBusqueda(cdCasos, 'cd-buscar');
+    const cols = [['Operación', c => c.op], ['Cliente', c => c.nombre], ['Apertura', c => cdFechaTxt(c.fechaApertura || c.fecha)],
+        ['Empresa', c => c.empresa], ['Producto', c => c.producto], ['Nombre producto', c => c.productoLargo], ['Nuevo/Usado', c => c.tipoUnidad],
+        ['Ejecutivo', c => c.ej], ['Sucursal', c => c.sucursal], ['Moneda', c => c.moneda], ['Monto', c => Math.round(c.monto * 100) / 100],
+        ['Monto USD', c => Math.round(c.montoUsd * 100) / 100], ['Unidades', c => c.unidades], ['Estado', c => c.estado],
+        ['Tipo Mora', c => c.tipoMora], ['Días atraso', c => c.diasAtraso], ['Categoría', c => c.estadoCartera],
+        ['Saldo USD', c => Math.round(c.saldoUsd * 100) / 100], ['Rango tasa', c => c.rangoTasa]];
+    const q = v => { const s = (v == null ? '' : String(v)); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = '\uFEFF' + cols.map(c => c[0]).join(';') + '\n' + lista.map(c => cols.map(([, f]) => q(f(c))).join(';')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = (tipo === 'mora' ? 'Operaciones_en_mora_' : 'Casos_desembolsados_') + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
 function renderDashboardEj(){
